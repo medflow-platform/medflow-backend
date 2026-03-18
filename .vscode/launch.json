@@ -1,0 +1,14 @@
+{
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Spring Boot-MedflowApplication<medflow>",
+      "request": "launch",
+      "cwd": "${workspaceFolder}",
+      "mainClass": "com.medflow.medflow.MedflowApplication",
+      "projectName": "medflow",
+      "args": "",
+      "envFile": "${workspaceFolder}/.env"
+    }
+  ]
+}
