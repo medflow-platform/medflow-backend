@@ -2,6 +2,7 @@ package com.medflow.medflow.controller;
 
 import com.medflow.medflow.dto.UserProfileResponse;
 import com.medflow.medflow.entity.User;
+import com.medflow.medflow.entity.UserStatus;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -19,15 +20,13 @@ public class UserController {
         if (user == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
         }
-        if (!user.isEnabled()) {
-            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User is disabled");
+        if (user.getStatus() != UserStatus.ACTIVE) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User account is not active");
         }
 
         return ResponseEntity.ok(UserProfileResponse.builder()
                 .id(user.getId())
                 .email(user.getEmail())
-                .firstname(user.getFirstname())
-                .lastname(user.getLastname())
                 .role(user.getRole().name())
                 .build());
     }
