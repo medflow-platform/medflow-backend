@@ -8,7 +8,8 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class RegisterLaboratoryRequest extends BaseRegisterRequest {
+@ToString(callSuper = true)
+public class LaboratoryRequest extends BaseUserRequest {
     private String labName;
     private String registrationNumber;
     private String address;

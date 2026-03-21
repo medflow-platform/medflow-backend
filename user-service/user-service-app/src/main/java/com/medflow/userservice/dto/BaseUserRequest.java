@@ -19,15 +19,16 @@ import lombok.experimental.SuperBuilder;
     visible = true
 )
 @JsonSubTypes({
-    @JsonSubTypes.Type(value = RegisterPatientRequest.class, name = "PATIENT"),
-    @JsonSubTypes.Type(value = RegisterDoctorRequest.class, name = "DOCTOR"),
-    @JsonSubTypes.Type(value = RegisterLaboratoryRequest.class, name = "LABO"),
-    @JsonSubTypes.Type(value = RegisterHospitalRequest.class, name = "HOSPITAL"),
-    @JsonSubTypes.Type(value = RegisterInsuranceRequest.class, name = "INSURANCE")
+    @JsonSubTypes.Type(value = PatientRequest.class, name = "PATIENT"),
+    @JsonSubTypes.Type(value = DoctorRequest.class, name = "DOCTOR"),
+    @JsonSubTypes.Type(value = LaboratoryRequest.class, name = "LABO"),
+    @JsonSubTypes.Type(value = HospitalRequest.class, name = "HOSPITAL"),
+    @JsonSubTypes.Type(value = InsuranceRequest.class, name = "INSURANCE")
 })
-public abstract class BaseRegisterRequest {
+public abstract class BaseUserRequest {
     private String email;
     private String password;
-    private Role role;
     private String phoneNumber;
+    private String profilePictureUrl;
+    private Role role;
 }

@@ -1,7 +1,7 @@
 package com.medflow.userservice.service.strategy;
 
-import com.medflow.userservice.dto.BaseRegisterRequest;
-import com.medflow.userservice.dto.RegisterDoctorRequest;
+import com.medflow.userservice.dto.BaseUserRequest;
+import com.medflow.userservice.dto.DoctorRequest;
 import com.medflow.userservice.entity.DoctorProfile;
 import com.medflow.userservice.entity.Role;
 import com.medflow.userservice.entity.User;
@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class DoctorProfileStrategy implements ProfileStrategy {
     @Override
-    public void createProfile(User user, BaseRegisterRequest request) {
-        RegisterDoctorRequest doctorRequest = (RegisterDoctorRequest) request;
+    public void createProfile(User user, BaseUserRequest request) {
+        DoctorRequest doctorRequest = (DoctorRequest) request;
         var profile = DoctorProfile.builder()
                 .user(user)
                 .firstName(doctorRequest.getFirstName())

@@ -2,7 +2,7 @@ package com.medflow.userservice.service;
 
 import com.medflow.userservice.dto.AuthenticationRequest;
 import com.medflow.userservice.dto.AuthenticationResponse;
-import com.medflow.userservice.dto.BaseRegisterRequest;
+import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.entity.*;
 import com.medflow.userservice.repository.UserRepository;
 import com.medflow.userservice.security.JwtService;
@@ -27,7 +27,7 @@ public class AuthenticationService {
     private final ValidationService validationService;
 
     @Transactional
-    public AuthenticationResponse register(BaseRegisterRequest request) {
+    public AuthenticationResponse register(BaseUserRequest request) {
         // 1. Validate request using modular validation service
         validationService.validate(request);
 

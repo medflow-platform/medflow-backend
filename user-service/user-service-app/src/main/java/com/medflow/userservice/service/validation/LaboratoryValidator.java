@@ -1,17 +1,15 @@
 package com.medflow.userservice.service.validation;
 
-import com.medflow.userservice.dto.BaseRegisterRequest;
-import com.medflow.userservice.dto.RegisterLaboratoryRequest;
+import com.medflow.userservice.dto.BaseUserRequest;
+import com.medflow.userservice.dto.LaboratoryRequest;
 import com.medflow.userservice.entity.Role;
 import org.springframework.stereotype.Component;
 
 @Component
 public class LaboratoryValidator implements RegistrationValidator {
     @Override
-    public void validate(BaseRegisterRequest request) {
-        if (!(request instanceof RegisterLaboratoryRequest labRequest)) {
-            throw new IllegalArgumentException("Invalid request type for LABO role");
-        }
+    public void validate(BaseUserRequest request) {
+        LaboratoryRequest labRequest = (LaboratoryRequest) request;
         if (labRequest.getLabName() == null || labRequest.getLabName().isBlank()) {
             throw new IllegalArgumentException("Lab name is required for laboratories");
         }

@@ -1,17 +1,15 @@
 package com.medflow.userservice.service.validation;
 
-import com.medflow.userservice.dto.BaseRegisterRequest;
-import com.medflow.userservice.dto.RegisterDoctorRequest;
+import com.medflow.userservice.dto.BaseUserRequest;
+import com.medflow.userservice.dto.DoctorRequest;
 import com.medflow.userservice.entity.Role;
 import org.springframework.stereotype.Component;
 
 @Component
 public class DoctorValidator implements RegistrationValidator {
     @Override
-    public void validate(BaseRegisterRequest request) {
-        if (!(request instanceof RegisterDoctorRequest doctorRequest)) {
-            throw new IllegalArgumentException("Invalid request type for DOCTOR role");
-        }
+    public void validate(BaseUserRequest request) {
+        DoctorRequest doctorRequest = (DoctorRequest) request;
         if (doctorRequest.getLicenseNumber() == null || doctorRequest.getLicenseNumber().isBlank()) {
             throw new IllegalArgumentException("License number is required for doctors");
         }

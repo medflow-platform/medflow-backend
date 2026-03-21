@@ -8,12 +8,12 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class RegisterInsuranceRequest extends BaseRegisterRequest {
+@ToString(callSuper = true)
+public class InsuranceRequest extends BaseUserRequest {
     private String companyName;
     private String registrationNumber;
     private String address;
     private String phone;
-    private String email;
     private String coverageTypes;
     private String claimProcessDescription;
 }

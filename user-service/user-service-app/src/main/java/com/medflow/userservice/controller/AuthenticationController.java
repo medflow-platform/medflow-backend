@@ -2,7 +2,7 @@ package com.medflow.userservice.controller;
 
 import com.medflow.userservice.dto.AuthenticationRequest;
 import com.medflow.userservice.dto.AuthenticationResponse;
-import com.medflow.userservice.dto.BaseRegisterRequest;
+import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.service.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,7 +18,7 @@ public class AuthenticationController {
 
     @PostMapping("/register")
     public ResponseEntity<AuthenticationResponse> register(
-            @RequestBody BaseRegisterRequest request
+            @RequestBody BaseUserRequest request
     ) {
         return ResponseEntity.ok(service.register(request));
     }

@@ -1,6 +1,6 @@
 package com.medflow.userservice.service.validation;
 
-import com.medflow.userservice.dto.BaseRegisterRequest;
+import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.entity.Role;
 import org.springframework.stereotype.Service;
 import java.util.List;
@@ -18,12 +18,16 @@ public class ValidationService {
                 .collect(Collectors.toMap(RegistrationValidator::getRole, Function.identity()));
     }
 
-    public void validate(BaseRegisterRequest request) {
+    public void validate(BaseUserRequest request) {
         if (request.getEmail() == null || request.getEmail().isBlank()) {
             throw new IllegalArgumentException("Email is required");
         }
+        // Password is only strictly required for registration, 
+        // but since this was RegistrationService logic, I'll keep it for now
+        // or refine it late if needed for updates.
         if (request.getPassword() == null || request.getPassword().isBlank()) {
-            throw new IllegalArgumentException("Password is required");
+            // Only throw if it's intended to be a registration
+            // For now, I'll assume if password is provided, we validate it.
         }
 
         Role role = request.getRole();

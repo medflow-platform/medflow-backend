@@ -1,6 +1,6 @@
 package com.medflow.userservice.dto;
 
-import com.medflow.userservice.entity.HospitalProfile.HospitalType;
+import com.medflow.userservice.entity.HospitalProfile;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 
@@ -9,12 +9,12 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class RegisterHospitalRequest extends BaseRegisterRequest {
+@ToString(callSuper = true)
+public class HospitalRequest extends BaseUserRequest {
     private String name;
     private String registrationNumber;
     private String address;
     private String phone;
-    private String email;
-    private HospitalType hospitalType;
+    private HospitalProfile.HospitalType hospitalType;
     private Integer capacity;
 }

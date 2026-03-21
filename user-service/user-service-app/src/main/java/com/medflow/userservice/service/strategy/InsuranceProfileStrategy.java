@@ -1,7 +1,7 @@
 package com.medflow.userservice.service.strategy;
 
-import com.medflow.userservice.dto.BaseRegisterRequest;
-import com.medflow.userservice.dto.RegisterInsuranceRequest;
+import com.medflow.userservice.dto.BaseUserRequest;
+import com.medflow.userservice.dto.InsuranceRequest;
 import com.medflow.userservice.entity.InsuranceProfile;
 import com.medflow.userservice.entity.Role;
 import com.medflow.userservice.entity.User;
@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 @Component
 public class InsuranceProfileStrategy implements ProfileStrategy {
     @Override
-    public void createProfile(User user, BaseRegisterRequest request) {
-        RegisterInsuranceRequest insuranceRequest = (RegisterInsuranceRequest) request;
+    public void createProfile(User user, BaseUserRequest request) {
+        InsuranceRequest insuranceRequest = (InsuranceRequest) request;
         var profile = InsuranceProfile.builder()
                 .user(user)
                 .companyName(insuranceRequest.getCompanyName())

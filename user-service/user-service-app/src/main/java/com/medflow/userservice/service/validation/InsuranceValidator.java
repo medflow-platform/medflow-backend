@@ -1,17 +1,15 @@
 package com.medflow.userservice.service.validation;
 
-import com.medflow.userservice.dto.BaseRegisterRequest;
-import com.medflow.userservice.dto.RegisterInsuranceRequest;
+import com.medflow.userservice.dto.BaseUserRequest;
+import com.medflow.userservice.dto.InsuranceRequest;
 import com.medflow.userservice.entity.Role;
 import org.springframework.stereotype.Component;
 
 @Component
 public class InsuranceValidator implements RegistrationValidator {
     @Override
-    public void validate(BaseRegisterRequest request) {
-        if (!(request instanceof RegisterInsuranceRequest insuranceRequest)) {
-            throw new IllegalArgumentException("Invalid request type for INSURANCE role");
-        }
+    public void validate(BaseUserRequest request) {
+        InsuranceRequest insuranceRequest = (InsuranceRequest) request;
         if (insuranceRequest.getCompanyName() == null || insuranceRequest.getCompanyName().isBlank()) {
             throw new IllegalArgumentException("Company name is required for insurance providers");
         }

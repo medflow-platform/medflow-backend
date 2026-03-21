@@ -3,9 +3,11 @@ package com.medflow.userservice.service;
 import com.medflow.userservice.dto.*;
 import com.medflow.userservice.entity.*;
 import com.medflow.userservice.repository.UserRepository;
+import com.medflow.userservice.service.strategy.UpdateProfileStrategyFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
@@ -15,6 +17,7 @@ import java.util.UUID;
 public class UserService {
 
     private final UserRepository userRepository;
+    private final UpdateProfileStrategyFactory updateProfileStrategyFactory;
 
     public BaseUserResponse getPatientProfile(UUID id) {
         User user = findUserById(id);
@@ -165,6 +168,33 @@ public class UserService {
                 .coverageTypes(profile.getCoverageTypes())
                 .claimProcessDescription(profile.getClaimProcessDescription())
                 .build();
+    }
+
+    @Transactional
+    public BaseUserResponse updateCurrentUserProfile(User currentUser, BaseUserRequest request) {
+        // 1. Update common User fields
+        if (request.getEmail() != null && !request.getEmail().equals(currentUser.getEmail())) {
+            if (userRepository.existsByEmail(request.getEmail())) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already taken");
+            }
+            currentUser.setEmail(request.getEmail());
+        }
+
+        if (request.getPhoneNumber() != null) {
+            currentUser.setPhoneNumber(request.getPhoneNumber());
+        }
+
+        if (request.getProfilePictureUrl() != null) {
+            currentUser.setProfilePictureUrl(request.getProfilePictureUrl());
+        }
+
+        // 2. Delegate role-specific updates to strategy
+        updateProfileStrategyFactory.getStrategy(currentUser.getRole())
+                .updateProfile(currentUser, request);
+
+        // 3. Save and return updated profile
+        User updatedUser = userRepository.save(currentUser);
+        return getUserProfileById(updatedUser.getId());
     }
 
     public BaseUserResponse getUserProfileById(UUID id) {

@@ -1,5 +1,6 @@
 package com.medflow.userservice.controller;
 
+import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.dto.BaseUserResponse;
 import com.medflow.userservice.dto.UserProfileResponse;
 import com.medflow.userservice.entity.User;
@@ -9,10 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
@@ -41,6 +39,14 @@ public class UserController {
                 .build());
     }
 
+    @PutMapping("/me")
+    public ResponseEntity<BaseUserResponse> updateMe(
+            @AuthenticationPrincipal User user,
+            @RequestBody BaseUserRequest request) {
+        log.debug("Received update request for user: {}", user.getEmail());
+        return ResponseEntity.ok(userService.updateCurrentUserProfile(user, request));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<BaseUserResponse> getUserById(@PathVariable UUID id) {
         log.debug("Received request to get user by ID: {}", id);
@@ -56,6 +62,7 @@ public class UserController {
 
     @GetMapping("/{role}/{id}")
     public ResponseEntity<BaseUserResponse> getUserByRoleAndId(@PathVariable String role, @PathVariable UUID id) {
+        log.debug("Received request to get user by role {} and ID: {}", role, id);
         return ResponseEntity.ok(userService.getUserProfileByRoleAndId(role, id));
     }
 }

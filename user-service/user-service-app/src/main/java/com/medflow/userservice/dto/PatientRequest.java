@@ -9,7 +9,8 @@ import java.time.LocalDate;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
-public class RegisterPatientRequest extends BaseRegisterRequest {
+@ToString(callSuper = true)
+public class PatientRequest extends BaseUserRequest {
     private String firstName;
     private String lastName;
     private LocalDate dateOfBirth;
