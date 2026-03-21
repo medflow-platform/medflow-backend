@@ -24,7 +24,7 @@ public class UserController {
     private final UserService userService;
 
     @GetMapping("/me")
-    public ResponseEntity<UserProfileResponse> me(@AuthenticationPrincipal User user) {
+    public ResponseEntity<BaseUserResponse> me(@AuthenticationPrincipal User user) {
         if (user == null) {
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
         }
@@ -32,11 +32,7 @@ public class UserController {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "User account is not active");
         }
 
-        return ResponseEntity.ok(UserProfileResponse.builder()
-                .id(user.getId())
-                .email(user.getEmail())
-                .role(user.getRole().name())
-                .build());
+        return ResponseEntity.ok(userService.getUserProfileById(user.getId()));
     }
 
     @PutMapping("/me")

@@ -1,5 +1,6 @@
 package com.medflow.userservice.dto;
 
+import com.fasterxml.jackson.annotation.JsonInclude;
 import com.medflow.userservice.entity.HospitalProfile.HospitalType;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
@@ -9,6 +10,7 @@ import lombok.experimental.SuperBuilder;
 @SuperBuilder
 @AllArgsConstructor
 @NoArgsConstructor
+@JsonInclude(JsonInclude.Include.ALWAYS)
 public class HospitalUserResponse extends BaseUserResponse {
     private String name;
     private String registrationNumber;
