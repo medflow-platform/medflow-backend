@@ -1,0 +1,202 @@
+package com.medflow.userservice.service;
+
+import com.medflow.userservice.dto.*;
+import com.medflow.userservice.entity.*;
+import com.medflow.userservice.repository.UserRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.util.UUID;
+
+@Service
+@RequiredArgsConstructor
+public class UserService {
+
+    private final UserRepository userRepository;
+
+    public BaseUserResponse getPatientProfile(UUID id) {
+        User user = findUserById(id);
+        if (user.getRole() != Role.PATIENT || user.getPatientProfile() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient profile not found for user ID: " + id);
+        }
+
+        PatientProfile profile = user.getPatientProfile();
+        return PatientUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .firstName(profile.getFirstName())
+                .lastName(profile.getLastName())
+                .dateOfBirth(profile.getDateOfBirth())
+                .gender(profile.getGender())
+                .bloodType(profile.getBloodType())
+                .allergies(profile.getAllergies())
+                .chronicDiseases(profile.getChronicDiseases())
+                .height(profile.getHeight())
+                .weight(profile.getWeight())
+                .emergencyContactName(profile.getEmergencyContactName())
+                .emergencyContactPhone(profile.getEmergencyContactPhone())
+                .insuranceId(profile.getInsuranceId())
+                .primaryDoctorId(profile.getPrimaryDoctorId())
+                .build();
+    }
+
+    public BaseUserResponse getDoctorProfile(UUID id) {
+        User user = findUserById(id);
+        if (user.getRole() != Role.DOCTOR || user.getDoctorProfile() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor profile not found for user ID: " + id);
+        }
+
+        DoctorProfile profile = user.getDoctorProfile();
+        return DoctorUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .firstName(profile.getFirstName())
+                .lastName(profile.getLastName())
+                .specialization(profile.getSpecialization())
+                .licenseNumber(profile.getLicenseNumber())
+                .yearsOfExperience(profile.getYearsOfExperience())
+                .consultationFee(profile.getConsultationFee())
+                .biography(profile.getBiography())
+                .hospitalId(profile.getHospitalId())
+                .availabilitySchedule(profile.getAvailabilitySchedule())
+                .isverifiedByAdmin(profile.getIsverifiedByAdmin())
+                .build();
+    }
+
+    public BaseUserResponse getLaboratoryProfile(UUID id) {
+        User user = findUserById(id);
+        if (user.getRole() != Role.LABO || user.getLaboratoryProfile() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Laboratory profile not found for user ID: " + id);
+        }
+
+        LaboratoryProfile profile = user.getLaboratoryProfile();
+        return LaboratoryUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .labName(profile.getLabName())
+                .registrationNumber(profile.getRegistrationNumber())
+                .address(profile.getAddress())
+                .accreditation(profile.getAccreditation())
+                .openingHours(profile.getOpeningHours())
+                .servicesOffered(profile.getServicesOffered())
+                .supportedTests(profile.getSupportedTests())
+                .isverifiedByAdmin(profile.getIsverifiedByAdmin())
+                .build();
+    }
+
+    public BaseUserResponse getHospitalProfile(UUID id) {
+        User user = findUserById(id);
+        if (user.getRole() != Role.HOSPITAL || user.getHospitalProfile() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hospital profile not found for user ID: " + id);
+        }
+
+        HospitalProfile profile = user.getHospitalProfile();
+        return HospitalUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .name(profile.getName())
+                .registrationNumber(profile.getRegistrationNumber())
+                .address(profile.getAddress())
+                .phone(profile.getPhone())
+                .email(profile.getEmail())
+                .isverifiedByAdmin(profile.getIsverifiedByAdmin())
+                .type(profile.getType())
+                .capacity(profile.getCapacity())
+                .build();
+    }
+
+    public BaseUserResponse getInsuranceProfile(UUID id) {
+        User user = findUserById(id);
+        if (user.getRole() != Role.INSURANCE || user.getInsuranceProfile() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Insurance profile not found for user ID: " + id);
+        }
+
+        InsuranceProfile profile = user.getInsuranceProfile();
+        return InsuranceUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .companyName(profile.getCompanyName())
+                .registrationNumber(profile.getRegistrationNumber())
+                .address(profile.getAddress())
+                .phone(profile.getPhone())
+                .email(profile.getEmail())
+                .coverageTypes(profile.getCoverageTypes())
+                .claimProcessDescription(profile.getClaimProcessDescription())
+                .build();
+    }
+
+    public BaseUserResponse getUserProfileById(UUID id) {
+        User user = findUserById(id);
+        return switch (user.getRole()) {
+            case PATIENT -> getPatientProfile(id);
+            case DOCTOR -> getDoctorProfile(id);
+            case LABO -> getLaboratoryProfile(id);
+            case HOSPITAL -> getHospitalProfile(id);
+            case INSURANCE -> getInsuranceProfile(id);
+        };
+    }
+
+    public BaseUserResponse getUserProfileByRoleAndId(String roleStr, UUID id) {
+        Role role;
+        try {
+            role = Role.valueOf(roleStr.toUpperCase());
+        } catch (IllegalArgumentException e) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid role: " + roleStr);
+        }
+
+        return switch (role) {
+            case PATIENT -> getPatientProfile(id);
+            case DOCTOR -> getDoctorProfile(id);
+            case LABO -> getLaboratoryProfile(id);
+            case HOSPITAL -> getHospitalProfile(id);
+            case INSURANCE -> getInsuranceProfile(id);
+        };
+    }
+
+    private User findUserById(UUID id) {
+        return userRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with ID: " + id));
+    }
+}

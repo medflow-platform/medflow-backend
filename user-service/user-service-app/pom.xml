@@ -9,9 +9,9 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>com.medflow</groupId>
-	<artifactId>medflow</artifactId>
+	<artifactId>user-service</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>medflow</name>
+	<name>user-service</name>
 	<description/>
 	<url/>
 	<licenses>
