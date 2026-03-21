@@ -44,6 +44,14 @@ public class UserController {
         return ResponseEntity.ok(userService.updateCurrentUserProfile(user, request));
     }
 
+    @PostMapping("/me/profile-image")
+    public ResponseEntity<BaseUserResponse> uploadProfileImage(
+            @AuthenticationPrincipal User user,
+            @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
+        log.debug("Received profile image upload request for user: {}", user.getEmail());
+        return ResponseEntity.ok(userService.updateProfileImage(user, file));
+    }
+
     @GetMapping("/{id}")
     public ResponseEntity<BaseUserResponse> getUserById(@PathVariable UUID id) {
         log.debug("Received request to get user by ID: {}", id);

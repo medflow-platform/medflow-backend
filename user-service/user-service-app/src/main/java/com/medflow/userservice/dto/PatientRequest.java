@@ -3,6 +3,8 @@ package com.medflow.userservice.dto;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.DecimalMin;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import java.time.LocalDate;
@@ -31,7 +33,10 @@ public class PatientRequest extends BaseUserRequest {
     private String bloodType;
     private String allergies;
     private String chronicDiseases;
+    @Min(value = 50, message = "Height must be at least 50", groups = {OnCreate.class, OnUpdate.class})
     private Double height;
+    
+    @DecimalMin(value = "2.5", message = "Weight must be at least 2.5", groups = {OnCreate.class, OnUpdate.class})
     private Double weight;
     private String emergencyContactName;
     private String emergencyContactPhone;

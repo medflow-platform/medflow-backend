@@ -18,6 +18,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final UpdateProfileStrategyFactory updateProfileStrategyFactory;
+    private final FileStorageService fileStorageService;
 
     public BaseUserResponse getPatientProfile(UUID id) {
         User user = findUserById(id);
@@ -194,6 +195,14 @@ public class UserService {
 
         // 3. Save and return updated profile
         User updatedUser = userRepository.save(currentUser);
+        return getUserProfileById(updatedUser.getId());
+    }
+
+    @Transactional
+    public BaseUserResponse updateProfileImage(User user, org.springframework.web.multipart.MultipartFile file) {
+        String fileUrl = fileStorageService.storeFile(file);
+        user.setProfilePictureUrl(fileUrl);
+        User updatedUser = userRepository.save(user);
         return getUserProfileById(updatedUser.getId());
     }
 
