@@ -1,5 +1,8 @@
 package com.medflow.userservice.dto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Past;
 import lombok.*;
 import lombok.experimental.SuperBuilder;
 import java.time.LocalDate;
@@ -11,10 +14,20 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @ToString(callSuper = true)
 public class PatientRequest extends BaseUserRequest {
+    @NotBlank(message = "First name is required", groups = {OnCreate.class, OnUpdate.class})
     private String firstName;
+
+    @NotBlank(message = "Last name is required", groups = {OnCreate.class, OnUpdate.class})
     private String lastName;
+
+    @NotNull(message = "Date of birth is required", groups = {OnCreate.class, OnUpdate.class})
+    @Past(message = "Date of birth must be in the past", groups = {OnCreate.class, OnUpdate.class})
     private LocalDate dateOfBirth;
+
+    @NotBlank(message = "Gender is required", groups = {OnCreate.class, OnUpdate.class})
     private String gender;
+
+    @NotBlank(message = "Blood type is required", groups = {OnCreate.class, OnUpdate.class})
     private String bloodType;
     private String allergies;
     private String chronicDiseases;

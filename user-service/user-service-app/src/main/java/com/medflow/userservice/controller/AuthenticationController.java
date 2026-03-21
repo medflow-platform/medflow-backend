@@ -3,9 +3,11 @@ package com.medflow.userservice.controller;
 import com.medflow.userservice.dto.AuthenticationRequest;
 import com.medflow.userservice.dto.AuthenticationResponse;
 import com.medflow.userservice.dto.BaseUserRequest;
+import com.medflow.userservice.dto.OnCreate;
 import com.medflow.userservice.service.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -18,7 +20,7 @@ public class AuthenticationController {
 
     @PostMapping("/register")
     public ResponseEntity<AuthenticationResponse> register(
-            @RequestBody BaseUserRequest request
+            @Validated(OnCreate.class) @RequestBody BaseUserRequest request
     ) {
         return ResponseEntity.ok(service.register(request));
     }

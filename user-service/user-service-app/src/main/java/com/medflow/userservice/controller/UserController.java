@@ -2,7 +2,7 @@ package com.medflow.userservice.controller;
 
 import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.dto.BaseUserResponse;
-import com.medflow.userservice.dto.UserProfileResponse;
+import com.medflow.userservice.dto.OnUpdate;
 import com.medflow.userservice.entity.User;
 import com.medflow.userservice.entity.UserStatus;
 import com.medflow.userservice.service.UserService;
@@ -10,6 +10,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -38,7 +39,7 @@ public class UserController {
     @PutMapping("/me")
     public ResponseEntity<BaseUserResponse> updateMe(
             @AuthenticationPrincipal User user,
-            @RequestBody BaseUserRequest request) {
+            @Validated(OnUpdate.class) @RequestBody BaseUserRequest request) {
         log.debug("Received update request for user: {}", user.getEmail());
         return ResponseEntity.ok(userService.updateCurrentUserProfile(user, request));
     }
