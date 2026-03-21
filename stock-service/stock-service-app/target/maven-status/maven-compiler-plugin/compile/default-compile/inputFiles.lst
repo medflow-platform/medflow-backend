@@ -1,0 +1,14 @@
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\controller\StockController.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\dto\InventoryItemDTO.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\dto\StockTransactionDTO.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\entity\enums\ItemCategory.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\entity\enums\TransactionType.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\entity\InventoryItem.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\entity\StockTransaction.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\exception\GlobalExceptionHandler.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\exception\ResourceNotFoundException.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\repository\InventoryItemRepository.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\repository\StockTransactionRepository.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\service\impl\StockServiceImpl.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\service\StockService.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\stock-service\stock-service-app\src\main\java\com\medflow\stockservice\StockServiceApplication.java
