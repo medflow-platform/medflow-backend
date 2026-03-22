@@ -1,0 +1,16 @@
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\entity\PreconQuestion.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\controller\AppointmentController.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\repository\PreconQuestionRepository.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\repository\AppointmentRepository.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\repository\PreconQuestionTemplateRepository.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\dto\AppointmentDTO.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\mapper\AppointmentMapper.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\entity\Preconsultation.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\service\AppointmentService.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\entity\Appointment.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\entity\PreconQuestionTemplate.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\dto\PreconsultationDTO.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\AppointmentServiceApplication.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\controller\PreconQuestionTemplateController.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\dto\PreconQuestionDTO.java
+C:\Users\msi\Downloads\medflow-backend\appointment-service\src\main\java\com\medflow\appointmentservice\repository\PreconsultationRepository.java
