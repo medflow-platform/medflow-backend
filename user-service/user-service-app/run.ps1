@@ -6,4 +6,5 @@ Get-Content .env | ForEach-Object {
     Write-Host "Setting $name"
   }
 }
+mvn clean
 mvn spring-boot:run
