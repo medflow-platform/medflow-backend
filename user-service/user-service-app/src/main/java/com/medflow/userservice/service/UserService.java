@@ -174,28 +174,31 @@ public class UserService {
 
     @Transactional
     public BaseUserResponse updateCurrentUserProfile(User currentUser, BaseUserRequest request) {
+        // Always work on a managed entity to ensure nested profile updates are persisted.
+        User managedUser = findUserById(currentUser.getId());
+
         // 1. Update common User fields
-        if (request.getEmail() != null && !request.getEmail().equals(currentUser.getEmail())) {
+        if (request.getEmail() != null && !request.getEmail().equals(managedUser.getEmail())) {
             if (userRepository.existsByEmail(request.getEmail())) {
                 throw new ResponseStatusException(HttpStatus.CONFLICT, "Email is already taken");
             }
-            currentUser.setEmail(request.getEmail());
+            managedUser.setEmail(request.getEmail());
         }
 
         if (request.getPhoneNumber() != null) {
-            currentUser.setPhoneNumber(request.getPhoneNumber());
+            managedUser.setPhoneNumber(request.getPhoneNumber());
         }
 
         if (request.getProfilePictureUrl() != null) {
-            currentUser.setProfilePictureUrl(request.getProfilePictureUrl());
+            managedUser.setProfilePictureUrl(request.getProfilePictureUrl());
         }
 
         // 2. Delegate role-specific updates to strategy
-        updateProfileStrategyFactory.getStrategy(currentUser.getRole())
-                .updateProfile(currentUser, request);
+        updateProfileStrategyFactory.getStrategy(managedUser.getRole())
+                .updateProfile(managedUser, request);
 
         // 3. Save and return updated profile
-        User updatedUser = userRepository.save(currentUser);
+        User updatedUser = userRepository.save(managedUser);
         return getUserProfileById(updatedUser.getId());
     }
 
