@@ -31,4 +31,11 @@ public class AuthenticationController {
     ) {
         return ResponseEntity.ok(service.authenticate(request));
     }
+
+    @PostMapping("/google")
+    public ResponseEntity<AuthenticationResponse> googleAuthenticate(
+            @RequestBody com.medflow.userservice.dto.TokenRequest request
+    ) {
+        return ResponseEntity.ok(service.authenticateGoogle(request.getToken()));
+    }
 }
