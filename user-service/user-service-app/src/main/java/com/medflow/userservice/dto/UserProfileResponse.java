@@ -15,4 +15,5 @@ public class UserProfileResponse {
     private UUID id;
     private String email;
     private String role;
+    private boolean setupCompleted;
 }

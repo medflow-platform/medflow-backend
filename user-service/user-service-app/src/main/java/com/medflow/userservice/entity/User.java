@@ -41,8 +41,17 @@ public class User implements UserDetails {
     private UserStatus status = UserStatus.ACTIVE;
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = true)
+    @Builder.Default
+    private Role role = null;
+
+    @Enumerated(EnumType.STRING)
     @Column(nullable = false)
-    private Role role;
+    @Builder.Default
+    private AuthProvider provider = AuthProvider.LOCAL;
+
+    @Builder.Default
+    private boolean setupCompleted = true;
 
     private String profilePictureUrl;
 
@@ -53,6 +62,7 @@ public class User implements UserDetails {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
+    @CreationTimestamp
     private LocalDateTime lastLoginAt;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
@@ -72,6 +82,9 @@ public class User implements UserDetails {
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
+        if (role == null) {
+            return List.of(new SimpleGrantedAuthority("ROLE_USER"));
+        }
         return List.of(new SimpleGrantedAuthority("ROLE_" + role.name()));
     }
 

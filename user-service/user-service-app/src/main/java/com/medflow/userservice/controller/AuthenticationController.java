@@ -1,12 +1,11 @@
 package com.medflow.userservice.controller;
 
-import com.medflow.userservice.dto.AuthenticationRequest;
-import com.medflow.userservice.dto.AuthenticationResponse;
-import com.medflow.userservice.dto.BaseUserRequest;
-import com.medflow.userservice.dto.OnCreate;
+import com.medflow.userservice.dto.*;
 import com.medflow.userservice.service.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -30,5 +29,20 @@ public class AuthenticationController {
             @RequestBody AuthenticationRequest request
     ) {
         return ResponseEntity.ok(service.authenticate(request));
+    }
+
+    @PostMapping("/google")
+    public ResponseEntity<AuthenticationResponse> googleAuthenticate(
+            @RequestBody TokenRequest request
+    ) {
+        return ResponseEntity.ok(service.authenticateGoogle(request.getToken()));
+    }
+
+    @PostMapping("/google/setup")
+    public ResponseEntity<AuthenticationResponse> setupGoogle(
+            @AuthenticationPrincipal UserDetails userDetails,
+            @RequestBody SetupGoogleRequest request
+    ) {
+        return ResponseEntity.ok(service.setupGoogle(userDetails.getUsername(), request));
     }
 }
