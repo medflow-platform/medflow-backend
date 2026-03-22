@@ -10,5 +10,8 @@ import java.util.UUID;
 @Repository
 public interface RoomRepository extends JpaRepository<Room, UUID> {
     List<Room> findByHospitalId(UUID hospitalId);
+
     List<Room> findByDepartmentId(UUID departmentId);
+
+    List<Room> findByFloorId(UUID floorId);
 }

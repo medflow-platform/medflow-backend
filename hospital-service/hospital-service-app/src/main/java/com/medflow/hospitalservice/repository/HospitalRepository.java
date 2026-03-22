@@ -9,5 +9,4 @@ import com.medflow.hospitalservice.entity.Hospital;
 
 @Repository
 public interface HospitalRepository extends JpaRepository<Hospital, UUID> {
-    
 }

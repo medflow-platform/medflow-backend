@@ -1,9 +1,8 @@
 package com.medflow.hospitalservice.controller;
 
-import com.medflow.hospitalservice.dto.AffiliationDTO;
-import com.medflow.hospitalservice.dto.DepartmentDTO;
-import com.medflow.hospitalservice.dto.RoomDTO;
-import com.medflow.hospitalservice.entity.enums.HospitalStatus;
+import com.medflow.hospitalservice.dto.HospitalRequest;
+import com.medflow.hospitalservice.dto.HospitalResponse;
+import com.medflow.hospitalservice.mapper.HospitalMapper;
 import com.medflow.hospitalservice.service.HospitalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -12,66 +11,49 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.UUID;
+import java.util.stream.Collectors;
 
 @RestController
-@RequestMapping("/api/v1/hospitals")
+@RequestMapping("/api/hospitals")
 @RequiredArgsConstructor
 public class HospitalController {
 
     private final HospitalService hospitalService;
 
-    // Departments
-    @PostMapping("/departments")
-    public ResponseEntity<DepartmentDTO> addDepartment(@Valid @RequestBody DepartmentDTO departmentDTO) {
-        return new ResponseEntity<>(hospitalService.addDepartment(departmentDTO), HttpStatus.CREATED);
+    @PostMapping
+    public ResponseEntity<HospitalResponse> create(@Valid @RequestBody HospitalRequest request) {
+        HospitalResponse response = HospitalMapper.toResponse(
+                hospitalService.create(HospitalMapper.toEntity(request))
+        );
+        return new ResponseEntity<>(response, HttpStatus.CREATED);
     }
 
-    @GetMapping("/{hospitalId}/departments")
-    public ResponseEntity<List<DepartmentDTO>> getDepartmentsByHospitalId(@PathVariable Long hospitalId) {
-        return ResponseEntity.ok(hospitalService.getDepartmentsByHospitalId(hospitalId));
+    @GetMapping
+    public ResponseEntity<List<HospitalResponse>> getAll() {
+        List<HospitalResponse> response = hospitalService.getAll().stream()
+                .map(HospitalMapper::toResponse)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/departments/{id}")
-    public ResponseEntity<DepartmentDTO> getDepartmentById(@PathVariable Long id) {
-        return ResponseEntity.ok(hospitalService.getDepartmentById(id));
+    @GetMapping("/{id}")
+    public ResponseEntity<HospitalResponse> getById(@PathVariable UUID id) {
+        HospitalResponse response = HospitalMapper.toResponse(hospitalService.getById(id));
+        return ResponseEntity.ok(response);
     }
 
-    // Affiliations
-    @PostMapping("/affiliations")
-    public ResponseEntity<AffiliationDTO> addAffiliation(@Valid @RequestBody AffiliationDTO affiliationDTO) {
-        return new ResponseEntity<>(hospitalService.addAffiliation(affiliationDTO), HttpStatus.CREATED);
+    @PutMapping("/{id}")
+    public ResponseEntity<HospitalResponse> update(@PathVariable UUID id, @Valid @RequestBody HospitalRequest request) {
+        HospitalResponse response = HospitalMapper.toResponse(
+                hospitalService.update(id, HospitalMapper.toEntity(request))
+        );
+        return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{hospitalId}/doctors")
-    public ResponseEntity<List<AffiliationDTO>> getAffiliationsByHospitalId(@PathVariable Long hospitalId) {
-        return ResponseEntity.ok(hospitalService.getAffiliationsByHospitalId(hospitalId));
-    }
-
-    @GetMapping("/doctors/{doctorId}/affiliations")
-    public ResponseEntity<List<AffiliationDTO>> getAffiliationsByDoctorId(@PathVariable Long doctorId) {
-        return ResponseEntity.ok(hospitalService.getAffiliationsByDoctorId(doctorId));
-    }
-
-    @PutMapping("/affiliations/{id}/status")
-    public ResponseEntity<AffiliationDTO> updateAffiliationStatus(
-            @PathVariable Long id, @RequestParam HospitalStatus status) {
-        return ResponseEntity.ok(hospitalService.updateAffiliationStatus(id, status));
-    }
-
-    // Rooms
-    @PostMapping("/rooms")
-    public ResponseEntity<RoomDTO> addRoom(@Valid @RequestBody RoomDTO roomDTO) {
-        return new ResponseEntity<>(hospitalService.addRoom(roomDTO), HttpStatus.CREATED);
-    }
-
-    @GetMapping("/{hospitalId}/rooms")
-    public ResponseEntity<List<RoomDTO>> getRoomsByHospitalId(@PathVariable Long hospitalId) {
-        return ResponseEntity.ok(hospitalService.getRoomsByHospitalId(hospitalId));
-    }
-
-    @PutMapping("/rooms/{id}/occupancy")
-    public ResponseEntity<RoomDTO> updateRoomOccupancy(
-            @PathVariable Long id, @RequestParam Integer currentOccupancy) {
-        return ResponseEntity.ok(hospitalService.updateRoomOccupancy(id, currentOccupancy));
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        hospitalService.delete(id);
+        return ResponseEntity.noContent().build();
     }
 }
