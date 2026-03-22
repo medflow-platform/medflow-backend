@@ -23,12 +23,10 @@ public class InsuranceProfile {
     private String companyName;
     private String registrationNumber;
     private String address;
-    private String phone;
-    private String email;
-
     @Column(columnDefinition = "TEXT")
     private String coverageTypes;
 
     @Column(columnDefinition = "TEXT")
     private String claimProcessDescription;
 }
+

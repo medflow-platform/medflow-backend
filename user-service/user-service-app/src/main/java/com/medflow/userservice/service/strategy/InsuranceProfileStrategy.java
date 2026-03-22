@@ -17,8 +17,6 @@ public class InsuranceProfileStrategy implements ProfileStrategy {
                 .companyName(insuranceRequest.getCompanyName())
                 .registrationNumber(insuranceRequest.getRegistrationNumber())
                 .address(insuranceRequest.getAddress())
-                .phone(insuranceRequest.getPhone())
-                .email(insuranceRequest.getEmail())
                 .coverageTypes(insuranceRequest.getCoverageTypes())
                 .claimProcessDescription(insuranceRequest.getClaimProcessDescription())
                 .build();
@@ -30,3 +28,4 @@ public class InsuranceProfileStrategy implements ProfileStrategy {
         return Role.INSURANCE;
     }
 }
+
