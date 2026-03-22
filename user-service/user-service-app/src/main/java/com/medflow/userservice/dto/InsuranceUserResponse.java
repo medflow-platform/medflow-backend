@@ -13,9 +13,7 @@ import lombok.experimental.SuperBuilder;
 public class InsuranceUserResponse extends BaseUserResponse {
     private String companyName;
     private String registrationNumber;
-    private String address;
-    private String phone;
-    private String email;
-    private String coverageTypes;
+    private String address;    private String coverageTypes;
     private String claimProcessDescription;
 }
+

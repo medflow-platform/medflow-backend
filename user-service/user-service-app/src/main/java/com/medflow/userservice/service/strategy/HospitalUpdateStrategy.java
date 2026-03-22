@@ -24,7 +24,6 @@ public class HospitalUpdateStrategy implements UpdateProfileStrategy {
         Optional.ofNullable(hospitalRequest.getName()).ifPresent(profile::setName);
         Optional.ofNullable(hospitalRequest.getRegistrationNumber()).ifPresent(profile::setRegistrationNumber);
         Optional.ofNullable(hospitalRequest.getAddress()).ifPresent(profile::setAddress);
-        Optional.ofNullable(hospitalRequest.getPhone()).ifPresent(profile::setPhone);
         Optional.ofNullable(hospitalRequest.getHospitalType()).ifPresent(profile::setType);
         Optional.ofNullable(hospitalRequest.getCapacity()).ifPresent(profile::setCapacity);
     }
@@ -34,3 +33,4 @@ public class HospitalUpdateStrategy implements UpdateProfileStrategy {
         return Role.HOSPITAL;
     }
 }
+

@@ -135,8 +135,6 @@ public class UserService {
                 .name(profile.getName())
                 .registrationNumber(profile.getRegistrationNumber())
                 .address(profile.getAddress())
-                .phone(profile.getPhone())
-                .email(profile.getEmail())
                 .isverifiedByAdmin(profile.getIsverifiedByAdmin())
                 .type(profile.getType())
                 .capacity(profile.getCapacity())
@@ -164,8 +162,6 @@ public class UserService {
                 .companyName(profile.getCompanyName())
                 .registrationNumber(profile.getRegistrationNumber())
                 .address(profile.getAddress())
-                .phone(profile.getPhone())
-                .email(profile.getEmail())
                 .coverageTypes(profile.getCoverageTypes())
                 .claimProcessDescription(profile.getClaimProcessDescription())
                 .build();
@@ -239,3 +235,4 @@ public class UserService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with ID: " + id));
     }
 }
+

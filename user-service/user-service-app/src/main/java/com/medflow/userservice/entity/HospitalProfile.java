@@ -23,9 +23,6 @@ public class HospitalProfile {
     private String name;
     private String registrationNumber;
     private String address;
-    private String phone;
-    private String email;
-
     private Boolean isverifiedByAdmin;
 
     @Enumerated(EnumType.STRING)
@@ -37,3 +34,4 @@ public class HospitalProfile {
         PUBLIC, PRIVATE, CLINIC
     }
 }
+

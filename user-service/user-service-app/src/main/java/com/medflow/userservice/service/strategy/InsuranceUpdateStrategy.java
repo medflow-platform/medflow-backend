@@ -24,7 +24,6 @@ public class InsuranceUpdateStrategy implements UpdateProfileStrategy {
         Optional.ofNullable(insuranceRequest.getCompanyName()).ifPresent(profile::setCompanyName);
         Optional.ofNullable(insuranceRequest.getRegistrationNumber()).ifPresent(profile::setRegistrationNumber);
         Optional.ofNullable(insuranceRequest.getAddress()).ifPresent(profile::setAddress);
-        Optional.ofNullable(insuranceRequest.getPhone()).ifPresent(profile::setPhone);
         Optional.ofNullable(insuranceRequest.getCoverageTypes()).ifPresent(profile::setCoverageTypes);
         Optional.ofNullable(insuranceRequest.getClaimProcessDescription()).ifPresent(profile::setClaimProcessDescription);
     }
@@ -34,3 +33,4 @@ public class InsuranceUpdateStrategy implements UpdateProfileStrategy {
         return Role.INSURANCE;
     }
 }
+

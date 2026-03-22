@@ -18,9 +18,8 @@ public class InsuranceRequest extends BaseUserRequest {
     private String registrationNumber;
 
     private String address;
-    private String phone;
-
     @NotBlank(message = "Coverage types are required", groups = {OnCreate.class, OnUpdate.class})
     private String coverageTypes;
     private String claimProcessDescription;
 }
+

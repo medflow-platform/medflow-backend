@@ -21,8 +21,6 @@ public class HospitalRequest extends BaseUserRequest {
     private String registrationNumber;
 
     private String address;
-    private String phone;
-
     @NotNull(message = "Hospital type is required", groups = {OnCreate.class, OnUpdate.class})
     private HospitalProfile.HospitalType hospitalType;
 
@@ -30,3 +28,4 @@ public class HospitalRequest extends BaseUserRequest {
     @Min(value = 1, message = "Capacity must be at least 1", groups = {OnCreate.class, OnUpdate.class})
     private Integer capacity;
 }
+
