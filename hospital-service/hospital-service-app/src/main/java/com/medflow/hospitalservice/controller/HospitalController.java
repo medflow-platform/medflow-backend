@@ -26,7 +26,7 @@ public class HospitalController {
         HospitalResponse response = HospitalMapper.toResponse(
                 hospitalService.create(HospitalMapper.toEntity(request))
         );
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping

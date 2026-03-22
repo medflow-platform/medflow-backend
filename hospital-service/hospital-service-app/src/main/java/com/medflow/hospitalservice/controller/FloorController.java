@@ -26,7 +26,7 @@ public class FloorController {
         FloorResponse response = FloorMapper.toResponse(
                 floorService.create(FloorMapper.toEntity(request))
         );
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping

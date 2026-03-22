@@ -10,6 +10,8 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.UUID;
 
+import com.medflow.hospitalservice.entity.enums.BedStatus;
+
 @Service
 @RequiredArgsConstructor
 public class BedServiceImpl implements BedService {
@@ -18,6 +20,9 @@ public class BedServiceImpl implements BedService {
 
     @Override
     public Bed create(Bed bed) {
+        if (bed.getStatus() == null) {
+            bed.setStatus(BedStatus.FREE);
+        }
         return repository.save(bed);
     }
 
@@ -41,7 +46,7 @@ public class BedServiceImpl implements BedService {
     public Bed update(UUID id, Bed bed) {
         Bed existing = getById(id);
         existing.setBedNumber(bed.getBedNumber());
-        existing.setStatus(bed.getStatus());
+        existing.setStatus(bed.getStatus() != null ? bed.getStatus() : BedStatus.FREE);
         existing.setRoomId(bed.getRoomId());
         return repository.save(existing);
     }

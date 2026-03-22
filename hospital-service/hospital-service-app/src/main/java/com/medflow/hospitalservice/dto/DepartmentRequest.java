@@ -20,6 +20,7 @@ public class DepartmentRequest {
     private String name;
 
     private String description;
+    @NotNull(message = "Department status is required")
     private DepartmentStatus status;
 
     @NotNull(message = "Hospital ID is required")

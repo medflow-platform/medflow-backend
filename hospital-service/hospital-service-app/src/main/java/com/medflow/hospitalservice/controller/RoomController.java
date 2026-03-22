@@ -26,7 +26,7 @@ public class RoomController {
         RoomResponse response = RoomMapper.toResponse(
                 roomService.create(RoomMapper.toEntity(request))
         );
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping

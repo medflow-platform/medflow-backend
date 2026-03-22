@@ -26,7 +26,7 @@ public class StaffController {
         StaffResponse response = StaffMapper.toResponse(
                 staffService.create(StaffMapper.toEntity(request))
         );
-        return new ResponseEntity<>(response, HttpStatus.CREATED);
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping

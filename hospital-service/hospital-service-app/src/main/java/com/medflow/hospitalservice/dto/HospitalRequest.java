@@ -4,6 +4,7 @@ import com.medflow.hospitalservice.entity.enums.HospitalStatus;
 import com.medflow.hospitalservice.entity.enums.HospitalType;
 import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -26,6 +27,9 @@ public class HospitalRequest {
     @Email(message = "Invalid email format")
     private String email;
 
+    @NotNull(message = "Hospital type is required")
     private HospitalType type;
+
+    @NotNull(message = "Hospital status is required")
     private HospitalStatus status;
 }

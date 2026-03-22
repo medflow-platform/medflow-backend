@@ -24,7 +24,12 @@ public class StaffRequest {
     private UUID hospitalId;
 
     private UUID departmentId;
+    @NotNull(message = "Staff role is required")
     private StaffRole role;
+
+    @NotNull(message = "Employment type is required")
     private EmploymentType employmentType;
+
+    @NotNull(message = "Staff status is required")
     private StaffStatus status;
 }
