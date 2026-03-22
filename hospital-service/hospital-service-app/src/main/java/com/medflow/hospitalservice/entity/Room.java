@@ -1,38 +1,36 @@
 package com.medflow.hospitalservice.entity;
-
-import com.medflow.hospitalservice.entity.enums.RoomType;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.UUID;
+
+import com.medflow.hospitalservice.entity.enums.RoomStatus;
+import com.medflow.hospitalservice.entity.enums.RoomType;
+
+
 @Entity
+@Table(name = "rooms")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Room {
+public class Room extends BaseEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue
+    private UUID id;
 
-    @Column(nullable = false)
-    private Long hospitalId; // User Service FK
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "department_id", nullable = false)
-    private HospitalDepartment department;
-
-    @Column(nullable = false)
     private String roomNumber;
-
+    private Integer capacity;
+    
     @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
     private RoomType type;
 
-    @Column(nullable = false)
-    private Integer capacity;
+    @Enumerated(EnumType.STRING)
+    private RoomStatus status;
 
-    @Column(nullable = false)
-    private Integer currentOccupancy;
+    private UUID departmentId;
+    private UUID floorId;
+    private UUID hospitalId;
 }

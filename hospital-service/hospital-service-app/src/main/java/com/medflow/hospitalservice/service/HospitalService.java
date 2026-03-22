@@ -3,7 +3,7 @@ package com.medflow.hospitalservice.service;
 import com.medflow.hospitalservice.dto.AffiliationDTO;
 import com.medflow.hospitalservice.dto.DepartmentDTO;
 import com.medflow.hospitalservice.dto.RoomDTO;
-import com.medflow.hospitalservice.entity.enums.AffiliationStatus;
+import com.medflow.hospitalservice.entity.enums.HospitalStatus;
 
 import java.util.List;
 
@@ -15,7 +15,7 @@ public interface HospitalService {
     AffiliationDTO addAffiliation(AffiliationDTO affiliationDTO);
     List<AffiliationDTO> getAffiliationsByHospitalId(Long hospitalId);
     List<AffiliationDTO> getAffiliationsByDoctorId(Long doctorId);
-    AffiliationDTO updateAffiliationStatus(Long id, AffiliationStatus status);
+    AffiliationDTO updateAffiliationStatus(Long id, HospitalStatus status);
 
     RoomDTO addRoom(RoomDTO roomDTO);
     List<RoomDTO> getRoomsByHospitalId(Long hospitalId);

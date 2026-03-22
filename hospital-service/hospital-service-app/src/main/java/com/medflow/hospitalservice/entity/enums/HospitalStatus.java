@@ -1,6 +1,6 @@
 package com.medflow.hospitalservice.entity.enums;
 
-public enum AffiliationStatus {
+public enum HospitalStatus {
     ACTIVE,
     INACTIVE
 }

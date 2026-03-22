@@ -3,7 +3,7 @@ package com.medflow.hospitalservice.controller;
 import com.medflow.hospitalservice.dto.AffiliationDTO;
 import com.medflow.hospitalservice.dto.DepartmentDTO;
 import com.medflow.hospitalservice.dto.RoomDTO;
-import com.medflow.hospitalservice.entity.enums.AffiliationStatus;
+import com.medflow.hospitalservice.entity.enums.HospitalStatus;
 import com.medflow.hospitalservice.service.HospitalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -54,7 +54,7 @@ public class HospitalController {
 
     @PutMapping("/affiliations/{id}/status")
     public ResponseEntity<AffiliationDTO> updateAffiliationStatus(
-            @PathVariable Long id, @RequestParam AffiliationStatus status) {
+            @PathVariable Long id, @RequestParam HospitalStatus status) {
         return ResponseEntity.ok(hospitalService.updateAffiliationStatus(id, status));
     }
 

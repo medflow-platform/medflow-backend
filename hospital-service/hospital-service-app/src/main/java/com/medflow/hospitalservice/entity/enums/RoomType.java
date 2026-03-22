@@ -4,5 +4,6 @@ public enum RoomType {
     ICU,
     WARD,
     OR,
-    EMERGENCY
+    EMERGENCY,
+    Normal
 }

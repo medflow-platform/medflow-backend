@@ -1,6 +1,6 @@
 package com.medflow.hospitalservice.dto;
 
-import com.medflow.hospitalservice.entity.enums.AffiliationStatus;
+import com.medflow.hospitalservice.entity.enums.HospitalStatus;
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;
 
@@ -24,7 +24,7 @@ public class AffiliationDTO {
     @NotNull(message = "Joined date is required")
     private LocalDate joinedDate;
 
-    private AffiliationStatus status;
+    private HospitalStatus status;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
