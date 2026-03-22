@@ -34,6 +34,6 @@ public class HospitalProfile {
     private Integer capacity;
 
     public enum HospitalType {
-        PUBLIC, PRIVATE, CLINIC
+        PUBLIC, PRIVATE, CLINIC, SPECIALIZED
     }
 }
