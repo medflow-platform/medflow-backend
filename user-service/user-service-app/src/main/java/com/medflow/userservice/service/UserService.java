@@ -35,6 +35,7 @@ public class UserService {
                 .status(user.getStatus())
                 .verified(user.isVerified())
                 .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
@@ -69,6 +70,7 @@ public class UserService {
                 .status(user.getStatus())
                 .verified(user.isVerified())
                 .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
@@ -100,6 +102,7 @@ public class UserService {
                 .status(user.getStatus())
                 .verified(user.isVerified())
                 .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
@@ -129,14 +132,13 @@ public class UserService {
                 .status(user.getStatus())
                 .verified(user.isVerified())
                 .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
                 .name(profile.getName())
                 .registrationNumber(profile.getRegistrationNumber())
                 .address(profile.getAddress())
-                .phone(profile.getPhone())
-                .email(profile.getEmail())
                 .isverifiedByAdmin(profile.getIsverifiedByAdmin())
                 .type(profile.getType())
                 .capacity(profile.getCapacity())
@@ -158,14 +160,13 @@ public class UserService {
                 .status(user.getStatus())
                 .verified(user.isVerified())
                 .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
                 .companyName(profile.getCompanyName())
                 .registrationNumber(profile.getRegistrationNumber())
                 .address(profile.getAddress())
-                .phone(profile.getPhone())
-                .email(profile.getEmail())
                 .coverageTypes(profile.getCoverageTypes())
                 .claimProcessDescription(profile.getClaimProcessDescription())
                 .build();
@@ -208,6 +209,21 @@ public class UserService {
 
     public BaseUserResponse getUserProfileById(UUID id) {
         User user = findUserById(id);
+        if (user.getRole() == null) {
+            return InitialUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(null)
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .setupCompleted(user.isSetupCompleted())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .build();
+        }
         return switch (user.getRole()) {
             case PATIENT -> getPatientProfile(id);
             case DOCTOR -> getDoctorProfile(id);
@@ -239,3 +255,4 @@ public class UserService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with ID: " + id));
     }
 }
+

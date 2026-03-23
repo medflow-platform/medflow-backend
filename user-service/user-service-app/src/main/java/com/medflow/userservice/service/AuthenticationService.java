@@ -1,8 +1,6 @@
 package com.medflow.userservice.service;
 
-import com.medflow.userservice.dto.AuthenticationRequest;
-import com.medflow.userservice.dto.AuthenticationResponse;
-import com.medflow.userservice.dto.BaseUserRequest;
+import com.medflow.userservice.dto.*;
 import com.medflow.userservice.entity.*;
 import com.medflow.userservice.repository.UserRepository;
 import com.medflow.userservice.security.JwtService;
@@ -25,13 +23,13 @@ public class AuthenticationService {
     private final AuthenticationManager authenticationManager;
     private final ProfileStrategyFactory profileStrategyFactory;
     private final ValidationService validationService;
+    private final com.medflow.userservice.security.GoogleTokenService googleTokenService;
 
     @Transactional
     public AuthenticationResponse register(BaseUserRequest request) {
-        // 1. Validate request using modular validation service
+        // ... (existing code)
         validationService.validate(request);
 
-        // 2. Create User
         Role role = request.getRole() != null ? request.getRole() : Role.PATIENT;
         var user = User.builder()
                 .email(request.getEmail())
@@ -40,18 +38,18 @@ public class AuthenticationService {
                 .role(role)
                 .status(UserStatus.ACTIVE)
                 .verified(false)
+                .provider(AuthProvider.LOCAL)
                 .build();
 
-        // 3. Create and Link Profile using Strategy Pattern
         profileStrategyFactory.getStrategy(role).createProfile(user, request);
 
-        // 4. Persist everything
         var savedUser = userRepository.save(user);
 
-        // 5. Generate Token
         var jwtToken = jwtService.generateToken(savedUser);
         return AuthenticationResponse.builder()
                 .token(jwtToken)
+                .setupCompleted(savedUser.isSetupCompleted())
+                .user(mapToUserProfileResponse(savedUser))
                 .build();
     }
 
@@ -67,6 +65,143 @@ public class AuthenticationService {
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
                 .token(jwtToken)
+                .setupCompleted(user.isSetupCompleted())
+                .user(mapToUserProfileResponse(user))
+                .build();
+    }
+
+    @Transactional
+    public AuthenticationResponse authenticateGoogle(String idTokenString) {
+        try {
+            com.google.api.client.googleapis.auth.oauth2.GoogleIdToken idToken = googleTokenService.verify(idTokenString);
+            com.google.api.client.googleapis.auth.oauth2.GoogleIdToken.Payload payload = idToken.getPayload();
+
+            String email = payload.getEmail();
+            String pictureUrl = (String) payload.get("picture");
+
+            var user = userRepository.findByEmail(email).orElseGet(() -> {
+                User newUser = User.builder()
+                        .email(email)
+                        .password(passwordEncoder.encode(java.util.UUID.randomUUID().toString()))
+                        .role(null)
+                        .status(UserStatus.ACTIVE)
+                        .verified(true)
+                        .provider(AuthProvider.GOOGLE)
+                        .profilePictureUrl(pictureUrl)
+                        .setupCompleted(false)
+                        .build();
+                
+                return userRepository.save(newUser);
+            });
+
+            var jwtToken = jwtService.generateToken(user);
+            return AuthenticationResponse.builder()
+                    .token(jwtToken)
+                    .setupCompleted(user.isSetupCompleted())
+                    .user(mapToUserProfileResponse(user))
+                    .build();
+
+        } catch (Exception e) {
+            throw new RuntimeException("Google authentication failed", e);
+        }
+    }
+
+    @Transactional
+    public AuthenticationResponse setupGoogle(String email, SetupGoogleRequest request) {
+        User user = userRepository.findByEmail(email)
+                .orElseThrow(() -> new RuntimeException("User not found"));
+
+        if (user.isSetupCompleted()) {
+            throw new RuntimeException("Account setup is already completed");
+        }
+
+        user.setRole(request.getRole());
+        user.setPhoneNumber(request.getPhoneNumber());
+
+        // We need to map SetupGoogleRequest to the format the strategies expect
+        // The strategies currently expect BaseUserRequest subclasses.
+        // I'll create a helper to map to the appropriate request type.
+        BaseUserRequest mappedRequest = mapToRoleRequest(user.getEmail(), request);
+        
+        profileStrategyFactory.getStrategy(user.getRole()).createProfile(user, mappedRequest);
+        
+        user.setSetupCompleted(true);
+        var savedUser = userRepository.save(user);
+
+        var jwtToken = jwtService.generateToken(savedUser);
+        return AuthenticationResponse.builder()
+                .token(jwtToken)
+                .setupCompleted(true)
+                .user(mapToUserProfileResponse(savedUser))
+                .build();
+    }
+
+    private BaseUserRequest mapToRoleRequest(String email, SetupGoogleRequest request) {
+        switch (request.getRole()) {
+            case PATIENT:
+                return PatientRequest.builder()
+                        .email(email)
+                        .role(Role.PATIENT)
+                        .phoneNumber(request.getPhoneNumber())
+                        .firstName(request.getFirstName())
+                        .lastName(request.getLastName())
+                        .dateOfBirth(request.getDateOfBirth())
+                        .gender(request.getGender())
+                        .bloodType(request.getBloodType())
+                        .height(request.getHeight())
+                        .weight(request.getWeight())
+                        .build();
+            case DOCTOR:
+                return DoctorRequest.builder()
+                        .email(email)
+                        .role(Role.DOCTOR)
+                        .phoneNumber(request.getPhoneNumber())
+                        .firstName(request.getFirstName())
+                        .lastName(request.getLastName())
+                        .specialization(request.getSpecialization())
+                        .licenseNumber(request.getLicenseNumber())
+                        .build();
+            case LABO:
+                return LaboratoryRequest.builder()
+                        .email(email)
+                        .role(Role.LABO)
+                        .phoneNumber(request.getPhoneNumber())
+                        .labName(request.getLabName())
+                        .registrationNumber(request.getRegistrationNumber())
+                        .address(request.getAddress())
+                        .servicesOffered(request.getServicesOffered())
+                        .build();
+            case HOSPITAL:
+                return HospitalRequest.builder()
+                        .email(email)
+                        .role(Role.HOSPITAL)
+                        .phoneNumber(request.getPhoneNumber())
+                        .name(request.getName())
+                        .registrationNumber(request.getRegistrationNumber())
+                        .hospitalType(request.getHospitalType() != null && !request.getHospitalType().isEmpty() ? 
+                                HospitalProfile.HospitalType.valueOf(request.getHospitalType().toUpperCase()) : null)
+                        .capacity(request.getCapacity() != null ? request.getCapacity() : null)
+                        .build();
+            case INSURANCE:
+                return InsuranceRequest.builder()
+                        .email(email)
+                        .role(Role.INSURANCE)
+                        .phoneNumber(request.getPhoneNumber())
+                        .companyName(request.getCompanyName())
+                        .registrationNumber(request.getRegistrationNumber())
+                        .coverageTypes(request.getCoverageTypes())
+                        .build();
+            default:
+                throw new RuntimeException("Unsupported role for Google setup");
+        }
+    }
+
+    private UserProfileResponse mapToUserProfileResponse(User user) {
+        return UserProfileResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .role(user.getRole() != null ? user.getRole().name() : null)
+                .setupCompleted(user.isSetupCompleted())
                 .build();
     }
 }
