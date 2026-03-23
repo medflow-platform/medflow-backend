@@ -2,12 +2,17 @@ package com.medflow.hospitalservice.controller;
 
 import com.medflow.hospitalservice.dto.StaffRequest;
 import com.medflow.hospitalservice.dto.StaffResponse;
+import com.medflow.hospitalservice.entity.Department;
+import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.mapper.StaffMapper;
+import com.medflow.hospitalservice.service.DepartmentService;
+import com.medflow.hospitalservice.service.HospitalService;
 import com.medflow.hospitalservice.service.StaffService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,11 +25,21 @@ import java.util.stream.Collectors;
 public class StaffController {
 
     private final StaffService staffService;
+    private final HospitalService hospitalService;
+    private final DepartmentService departmentService;
+
+    private UUID getAuthenticatedUserId() {
+        String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return UUID.fromString(userIdStr);
+    }
 
     @PostMapping
     public ResponseEntity<StaffResponse> create(@Valid @RequestBody StaffRequest request) {
+        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Department department = request.getDepartmentId() != null ? departmentService.getById(request.getDepartmentId()) : null;
+        
         StaffResponse response = StaffMapper.toResponse(
-                staffService.create(StaffMapper.toEntity(request))
+                staffService.create(StaffMapper.toEntity(request, hospital, department))
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -43,9 +58,10 @@ public class StaffController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/hospital/{hospitalId}")
-    public ResponseEntity<List<StaffResponse>> getByHospital(@PathVariable UUID hospitalId) {
-        List<StaffResponse> response = staffService.getByHospital(hospitalId).stream()
+    @GetMapping("/me")
+    public ResponseEntity<List<StaffResponse>> getMyStaff() {
+        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        List<StaffResponse> response = staffService.getByHospital(hospital).stream()
                 .map(StaffMapper::toResponse)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);
@@ -53,8 +69,11 @@ public class StaffController {
 
     @PutMapping("/{id}")
     public ResponseEntity<StaffResponse> update(@PathVariable UUID id, @Valid @RequestBody StaffRequest request) {
+        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Department department = request.getDepartmentId() != null ? departmentService.getById(request.getDepartmentId()) : null;
+
         StaffResponse response = StaffMapper.toResponse(
-                staffService.update(id, StaffMapper.toEntity(request))
+                staffService.update(id, StaffMapper.toEntity(request, hospital, department))
         );
         return ResponseEntity.ok(response);
     }

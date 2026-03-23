@@ -2,12 +2,15 @@ package com.medflow.hospitalservice.controller;
 
 import com.medflow.hospitalservice.dto.DepartmentRequest;
 import com.medflow.hospitalservice.dto.DepartmentResponse;
+import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.mapper.DepartmentMapper;
 import com.medflow.hospitalservice.service.DepartmentService;
+import com.medflow.hospitalservice.service.HospitalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,11 +23,18 @@ import java.util.stream.Collectors;
 public class DepartmentController {
 
     private final DepartmentService departmentService;
+    private final HospitalService hospitalService;
+
+    private UUID getAuthenticatedUserId() {
+        String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return UUID.fromString(userIdStr);
+    }
 
     @PostMapping
     public ResponseEntity<DepartmentResponse> create(@Valid @RequestBody DepartmentRequest request) {
+        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
         DepartmentResponse response = DepartmentMapper.toResponse(
-                departmentService.create(DepartmentMapper.toEntity(request))
+                departmentService.create(DepartmentMapper.toEntity(request, hospital))
         );
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
@@ -43,9 +53,10 @@ public class DepartmentController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/hospital/{hospitalId}")
-    public ResponseEntity<List<DepartmentResponse>> getByHospital(@PathVariable UUID hospitalId) {
-        List<DepartmentResponse> response = departmentService.getByHospital(hospitalId).stream()
+    @GetMapping("/me")
+    public ResponseEntity<List<DepartmentResponse>> getMyDepartments() {
+        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        List<DepartmentResponse> response = departmentService.getByHospital(hospital).stream()
                 .map(DepartmentMapper::toResponse)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);
@@ -53,8 +64,9 @@ public class DepartmentController {
 
     @PutMapping("/{id}")
     public ResponseEntity<DepartmentResponse> update(@PathVariable UUID id, @Valid @RequestBody DepartmentRequest request) {
+        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
         DepartmentResponse response = DepartmentMapper.toResponse(
-                departmentService.update(id, DepartmentMapper.toEntity(request))
+                departmentService.update(id, DepartmentMapper.toEntity(request, hospital))
         );
         return ResponseEntity.ok(response);
     }

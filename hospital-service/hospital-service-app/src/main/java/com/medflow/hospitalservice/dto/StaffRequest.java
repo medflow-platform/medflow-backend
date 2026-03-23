@@ -20,10 +20,8 @@ public class StaffRequest {
     @NotNull(message = "User ID is required")
     private UUID userId;
 
-    @NotNull(message = "Hospital ID is required")
-    private UUID hospitalId;
-
     private UUID departmentId;
+
     @NotNull(message = "Staff role is required")
     private StaffRole role;
 

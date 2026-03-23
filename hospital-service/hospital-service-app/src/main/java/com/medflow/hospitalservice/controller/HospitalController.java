@@ -8,6 +8,7 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -21,11 +22,11 @@ public class HospitalController {
 
     private final HospitalService hospitalService;
 
-    @PostMapping
-    public ResponseEntity<HospitalResponse> create(@Valid @RequestBody HospitalRequest request) {
-        HospitalResponse response = HospitalMapper.toResponse(
-                hospitalService.create(HospitalMapper.toEntity(request))
-        );
+    @PostMapping("/me")
+    public ResponseEntity<HospitalResponse> createMe() {
+        String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        UUID userId = UUID.fromString(userIdStr);
+        HospitalResponse response = HospitalMapper.toResponse(hospitalService.create(userId));
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -45,8 +46,10 @@ public class HospitalController {
 
     @PutMapping("/{id}")
     public ResponseEntity<HospitalResponse> update(@PathVariable UUID id, @Valid @RequestBody HospitalRequest request) {
+        String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        UUID userId = UUID.fromString(userIdStr);
         HospitalResponse response = HospitalMapper.toResponse(
-                hospitalService.update(id, HospitalMapper.toEntity(request))
+                hospitalService.update(id, HospitalMapper.toEntity(request, userId))
         );
         return ResponseEntity.ok(response);
     }

@@ -1,6 +1,7 @@
 package com.medflow.hospitalservice.service.impl;
 
 import com.medflow.hospitalservice.entity.Hospital;
+import com.medflow.hospitalservice.entity.enums.HospitalStatus;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.HospitalRepository;
 import com.medflow.hospitalservice.service.HospitalService;
@@ -17,8 +18,14 @@ public class HospitalServiceImpl implements HospitalService {
     private final HospitalRepository hospitalRepository;
 
     @Override
-    public Hospital create(Hospital hospital) {
-        return hospitalRepository.save(hospital);
+    public Hospital create(UUID userId) {
+        return hospitalRepository.findByUserId(userId)
+                .orElseGet(() -> hospitalRepository.save(
+                        Hospital.builder()
+                                .userId(userId)
+                                .status(HospitalStatus.ACTIVE)
+                                .build()
+                ));
     }
 
     @Override
@@ -37,12 +44,6 @@ public class HospitalServiceImpl implements HospitalService {
         Hospital existing = getById(id);
 
         existing.setName(hospital.getName());
-        existing.setAddress(hospital.getAddress());
-        existing.setCity(hospital.getCity());
-        existing.setCountry(hospital.getCountry());
-        existing.setPhone(hospital.getPhone());
-        existing.setEmail(hospital.getEmail());
-        existing.setType(hospital.getType());
         existing.setStatus(hospital.getStatus());
 
         return hospitalRepository.save(existing);
@@ -51,5 +52,11 @@ public class HospitalServiceImpl implements HospitalService {
     @Override
     public void delete(UUID id) {
         hospitalRepository.deleteById(id);
+    }
+
+    @Override
+    public Hospital findByUserId(UUID userId) {
+        return hospitalRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Hospital not found for user: " + userId));
     }
 }

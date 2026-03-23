@@ -40,7 +40,6 @@ com\medflow\hospitalservice\controller\FloorController.class
 com\medflow\hospitalservice\service\DepartmentService.class
 com\medflow\hospitalservice\entity\Hospital$HospitalBuilder.class
 com\medflow\hospitalservice\dto\BedRequest$BedRequestBuilder.class
-com\medflow\hospitalservice\entity\enums\HospitalType.class
 com\medflow\hospitalservice\service\StaffService.class
 com\medflow\hospitalservice\dto\FloorResponse.class
 com\medflow\hospitalservice\service\impl\StaffServiceImpl.class
@@ -48,6 +47,7 @@ com\medflow\hospitalservice\dto\HospitalResponse.class
 com\medflow\hospitalservice\service\FloorService.class
 com\medflow\hospitalservice\exception\GlobalExceptionHandler.class
 com\medflow\hospitalservice\dto\BedResponse$BedResponseBuilder.class
+com\medflow\hospitalservice\controller\BedController.class
 com\medflow\hospitalservice\entity\Room.class
 com\medflow\hospitalservice\dto\DepartmentRequest.class
 com\medflow\hospitalservice\service\impl\DepartmentServiceImpl.class

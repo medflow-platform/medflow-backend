@@ -1,12 +1,14 @@
 package com.medflow.hospitalservice.repository;
 
+import com.medflow.hospitalservice.entity.Bed;
+import com.medflow.hospitalservice.entity.Room;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
 import java.util.List;
 import java.util.UUID;
 
-import org.springframework.data.jpa.repository.JpaRepository;
-
-import com.medflow.hospitalservice.entity.Bed;
-
+@Repository
 public interface BedRepository extends JpaRepository<Bed, UUID> {
-    List<Bed> findByRoomId(UUID roomId);
+    List<Bed> findByRoom(Room room);
 }

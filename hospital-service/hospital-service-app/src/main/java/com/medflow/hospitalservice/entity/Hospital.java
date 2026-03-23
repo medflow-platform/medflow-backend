@@ -1,12 +1,8 @@
 package com.medflow.hospitalservice.entity;
-
 import jakarta.persistence.*;
 import lombok.*;
-
 import java.util.UUID;
-
 import com.medflow.hospitalservice.entity.enums.HospitalStatus;
-import com.medflow.hospitalservice.entity.enums.HospitalType;
 
 @Entity
 @Table(name = "hospitals")
@@ -21,17 +17,10 @@ public class Hospital extends BaseEntity {
     @GeneratedValue
     private UUID id;
 
-    @Column(nullable = false)
-    private String name;
+    @Column(nullable = false, unique = true)
+    private UUID userId;    
 
-    private String address;
-    private String city;
-    private String country;
-    private String phone;
-    private String email;
-
-    @Enumerated(EnumType.STRING)
-    private HospitalType type;
+    private String name; 
 
     @Enumerated(EnumType.STRING)
     private HospitalStatus status;

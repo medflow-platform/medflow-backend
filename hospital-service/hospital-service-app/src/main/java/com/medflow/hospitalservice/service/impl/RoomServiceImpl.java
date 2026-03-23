@@ -1,5 +1,8 @@
 package com.medflow.hospitalservice.service.impl;
 
+import com.medflow.hospitalservice.entity.Department;
+import com.medflow.hospitalservice.entity.Floor;
+import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.entity.Room;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.RoomRepository;
@@ -27,18 +30,18 @@ public class RoomServiceImpl implements RoomService {
     }
 
     @Override
-    public List<Room> getByHospital(UUID hospitalId) {
-        return repository.findByHospitalId(hospitalId);
+    public List<Room> getByHospital(Hospital hospital) {
+        return repository.findByHospital(hospital);
     }
 
     @Override
-    public List<Room> getByDepartment(UUID departmentId) {
-        return repository.findByDepartmentId(departmentId);
+    public List<Room> getByDepartment(Department department) {
+        return repository.findByDepartment(department);
     }
 
     @Override
-    public List<Room> getByFloor(UUID floorId) {
-        return repository.findByFloorId(floorId);
+    public List<Room> getByFloor(Floor floor) {
+        return repository.findByFloor(floor);
     }
 
     @Override
@@ -54,9 +57,9 @@ public class RoomServiceImpl implements RoomService {
         existing.setCapacity(room.getCapacity());
         existing.setType(room.getType());
         existing.setStatus(room.getStatus());
-        existing.setDepartmentId(room.getDepartmentId());
-        existing.setFloorId(room.getFloorId());
-        existing.setHospitalId(room.getHospitalId());
+        existing.setDepartment(room.getDepartment());
+        existing.setFloor(room.getFloor());
+        existing.setHospital(room.getHospital());
         return repository.save(existing);
     }
 

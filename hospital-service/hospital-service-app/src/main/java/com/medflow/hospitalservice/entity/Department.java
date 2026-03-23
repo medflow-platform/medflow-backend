@@ -28,6 +28,7 @@ public class Department extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private DepartmentStatus status;
 
-    @Column(nullable = false)
-    private UUID hospitalId;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hospital_id", nullable = false)
+    private Hospital hospital;
 }

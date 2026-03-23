@@ -7,7 +7,7 @@ import java.util.UUID;
 
 public interface HospitalService {
 
-    Hospital create(Hospital hospital);
+    Hospital create(UUID userId);
 
     List<Hospital> getAll();
 
@@ -16,4 +16,6 @@ public interface HospitalService {
     Hospital update(UUID id, Hospital hospital);
 
     void delete(UUID id);
+
+    Hospital findByUserId(UUID userId);
 }

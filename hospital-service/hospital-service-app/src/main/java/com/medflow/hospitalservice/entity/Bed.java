@@ -13,7 +13,7 @@ import com.medflow.hospitalservice.entity.enums.BedStatus;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Bed extends BaseEntity{
+public class Bed extends BaseEntity {
 
     @Id
     @GeneratedValue
@@ -24,5 +24,7 @@ public class Bed extends BaseEntity{
     @Enumerated(EnumType.STRING)
     private BedStatus status;
 
-    private UUID roomId;
+    @ManyToOne
+    @JoinColumn(name = "room_id", nullable = false)
+    private Room room;
 }

@@ -36,7 +36,4 @@ public class RoomRequest {
 
     @NotNull(message = "Floor ID is required")
     private UUID floorId;
-
-    @NotNull(message = "Hospital ID is required")
-    private UUID hospitalId;
 }

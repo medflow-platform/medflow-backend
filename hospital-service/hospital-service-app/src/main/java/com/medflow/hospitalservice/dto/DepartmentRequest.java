@@ -8,8 +8,6 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-import java.util.UUID;
-
 @Data
 @Builder
 @NoArgsConstructor
@@ -20,9 +18,7 @@ public class DepartmentRequest {
     private String name;
 
     private String description;
+    
     @NotNull(message = "Department status is required")
     private DepartmentStatus status;
-
-    @NotNull(message = "Hospital ID is required")
-    private UUID hospitalId;
 }

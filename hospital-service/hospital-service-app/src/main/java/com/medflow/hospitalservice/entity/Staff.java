@@ -23,12 +23,15 @@ public class Staff extends BaseEntity {
     private UUID id;
 
     @Column(nullable = false)
-    private UUID userId;
+    private UUID userId; // 🔗 external (User Service)
 
-    @Column(nullable = false)
-    private UUID hospitalId;
+    @ManyToOne
+    @JoinColumn(name = "hospital_id", nullable = false)
+    private Hospital hospital;
 
-    private UUID departmentId;
+    @ManyToOne
+    @JoinColumn(name = "department_id")
+    private Department department;
 
     @Enumerated(EnumType.STRING)
     private StaffRole role;

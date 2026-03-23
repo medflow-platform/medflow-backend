@@ -18,9 +18,10 @@ public class Floor extends BaseEntity {
     @GeneratedValue
     private UUID id;
 
-    @Column(nullable = false)
-    private UUID hospitalId;
-
     private Integer floorNumber;
     private String name;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "hospital_id", nullable = false)
+    private Hospital hospital;
 }

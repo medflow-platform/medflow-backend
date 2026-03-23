@@ -1,6 +1,8 @@
 package com.medflow.hospitalservice.service.impl;
 
 import com.medflow.hospitalservice.entity.Bed;
+import com.medflow.hospitalservice.entity.Room;
+import com.medflow.hospitalservice.entity.enums.BedStatus;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.BedRepository;
 import com.medflow.hospitalservice.service.BedService;
@@ -9,8 +11,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.UUID;
-
-import com.medflow.hospitalservice.entity.enums.BedStatus;
 
 @Service
 @RequiredArgsConstructor
@@ -32,8 +32,8 @@ public class BedServiceImpl implements BedService {
     }
 
     @Override
-    public List<Bed> getByRoom(UUID roomId) {
-        return repository.findByRoomId(roomId);
+    public List<Bed> getByRoom(Room room) {
+        return repository.findByRoom(room);
     }
 
     @Override
@@ -47,7 +47,7 @@ public class BedServiceImpl implements BedService {
         Bed existing = getById(id);
         existing.setBedNumber(bed.getBedNumber());
         existing.setStatus(bed.getStatus() != null ? bed.getStatus() : BedStatus.FREE);
-        existing.setRoomId(bed.getRoomId());
+        existing.setRoom(bed.getRoom());
         return repository.save(existing);
     }
 

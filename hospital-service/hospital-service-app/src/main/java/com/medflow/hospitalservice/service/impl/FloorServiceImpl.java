@@ -1,6 +1,7 @@
 package com.medflow.hospitalservice.service.impl;
 
 import com.medflow.hospitalservice.entity.Floor;
+import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.FloorRepository;
 import com.medflow.hospitalservice.service.FloorService;
@@ -27,8 +28,8 @@ public class FloorServiceImpl implements FloorService {
     }
 
     @Override
-    public List<Floor> getByHospital(UUID hospitalId) {
-        return repository.findByHospitalId(hospitalId);
+    public List<Floor> getByHospital(Hospital hospital) {
+        return repository.findByHospital(hospital);
     }
 
     @Override
@@ -42,7 +43,7 @@ public class FloorServiceImpl implements FloorService {
         Floor existing = getById(id);
         existing.setFloorNumber(floor.getFloorNumber());
         existing.setName(floor.getName());
-        existing.setHospitalId(floor.getHospitalId());
+        existing.setHospital(floor.getHospital());
         return repository.save(existing);
     }
 

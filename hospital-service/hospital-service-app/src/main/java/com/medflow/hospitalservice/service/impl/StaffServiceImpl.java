@@ -1,5 +1,7 @@
 package com.medflow.hospitalservice.service.impl;
 
+import com.medflow.hospitalservice.entity.Department;
+import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.entity.Staff;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.StaffRepository;
@@ -27,13 +29,13 @@ public class StaffServiceImpl implements StaffService {
     }
 
     @Override
-    public List<Staff> getByHospital(UUID hospitalId) {
-        return repository.findByHospitalId(hospitalId);
+    public List<Staff> getByHospital(Hospital hospital) {
+        return repository.findByHospital(hospital);
     }
 
     @Override
-    public List<Staff> getByDepartment(UUID departmentId) {
-        return repository.findByDepartmentId(departmentId);
+    public List<Staff> getByDepartment(Department department) {
+        return repository.findByDepartment(department);
     }
 
     @Override
@@ -46,8 +48,8 @@ public class StaffServiceImpl implements StaffService {
     public Staff update(UUID id, Staff staff) {
         Staff existing = getById(id);
         existing.setUserId(staff.getUserId());
-        existing.setHospitalId(staff.getHospitalId());
-        existing.setDepartmentId(staff.getDepartmentId());
+        existing.setHospital(staff.getHospital());
+        existing.setDepartment(staff.getDepartment());
         existing.setRole(staff.getRole());
         existing.setEmploymentType(staff.getEmploymentType());
         existing.setStatus(staff.getStatus());

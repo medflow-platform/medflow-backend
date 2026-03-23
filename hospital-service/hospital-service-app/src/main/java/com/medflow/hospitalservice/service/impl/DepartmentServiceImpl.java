@@ -1,6 +1,7 @@
 package com.medflow.hospitalservice.service.impl;
 
 import com.medflow.hospitalservice.entity.Department;
+import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.DepartmentRepository;
 import com.medflow.hospitalservice.service.DepartmentService;
@@ -27,8 +28,8 @@ public class DepartmentServiceImpl implements DepartmentService {
     }
 
     @Override
-    public List<Department> getByHospital(UUID hospitalId) {
-        return repository.findByHospitalId(hospitalId);
+    public List<Department> getByHospital(Hospital hospital) {
+        return repository.findByHospital(hospital);
     }
 
     @Override
@@ -43,7 +44,7 @@ public class DepartmentServiceImpl implements DepartmentService {
         existing.setName(department.getName());
         existing.setDescription(department.getDescription());
         existing.setStatus(department.getStatus());
-        existing.setHospitalId(department.getHospitalId());
+        existing.setHospital(department.getHospital());
         return repository.save(existing);
     }
 
