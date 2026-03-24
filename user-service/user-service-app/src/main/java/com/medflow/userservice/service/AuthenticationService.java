@@ -13,6 +13,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.UUID;
+
 @Service
 @RequiredArgsConstructor
 public class AuthenticationService {
@@ -37,6 +39,8 @@ public class AuthenticationService {
                 .phoneNumber(request.getPhoneNumber())
                 .role(role)
                 .status(UserStatus.ACTIVE)
+                .setupCompleted(true)
+                .provider(Provider.LOCAL)
                 .verified(false)
                 .provider(AuthProvider.LOCAL)
                 .build();
@@ -53,6 +57,68 @@ public class AuthenticationService {
                 .build();
     }
 
+    @Transactional
+    public AuthenticationResponse googleLogin(String token) {
+        // In a real app, verify the token WITH Google API
+        // Mock email extraction for demonstration / dev
+        String email = extractEmailFromGoogleToken(token);
+        
+        var userOptional = userRepository.findByEmail(email);
+        User user;
+        if (userOptional.isPresent()) {
+            user = userOptional.get();
+        } else {
+            // Create a new partial user (setup_completed = 0)
+            user = User.builder()
+                    .email(email)
+                    .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                    .provider(Provider.GOOGLE)
+                    .setupCompleted(false)
+                    .role(Role.PATIENT) // Default role until setup
+                    .status(UserStatus.ACTIVE)
+                    .verified(true)
+                    .build();
+            user = userRepository.save(user);
+        }
+
+        user.setLastLoginAt(java.time.LocalDateTime.now());
+        userRepository.save(user);
+
+        var jwtToken = jwtService.generateToken(user);
+        return AuthenticationResponse.builder()
+                .token(jwtToken)
+                .build();
+    }
+
+    @Transactional
+    public AuthenticationResponse setupGoogle(BaseUserRequest request) {
+        var user = userRepository.findByEmail(request.getEmail())
+                .orElseThrow(() -> new IllegalArgumentException("User with email " + request.getEmail() + " not found"));
+        
+        if (user.getProvider() != Provider.GOOGLE) {
+            throw new IllegalArgumentException("Account was not created via Google");
+        }
+
+        // 1. Update basic info and role
+        Role role = request.getRole() != null ? request.getRole() : Role.PATIENT;
+        user.setRole(role);
+        if (request.getPhoneNumber() != null) {
+            user.setPhoneNumber(request.getPhoneNumber());
+        }
+        
+        // 2. Create and Link Profile (Modular Profile Strategy)
+        profileStrategyFactory.getStrategy(role).createProfile(user, request);
+        
+        // 3. Mark setup as completed (1)
+        user.setSetupCompleted(true);
+        userRepository.save(user);
+
+        var jwtToken = jwtService.generateToken(user);
+        return AuthenticationResponse.builder()
+                .token(jwtToken)
+                .build();
+    }
+
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -62,6 +128,10 @@ public class AuthenticationService {
         );
         var user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow();
+        
+        user.setLastLoginAt(java.time.LocalDateTime.now());
+        userRepository.save(user);
+
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
                 .token(jwtToken)
@@ -203,5 +273,15 @@ public class AuthenticationService {
                 .role(user.getRole() != null ? user.getRole().name() : null)
                 .setupCompleted(user.isSetupCompleted())
                 .build();
+    }
+
+    private String extractEmailFromGoogleToken(String token) {
+        // Mock implementation: if it's a real JWT, we'd decode it.
+        // For now, if it contains an @, we'll assume it's the email.
+        if (token != null && token.contains("@")) {
+            return token;
+        }
+        // Fallback for dev testing if only a trash token is sent
+        return "google_user_" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
     }
 }
