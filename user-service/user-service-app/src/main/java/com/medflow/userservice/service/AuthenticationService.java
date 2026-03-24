@@ -24,6 +24,7 @@ public class AuthenticationService {
     private final ProfileStrategyFactory profileStrategyFactory;
     private final ValidationService validationService;
     private final com.medflow.userservice.security.GoogleTokenService googleTokenService;
+        private final PatientAccessCodeService patientAccessCodeService;
 
     @Transactional
     public AuthenticationResponse register(BaseUserRequest request) {
@@ -44,6 +45,7 @@ public class AuthenticationService {
         profileStrategyFactory.getStrategy(role).createProfile(user, request);
 
         var savedUser = userRepository.save(user);
+        patientAccessCodeService.ensureCodeExistsForPatient(savedUser);
 
         var jwtToken = jwtService.generateToken(savedUser);
         return AuthenticationResponse.builder()
@@ -127,6 +129,7 @@ public class AuthenticationService {
         
         user.setSetupCompleted(true);
         var savedUser = userRepository.save(user);
+        patientAccessCodeService.ensureCodeExistsForPatient(savedUser);
 
         var jwtToken = jwtService.generateToken(savedUser);
         return AuthenticationResponse.builder()

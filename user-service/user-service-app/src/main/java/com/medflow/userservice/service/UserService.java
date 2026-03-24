@@ -22,7 +22,7 @@ public class UserService {
 
     public BaseUserResponse getPatientProfile(UUID id) {
         User user = findUserById(id);
-        if (user.getRole() != Role.PATIENT || user.getPatientProfile() == null) {
+        if (user.getRole() != Role.PATIENT) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient profile not found for user ID: " + id);
         }
 
@@ -39,25 +39,25 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
-                .firstName(profile.getFirstName())
-                .lastName(profile.getLastName())
-                .dateOfBirth(profile.getDateOfBirth())
-                .gender(profile.getGender())
-                .bloodType(profile.getBloodType())
-                .allergies(profile.getAllergies())
-                .chronicDiseases(profile.getChronicDiseases())
-                .height(profile.getHeight())
-                .weight(profile.getWeight())
-                .emergencyContactName(profile.getEmergencyContactName())
-                .emergencyContactPhone(profile.getEmergencyContactPhone())
-                .insuranceId(profile.getInsuranceId())
-                .primaryDoctorId(profile.getPrimaryDoctorId())
+                .firstName(profile != null ? profile.getFirstName() : null)
+                .lastName(profile != null ? profile.getLastName() : null)
+                .dateOfBirth(profile != null ? profile.getDateOfBirth() : null)
+                .gender(profile != null ? profile.getGender() : null)
+                .bloodType(profile != null ? profile.getBloodType() : null)
+                .allergies(profile != null ? profile.getAllergies() : null)
+                .chronicDiseases(profile != null ? profile.getChronicDiseases() : null)
+                .height(profile != null ? profile.getHeight() : null)
+                .weight(profile != null ? profile.getWeight() : null)
+                .emergencyContactName(profile != null ? profile.getEmergencyContactName() : null)
+                .emergencyContactPhone(profile != null ? profile.getEmergencyContactPhone() : null)
+                .insuranceId(profile != null ? profile.getInsuranceId() : null)
+                .primaryDoctorId(profile != null ? profile.getPrimaryDoctorId() : null)
                 .build();
     }
 
     public BaseUserResponse getDoctorProfile(UUID id) {
         User user = findUserById(id);
-        if (user.getRole() != Role.DOCTOR || user.getDoctorProfile() == null) {
+        if (user.getRole() != Role.DOCTOR) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor profile not found for user ID: " + id);
         }
 
@@ -74,22 +74,22 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
-                .firstName(profile.getFirstName())
-                .lastName(profile.getLastName())
-                .specialization(profile.getSpecialization())
-                .licenseNumber(profile.getLicenseNumber())
-                .yearsOfExperience(profile.getYearsOfExperience())
-                .consultationFee(profile.getConsultationFee())
-                .biography(profile.getBiography())
-                .hospitalId(profile.getHospitalId())
-                .availabilitySchedule(profile.getAvailabilitySchedule())
-                .isverifiedByAdmin(profile.getIsverifiedByAdmin())
+                .firstName(profile != null ? profile.getFirstName() : null)
+                .lastName(profile != null ? profile.getLastName() : null)
+                .specialization(profile != null ? profile.getSpecialization() : null)
+                .licenseNumber(profile != null ? profile.getLicenseNumber() : null)
+                .yearsOfExperience(profile != null ? profile.getYearsOfExperience() : null)
+                .consultationFee(profile != null ? profile.getConsultationFee() : null)
+                .biography(profile != null ? profile.getBiography() : null)
+                .hospitalId(profile != null ? profile.getHospitalId() : null)
+                .availabilitySchedule(profile != null ? profile.getAvailabilitySchedule() : null)
+                .isverifiedByAdmin(profile != null ? profile.getIsverifiedByAdmin() : null)
                 .build();
     }
 
     public BaseUserResponse getLaboratoryProfile(UUID id) {
         User user = findUserById(id);
-        if (user.getRole() != Role.LABO || user.getLaboratoryProfile() == null) {
+        if (user.getRole() != Role.LABO) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Laboratory profile not found for user ID: " + id);
         }
 
@@ -106,20 +106,20 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
-                .labName(profile.getLabName())
-                .registrationNumber(profile.getRegistrationNumber())
-                .address(profile.getAddress())
-                .accreditation(profile.getAccreditation())
-                .openingHours(profile.getOpeningHours())
-                .servicesOffered(profile.getServicesOffered())
-                .supportedTests(profile.getSupportedTests())
-                .isverifiedByAdmin(profile.getIsverifiedByAdmin())
+                .labName(profile != null ? profile.getLabName() : null)
+                .registrationNumber(profile != null ? profile.getRegistrationNumber() : null)
+                .address(profile != null ? profile.getAddress() : null)
+                .accreditation(profile != null ? profile.getAccreditation() : null)
+                .openingHours(profile != null ? profile.getOpeningHours() : null)
+                .servicesOffered(profile != null ? profile.getServicesOffered() : null)
+                .supportedTests(profile != null ? profile.getSupportedTests() : null)
+                .isverifiedByAdmin(profile != null ? profile.getIsverifiedByAdmin() : null)
                 .build();
     }
 
     public BaseUserResponse getHospitalProfile(UUID id) {
         User user = findUserById(id);
-        if (user.getRole() != Role.HOSPITAL || user.getHospitalProfile() == null) {
+        if (user.getRole() != Role.HOSPITAL) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hospital profile not found for user ID: " + id);
         }
 
@@ -136,18 +136,18 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
-                .name(profile.getName())
-                .registrationNumber(profile.getRegistrationNumber())
-                .address(profile.getAddress())
-                .isverifiedByAdmin(profile.getIsverifiedByAdmin())
-                .type(profile.getType())
-                .capacity(profile.getCapacity())
+                .name(profile != null ? profile.getName() : null)
+                .registrationNumber(profile != null ? profile.getRegistrationNumber() : null)
+                .address(profile != null ? profile.getAddress() : null)
+                .isverifiedByAdmin(profile != null ? profile.getIsverifiedByAdmin() : null)
+                .type(profile != null ? profile.getType() : null)
+                .capacity(profile != null ? profile.getCapacity() : null)
                 .build();
     }
 
     public BaseUserResponse getInsuranceProfile(UUID id) {
         User user = findUserById(id);
-        if (user.getRole() != Role.INSURANCE || user.getInsuranceProfile() == null) {
+        if (user.getRole() != Role.INSURANCE) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Insurance profile not found for user ID: " + id);
         }
 
@@ -164,11 +164,11 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
-                .companyName(profile.getCompanyName())
-                .registrationNumber(profile.getRegistrationNumber())
-                .address(profile.getAddress())
-                .coverageTypes(profile.getCoverageTypes())
-                .claimProcessDescription(profile.getClaimProcessDescription())
+                .companyName(profile != null ? profile.getCompanyName() : null)
+                .registrationNumber(profile != null ? profile.getRegistrationNumber() : null)
+                .address(profile != null ? profile.getAddress() : null)
+                .coverageTypes(profile != null ? profile.getCoverageTypes() : null)
+                .claimProcessDescription(profile != null ? profile.getClaimProcessDescription() : null)
                 .build();
     }
 

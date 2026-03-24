@@ -1,0 +1,377 @@
+package com.medflow.dmrservice.service.impl;
+
+import com.medflow.dmrservice.client.UserServiceClient;
+import com.medflow.dmrservice.dto.*;
+import com.medflow.dmrservice.entity.*;
+import com.medflow.dmrservice.exception.ResourceNotFoundException;
+import com.medflow.dmrservice.repository.*;
+import com.medflow.dmrservice.service.DmrService;
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
+import java.util.*;
+
+@Service
+@RequiredArgsConstructor
+public class DmrServiceImpl implements DmrService {
+
+    private static final LocalTime MORNING_TIME = LocalTime.of(8, 0);
+    private static final LocalTime AFTERNOON_TIME = LocalTime.of(14, 0);
+    private static final LocalTime NIGHT_TIME = LocalTime.of(20, 0);
+
+    private final UserServiceClient userServiceClient;
+    private final MedicalCaseRepository medicalCaseRepository;
+    private final CaseMemberRepository caseMemberRepository;
+    private final ConsultationRepository consultationRepository;
+    private final ImagingRequestRepository imagingRequestRepository;
+    private final ImagingResultRepository imagingResultRepository;
+    private final PrescriptionRepository prescriptionRepository;
+    private final DosageRepository dosageRepository;
+    private final MedicineRepository medicineRepository;
+
+    @Override
+    @Transactional
+    public UUID createMedicine(CreateMedicineRequest request) {
+        Medicine medicine = Medicine.builder()
+                .name(request.getName())
+                .description(request.getDescription())
+                .build();
+        return medicineRepository.save(medicine).getId();
+    }
+
+        @Override
+        @Transactional(readOnly = true)
+        public List<MedicineResponse> getMedicines() {
+        return medicineRepository.findAllByOrderByNameAsc().stream()
+            .map(medicine -> MedicineResponse.builder()
+                .id(medicine.getId())
+                .name(medicine.getName())
+                .description(medicine.getDescription())
+                .build())
+            .toList();
+        }
+
+    @Override
+    @Transactional
+    public MedicalCaseResponse createMedicalCase(CreateMedicalCaseRequest request) {
+        if (request.getEndDate() != null && request.getEndDate().isBefore(request.getStartDate())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "endDate must be after startDate");
+        }
+
+        UserServiceValidateAccessCodeResponse validation = userServiceClient.validateAccessCode(request.getAccessCode());
+        if (validation == null || !validation.isValid() || validation.getPatientId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid patient code");
+        }
+
+        MedicalCase newMedicalCase = MedicalCase.builder()
+                .patientId(validation.getPatientId())
+                .doctorId(request.getDoctorId())
+                .name(request.getName())
+                .startDate(request.getStartDate())
+                .endDate(request.getEndDate())
+                .build();
+        MedicalCase medicalCase = medicalCaseRepository.save(newMedicalCase);
+
+        Set<UUID> memberIds = new LinkedHashSet<>();
+        memberIds.add(request.getDoctorId());
+        memberIds.add(validation.getPatientId());
+        if (request.getMemberIds() != null) {
+            memberIds.addAll(request.getMemberIds());
+        }
+
+        List<CaseMember> members = memberIds.stream()
+                .map(memberId -> CaseMember.builder()
+                        .medicalCase(medicalCase)
+                        .memberId(memberId)
+                        .build())
+                .toList();
+        caseMemberRepository.saveAll(members);
+
+        return MedicalCaseResponse.builder()
+                .id(medicalCase.getId())
+                .patientId(medicalCase.getPatientId())
+                .doctorId(medicalCase.getDoctorId())
+                .name(medicalCase.getName())
+                .startDate(medicalCase.getStartDate())
+                .endDate(medicalCase.getEndDate())
+                .createdAt(medicalCase.getCreatedAt())
+                .members(memberIds)
+                .build();
+    }
+
+            @Override
+            @Transactional(readOnly = true)
+            public List<MedicalCaseResponse> getMedicalCasesByPatient(UUID patientId) {
+            return medicalCaseRepository.findByPatientIdOrderByCreatedAtDesc(patientId).stream()
+                .map(this::toMedicalCaseResponse)
+                .toList();
+            }
+
+            @Override
+            @Transactional(readOnly = true)
+            public List<MedicalCaseResponse> getMedicalCasesByDoctor(UUID doctorId) {
+            return medicalCaseRepository.findByDoctorIdOrderByCreatedAtDesc(doctorId).stream()
+                .map(this::toMedicalCaseResponse)
+                .toList();
+            }
+
+            @Override
+            @Transactional(readOnly = true)
+            public MedicalCaseDetailsResponse getMedicalCaseDetails(UUID medicalCaseId) {
+            MedicalCase medicalCase = getMedicalCase(medicalCaseId);
+            List<MedicalCaseDetailItemResponse> details = new ArrayList<>();
+
+            consultationRepository.findByMedicalCaseIdOrderByConsultationDateAsc(medicalCaseId).forEach(consultation ->
+                details.add(MedicalCaseDetailItemResponse.builder()
+                    .type("consultation")
+                    .name("Consultation")
+                    .involvedPersonnel("Doctor " + consultation.getDoctorId())
+                    .additionalInfo(consultation.getNotes())
+                    .date(consultation.getConsultationDate())
+                    .build())
+            );
+
+            imagingRequestRepository.findByMedicalCaseIdOrderByCreatedAtAsc(medicalCaseId).forEach(request ->
+                details.add(MedicalCaseDetailItemResponse.builder()
+                    .type("imaging_request")
+                    .name(request.getImagingType())
+                    .involvedPersonnel("Doctor " + request.getDoctorId())
+                    .additionalInfo(request.getNotes())
+                    .date(request.getCreatedAt())
+                    .build())
+            );
+
+            imagingResultRepository.findByMedicalCaseIdOrderByResultDateAsc(medicalCaseId).forEach(result ->
+                details.add(MedicalCaseDetailItemResponse.builder()
+                    .type("imaging_results")
+                    .name("Imaging Result")
+                    .involvedPersonnel("Doctor " + result.getDoctorId())
+                    .additionalInfo(result.getResultText())
+                    .date(result.getResultDate())
+                    .build())
+            );
+
+            prescriptionRepository.findByMedicalCaseIdOrderByCreatedAtAsc(medicalCaseId).forEach(prescription ->
+                details.add(MedicalCaseDetailItemResponse.builder()
+                    .type("treatment")
+                    .name("Prescription")
+                    .involvedPersonnel("Doctor " + prescription.getDoctorId())
+                    .additionalInfo(prescription.getNotes())
+                    .date(prescription.getCreatedAt())
+                    .build())
+            );
+
+            details.sort(Comparator.comparing(MedicalCaseDetailItemResponse::getDate, Comparator.nullsLast(LocalDateTime::compareTo)));
+
+            return MedicalCaseDetailsResponse.builder()
+                .medicalCaseId(medicalCaseId)
+                .caseName(medicalCase.getName())
+                .details(details)
+                .build();
+            }
+
+    @Override
+    @Transactional
+    public UUID createConsultation(UUID medicalCaseId, CreateConsultationRequest request) {
+        MedicalCase medicalCase = getMedicalCase(medicalCaseId);
+        Consultation consultation = Consultation.builder()
+                .medicalCase(medicalCase)
+                .doctorId(request.getDoctorId())
+                .consultationDate(request.getConsultationDate())
+                .notes(request.getNotes())
+                .build();
+        return consultationRepository.save(consultation).getId();
+    }
+
+    @Override
+    @Transactional
+    public UUID createImagingRequest(UUID medicalCaseId, CreateImagingRequestRequest request) {
+        MedicalCase medicalCase = getMedicalCase(medicalCaseId);
+        ImagingRequest imagingRequest = ImagingRequest.builder()
+                .medicalCase(medicalCase)
+                .doctorId(request.getDoctorId())
+                .imagingType(request.getImagingType())
+                .notes(request.getNotes())
+                .build();
+        return imagingRequestRepository.save(imagingRequest).getId();
+    }
+
+    @Override
+    @Transactional
+    public UUID createImagingResult(UUID medicalCaseId, CreateImagingResultRequest request) {
+        MedicalCase medicalCase = getMedicalCase(medicalCaseId);
+        ImagingRequest imagingRequest = imagingRequestRepository.findById(request.getImagingRequestId())
+                .orElseThrow(() -> new ResourceNotFoundException("Imaging request not found: " + request.getImagingRequestId()));
+
+        if (!imagingRequest.getMedicalCase().getId().equals(medicalCaseId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "imagingRequestId does not belong to this medical case");
+        }
+
+        ImagingResult result = ImagingResult.builder()
+                .medicalCase(medicalCase)
+                .imagingRequest(imagingRequest)
+                .doctorId(request.getDoctorId())
+                .resultText(request.getResultText())
+                .resultDate(request.getResultDate())
+                .build();
+        return imagingResultRepository.save(result).getId();
+    }
+
+    @Override
+    @Transactional
+    public UUID createPrescription(UUID medicalCaseId, CreatePrescriptionRequest request) {
+        MedicalCase medicalCase = getMedicalCase(medicalCaseId);
+        if (request.getDosePlans() == null || request.getDosePlans().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "dosePlans is required");
+        }
+
+        Prescription prescription = Prescription.builder()
+                .medicalCase(medicalCase)
+                .doctorId(request.getDoctorId())
+                .notes(request.getNotes())
+                .build();
+        prescription = prescriptionRepository.save(prescription);
+
+        for (PrescriptionDosePlanRequest plan : request.getDosePlans()) {
+            if (plan.getMedicineId() == null) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Each dose plan must provide medicineId");
+            }
+
+            Medicine medicine = medicineRepository.findById(plan.getMedicineId())
+                    .orElseThrow(() -> new ResourceNotFoundException("Medicine not found: " + plan.getMedicineId()));
+
+            int morning = Optional.ofNullable(plan.getMorning()).orElse(0);
+            int afternoon = Optional.ofNullable(plan.getAfternoon()).orElse(0);
+            int night = Optional.ofNullable(plan.getNight()).orElse(0);
+            int days = Optional.ofNullable(plan.getDays()).orElse(0);
+
+            if (days <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Each dose plan must have days >= 1");
+            }
+            if (morning + afternoon + night <= 0) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Each dose plan must include at least one period value > 0");
+            }
+
+            createDosages(prescription, medicine, morning, afternoon, night, days, plan.getDoseNotes());
+        }
+
+        return prescription.getId();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<DosageResponse> getPrescriptionDosages(UUID prescriptionId) {
+        return dosageRepository.findByPrescriptionIdOrderByTimeAsc(prescriptionId).stream()
+                .map(this::toDosageResponse)
+                .toList();
+    }
+
+    @Override
+    @Transactional
+    public DosageResponse updateDosageTaken(UUID dosageId, UpdateDosageTakenRequest request) {
+        Dosage dosage = dosageRepository.findById(dosageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Dosage not found: " + dosageId));
+        dosage.setTaken(request.isTaken());
+        return toDosageResponse(dosageRepository.save(dosage));
+    }
+
+    private void createDosages(Prescription prescription, Medicine medicine, int morningQuantity, int afternoonQuantity, int nightQuantity, int days, String doseNotes) {
+        List<Dosage> dosages = new ArrayList<>();
+        LocalDate startDate = LocalDate.now();
+
+        for (int day = 0; day < days; day++) {
+            LocalDate currentDate = startDate.plusDays(day);
+
+            if (morningQuantity > 0) {
+                dosages.add(newDosage(prescription, medicine, String.valueOf(morningQuantity), currentDate.atTime(MORNING_TIME), doseNotes));
+            }
+            if (afternoonQuantity > 0) {
+                dosages.add(newDosage(prescription, medicine, String.valueOf(afternoonQuantity), currentDate.atTime(AFTERNOON_TIME), doseNotes));
+            }
+            if (nightQuantity > 0) {
+                dosages.add(newDosage(prescription, medicine, String.valueOf(nightQuantity), currentDate.atTime(NIGHT_TIME), doseNotes));
+            }
+        }
+
+        dosageRepository.saveAll(dosages);
+    }
+
+    private Dosage newDosage(Prescription prescription, Medicine medicine, String quantity, LocalDateTime time, String doseNotes) {
+        return Dosage.builder()
+                .prescription(prescription)
+                .medicine(medicine)
+                .quantity(quantity)
+                .doseNotes(doseNotes)
+                .time(time)
+                .taken(false)
+                .build();
+    }
+
+    private MedicalCase getMedicalCase(UUID medicalCaseId) {
+        return medicalCaseRepository.findById(medicalCaseId)
+                .orElseThrow(() -> new ResourceNotFoundException("Medical case not found: " + medicalCaseId));
+    }
+
+    private DosageResponse toDosageResponse(Dosage dosage) {
+        return DosageResponse.builder()
+                .id(dosage.getId())
+                .prescriptionId(dosage.getPrescription().getId())
+                .medicineId(dosage.getMedicine().getId())
+                .quantity(dosage.getQuantity())
+            .doseNotes(dosage.getDoseNotes())
+                .time(dosage.getTime())
+                .taken(dosage.isTaken())
+                .build();
+    }
+
+    private MedicalCaseResponse toMedicalCaseResponse(MedicalCase medicalCase) {
+        Set<UUID> members = caseMemberRepository.findByMedicalCaseId(medicalCase.getId()).stream()
+                .map(CaseMember::getMemberId)
+                .collect(LinkedHashSet::new, LinkedHashSet::add, LinkedHashSet::addAll);
+
+        return MedicalCaseResponse.builder()
+                .id(medicalCase.getId())
+                .patientId(medicalCase.getPatientId())
+                .doctorId(medicalCase.getDoctorId())
+                .name(medicalCase.getName())
+                .startDate(medicalCase.getStartDate())
+                .endDate(medicalCase.getEndDate())
+                .createdAt(medicalCase.getCreatedAt())
+                .members(members)
+                .build();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Map<String, Object>> getPatientPrescriptions(UUID patientId) {
+        List<MedicalCaseResponse> cases = getMedicalCasesByPatient(patientId);
+        List<Map<String, Object>> result = new ArrayList<>();
+
+        for (MedicalCaseResponse caseResponse : cases) {
+            List<Prescription> prescriptions = prescriptionRepository.findByMedicalCaseId(caseResponse.getId());
+            for (Prescription prescription : prescriptions) {
+                Map<String, Object> prescriptionMap = new HashMap<>();
+                prescriptionMap.put("id", prescription.getId());
+                prescriptionMap.put("prescriptionDate", prescription.getCreatedAt());
+                prescriptionMap.put("doctorId", prescription.getDoctorId());
+                prescriptionMap.put("notes", prescription.getNotes());
+
+                List<DosageResponse> dosages = dosageRepository.findByPrescriptionIdOrderByTimeAsc(prescription.getId())
+                        .stream()
+                        .map(this::toDosageResponse)
+                        .toList();
+                prescriptionMap.put("dosages", dosages);
+
+                result.add(prescriptionMap);
+            }
+        }
+
+        return result;
+    }
+}

@@ -2,9 +2,11 @@ package com.medflow.userservice.controller;
 
 import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.dto.BaseUserResponse;
+import com.medflow.userservice.dto.AccessCodeResponse;
 import com.medflow.userservice.dto.OnUpdate;
 import com.medflow.userservice.entity.User;
 import com.medflow.userservice.entity.UserStatus;
+import com.medflow.userservice.service.PatientAccessCodeService;
 import com.medflow.userservice.service.UserService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,6 +25,7 @@ import java.util.UUID;
 public class UserController {
 
     private final UserService userService;
+    private final PatientAccessCodeService patientAccessCodeService;
 
     @GetMapping("/me")
     public ResponseEntity<BaseUserResponse> me(@AuthenticationPrincipal User user) {
@@ -50,6 +53,16 @@ public class UserController {
             @RequestParam("file") org.springframework.web.multipart.MultipartFile file) {
         log.debug("Received profile image upload request for user: {}", user.getEmail());
         return ResponseEntity.ok(userService.updateProfileImage(user, file));
+    }
+
+    @GetMapping("/me/access-code")
+    public ResponseEntity<AccessCodeResponse> getMyAccessCode(@AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(patientAccessCodeService.getOrRotateCode(user));
+    }
+
+    @PostMapping("/me/access-code/regenerate")
+    public ResponseEntity<AccessCodeResponse> regenerateMyAccessCode(@AuthenticationPrincipal User user) {
+        return ResponseEntity.ok(patientAccessCodeService.regenerateCode(user));
     }
 
     @GetMapping("/{id}")
