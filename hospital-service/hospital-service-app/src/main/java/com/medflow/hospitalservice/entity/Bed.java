@@ -20,12 +20,6 @@ public class Bed extends BaseEntity {
     private UUID id;
 
     private String bedNumber;
-    
-    // Layout Coordinates
-    private Double x;
-    private Double y;
-    private Double width;
-    private Double height;
 
     @Enumerated(EnumType.STRING)
     private BedStatus status;

@@ -22,11 +22,6 @@ public class BedRequest {
     @NotNull(message = "Bed status is required")
     private BedStatus status;
 
-    private Double x;
-    private Double y;
-    private Double width;
-    private Double height;
-
     @NotNull(message = "Room ID is required")
     private UUID roomId;
 }

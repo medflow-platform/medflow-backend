@@ -15,10 +15,6 @@ public class BedMapper {
         return Bed.builder()
                 .bedNumber(dto.getBedNumber())
                 .status(dto.getStatus())
-                .x(dto.getX())
-                .y(dto.getY())
-                .width(dto.getWidth())
-                .height(dto.getHeight())
                 .room(room)
                 .build();
     }
@@ -32,10 +28,6 @@ public class BedMapper {
                 .id(entity.getId())
                 .bedNumber(entity.getBedNumber())
                 .status(entity.getStatus())
-                .x(entity.getX())
-                .y(entity.getY())
-                .width(entity.getWidth())
-                .height(entity.getHeight())
                 .roomId(entity.getRoom() != null ? entity.getRoom().getId() : null)
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
