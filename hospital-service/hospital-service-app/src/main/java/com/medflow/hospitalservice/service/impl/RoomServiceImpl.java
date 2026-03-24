@@ -57,6 +57,10 @@ public class RoomServiceImpl implements RoomService {
         existing.setCapacity(room.getCapacity());
         existing.setType(room.getType());
         existing.setStatus(room.getStatus());
+        existing.setX(room.getX());
+        existing.setY(room.getY());
+        existing.setWidth(room.getWidth());
+        existing.setHeight(room.getHeight());
         existing.setDepartment(room.getDepartment());
         existing.setFloor(room.getFloor());
         existing.setHospital(room.getHospital());

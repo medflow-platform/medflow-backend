@@ -36,6 +36,7 @@ public class JwtService {
         Map<String, Object> extraClaims = new HashMap<>();
         if (userDetails instanceof com.medflow.userservice.entity.User user) {
             extraClaims.put("role", user.getRole().name());
+            extraClaims.put("userId", user.getId().toString());
         }
         return generateToken(extraClaims, userDetails);
     }

@@ -44,6 +44,13 @@ public class User implements UserDetails {
     @Column(nullable = false)
     private Role role;
 
+    @Builder.Default
+    private boolean setupCompleted = false;
+
+    @Enumerated(EnumType.STRING)
+    @Builder.Default
+    private Provider provider = Provider.LOCAL;
+
     private String profilePictureUrl;
 
     @CreationTimestamp

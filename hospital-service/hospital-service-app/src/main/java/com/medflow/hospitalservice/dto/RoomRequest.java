@@ -25,6 +25,11 @@ public class RoomRequest {
     @Min(value = 1, message = "Capacity must be at least 1")
     private Integer capacity;
 
+    private Double x;
+    private Double y;
+    private Double width;
+    private Double height;
+
     @NotNull(message = "Room type is required")
     private RoomType type;
 

@@ -19,7 +19,7 @@ public class JwtUtil {
     private String secret;
 
     public String extractUserId(String token) {
-        return extractClaim(token, Claims::getSubject);
+        return extractAllClaims(token).get("userId", String.class);
     }
 
     public String extractRole(String token) {

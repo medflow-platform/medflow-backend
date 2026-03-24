@@ -47,6 +47,10 @@ public class BedServiceImpl implements BedService {
         Bed existing = getById(id);
         existing.setBedNumber(bed.getBedNumber());
         existing.setStatus(bed.getStatus() != null ? bed.getStatus() : BedStatus.FREE);
+        existing.setX(bed.getX());
+        existing.setY(bed.getY());
+        existing.setWidth(bed.getWidth());
+        existing.setHeight(bed.getHeight());
         existing.setRoom(bed.getRoom());
         return repository.save(existing);
     }
