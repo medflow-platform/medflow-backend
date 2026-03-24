@@ -40,9 +40,8 @@ public class AuthenticationService {
                 .role(role)
                 .status(UserStatus.ACTIVE)
                 .setupCompleted(true)
-                .provider(Provider.LOCAL)
-                .verified(false)
                 .provider(AuthProvider.LOCAL)
+                .verified(false)
                 .build();
 
         profileStrategyFactory.getStrategy(role).createProfile(user, request);
@@ -52,6 +51,7 @@ public class AuthenticationService {
         var jwtToken = jwtService.generateToken(savedUser);
         return AuthenticationResponse.builder()
                 .token(jwtToken)
+                .provider(savedUser.getProvider())
                 .setupCompleted(savedUser.isSetupCompleted())
                 .user(mapToUserProfileResponse(savedUser))
                 .build();
@@ -72,7 +72,7 @@ public class AuthenticationService {
             user = User.builder()
                     .email(email)
                     .password(passwordEncoder.encode(UUID.randomUUID().toString()))
-                    .provider(Provider.GOOGLE)
+                    .provider(AuthProvider.GOOGLE)
                     .setupCompleted(false)
                     .role(Role.PATIENT) // Default role until setup
                     .status(UserStatus.ACTIVE)
@@ -87,37 +87,12 @@ public class AuthenticationService {
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
                 .token(jwtToken)
+                .provider(user.getProvider())
+                .setupCompleted(user.isSetupCompleted())
+                .user(mapToUserProfileResponse(user))
                 .build();
     }
 
-    @Transactional
-    public AuthenticationResponse setupGoogle(BaseUserRequest request) {
-        var user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new IllegalArgumentException("User with email " + request.getEmail() + " not found"));
-        
-        if (user.getProvider() != Provider.GOOGLE) {
-            throw new IllegalArgumentException("Account was not created via Google");
-        }
-
-        // 1. Update basic info and role
-        Role role = request.getRole() != null ? request.getRole() : Role.PATIENT;
-        user.setRole(role);
-        if (request.getPhoneNumber() != null) {
-            user.setPhoneNumber(request.getPhoneNumber());
-        }
-        
-        // 2. Create and Link Profile (Modular Profile Strategy)
-        profileStrategyFactory.getStrategy(role).createProfile(user, request);
-        
-        // 3. Mark setup as completed (1)
-        user.setSetupCompleted(true);
-        userRepository.save(user);
-
-        var jwtToken = jwtService.generateToken(user);
-        return AuthenticationResponse.builder()
-                .token(jwtToken)
-                .build();
-    }
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         authenticationManager.authenticate(
@@ -135,6 +110,7 @@ public class AuthenticationService {
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
                 .token(jwtToken)
+                .provider(user.getProvider())
                 .setupCompleted(user.isSetupCompleted())
                 .user(mapToUserProfileResponse(user))
                 .build();
@@ -167,6 +143,7 @@ public class AuthenticationService {
             var jwtToken = jwtService.generateToken(user);
             return AuthenticationResponse.builder()
                     .token(jwtToken)
+                    .provider(user.getProvider())
                     .setupCompleted(user.isSetupCompleted())
                     .user(mapToUserProfileResponse(user))
                     .build();
@@ -201,6 +178,7 @@ public class AuthenticationService {
         var jwtToken = jwtService.generateToken(savedUser);
         return AuthenticationResponse.builder()
                 .token(jwtToken)
+                .provider(savedUser.getProvider())
                 .setupCompleted(true)
                 .user(mapToUserProfileResponse(savedUser))
                 .build();
@@ -271,17 +249,34 @@ public class AuthenticationService {
                 .id(user.getId())
                 .email(user.getEmail())
                 .role(user.getRole() != null ? user.getRole().name() : null)
+                .provider(user.getProvider())
                 .setupCompleted(user.isSetupCompleted())
                 .build();
     }
 
     private String extractEmailFromGoogleToken(String token) {
-        // Mock implementation: if it's a real JWT, we'd decode it.
-        // For now, if it contains an @, we'll assume it's the email.
         if (token != null && token.contains("@")) {
-            return token;
+            return token.toLowerCase().trim();
         }
-        // Fallback for dev testing if only a trash token is sent
-        return "google_user_" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+        
+        try {
+            if (token != null && token.contains(".")) {
+                String[] parts = token.split("\\.");
+                if (parts.length >= 2) {
+                    String payload = new String(java.util.Base64.getUrlDecoder().decode(parts[1]));
+                    
+                    // Use regex to find "email":"..."
+                    java.util.regex.Pattern pattern = java.util.regex.Pattern.compile("\"email\"\\s*:\\s*\"([^\"]+)\"");
+                    java.util.regex.Matcher matcher = pattern.matcher(payload);
+                    if (matcher.find()) {
+                        return matcher.group(1).toLowerCase().trim();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to extract email from token: " + e.getMessage());
+        }
+        
+        return "google_user_" + java.util.UUID.randomUUID().toString().substring(0, 8) + "@example.com";
     }
 }

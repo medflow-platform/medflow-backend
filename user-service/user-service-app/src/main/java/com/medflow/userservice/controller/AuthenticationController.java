@@ -38,8 +38,9 @@ public class AuthenticationController {
 
     @PostMapping("/google/setup")
     public ResponseEntity<AuthenticationResponse> setupGoogle(
-            @Validated(OnCreate.class) @RequestBody BaseUserRequest request
+            @RequestBody SetupGoogleRequest request,
+            java.security.Principal principal
     ) {
-        return ResponseEntity.ok(service.setupGoogle(request));
+        return ResponseEntity.ok(service.setupGoogle(principal.getName(), request));
     }
 }

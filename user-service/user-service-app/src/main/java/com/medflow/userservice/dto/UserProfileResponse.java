@@ -1,4 +1,6 @@
 package com.medflow.userservice.dto;
+ 
+import com.medflow.userservice.entity.AuthProvider;
 
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -15,5 +17,6 @@ public class UserProfileResponse {
     private UUID id;
     private String email;
     private String role;
+    private AuthProvider provider;
     private boolean setupCompleted;
 }

@@ -51,14 +51,7 @@ public class User implements UserDetails {
     private AuthProvider provider = AuthProvider.LOCAL;
 
     @Builder.Default
-    private boolean setupCompleted = true;
-
-    @Builder.Default
     private boolean setupCompleted = false;
-
-    @Enumerated(EnumType.STRING)
-    @Builder.Default
-    private Provider provider = Provider.LOCAL;
 
     private String profilePictureUrl;
 
