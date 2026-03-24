@@ -1,11 +1,13 @@
 package com.medflow.hospitalservice.controller;
 
 import com.medflow.hospitalservice.dto.HospitalRequest;
+import com.medflow.hospitalservice.dto.HospitalProvisionRequest;
 import com.medflow.hospitalservice.dto.HospitalResponse;
 import com.medflow.hospitalservice.mapper.HospitalMapper;
 import com.medflow.hospitalservice.service.HospitalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -18,15 +20,25 @@ import java.util.stream.Collectors;
 @RestController
 @RequestMapping("/api/hospitals")
 @RequiredArgsConstructor
+@Slf4j
 public class HospitalController {
 
     private final HospitalService hospitalService;
 
     @PostMapping("/me")
-    public ResponseEntity<HospitalResponse> createMe() {
+    public ResponseEntity<HospitalResponse> createMe(@RequestBody(required = false) HospitalProvisionRequest request) {
         String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        UUID userId = UUID.fromString(userIdStr);
-        HospitalResponse response = HospitalMapper.toResponse(hospitalService.create(userId));
+        UUID authenticatedUserId = UUID.fromString(userIdStr);
+
+        if (request != null && request.getUserId() != null && !authenticatedUserId.equals(request.getUserId())) {
+            log.warn(
+                    "Provisioning request userId {} does not match authenticated userId {}. Using authenticated userId.",
+                    request.getUserId(), authenticatedUserId);
+        }
+
+        String requestedName = request != null ? request.getName() : null;
+        HospitalResponse response = HospitalMapper
+                .toResponse(hospitalService.create(authenticatedUserId, requestedName));
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -49,8 +61,7 @@ public class HospitalController {
         String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         UUID userId = UUID.fromString(userIdStr);
         HospitalResponse response = HospitalMapper.toResponse(
-                hospitalService.update(id, HospitalMapper.toEntity(request, userId))
-        );
+                hospitalService.update(id, HospitalMapper.toEntity(request, userId)));
         return ResponseEntity.ok(response);
     }
 
