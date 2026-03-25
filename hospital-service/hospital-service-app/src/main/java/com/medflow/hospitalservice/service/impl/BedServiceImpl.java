@@ -17,13 +17,16 @@ import java.util.UUID;
 public class BedServiceImpl implements BedService {
 
     private final BedRepository repository;
+    private final com.medflow.hospitalservice.repository.RoomRepository roomRepository;
 
     @Override
     public Bed create(Bed bed) {
         if (bed.getStatus() == null) {
             bed.setStatus(BedStatus.FREE);
         }
-        return repository.save(bed);
+        Bed saved = repository.save(bed);
+        syncRoomCapacity(saved.getRoom());
+        return saved;
     }
 
     @Override
@@ -45,6 +48,8 @@ public class BedServiceImpl implements BedService {
     @Override
     public Bed update(UUID id, Bed bed) {
         Bed existing = getById(id);
+        Room oldRoom = existing.getRoom();
+        
         existing.setBedNumber(bed.getBedNumber());
         existing.setStatus(bed.getStatus() != null ? bed.getStatus() : BedStatus.FREE);
         existing.setX(bed.getX());
@@ -52,11 +57,31 @@ public class BedServiceImpl implements BedService {
         existing.setWidth(bed.getWidth());
         existing.setHeight(bed.getHeight());
         existing.setRoom(bed.getRoom());
-        return repository.save(existing);
+        
+        Bed saved = repository.save(existing);
+        
+        // Sync both rooms if changed
+        syncRoomCapacity(saved.getRoom());
+        if (oldRoom != null && !oldRoom.getId().equals(saved.getRoom().getId())) {
+            syncRoomCapacity(oldRoom);
+        }
+        
+        return saved;
     }
 
     @Override
     public void delete(UUID id) {
+        Bed bed = getById(id);
+        Room room = bed.getRoom();
         repository.deleteById(id);
+        syncRoomCapacity(room);
+    }
+
+    private void syncRoomCapacity(Room room) {
+        if (room != null) {
+            long count = repository.countByRoom(room);
+            room.setCapacity((int) count);
+            roomRepository.save(room);
+        }
     }
 }

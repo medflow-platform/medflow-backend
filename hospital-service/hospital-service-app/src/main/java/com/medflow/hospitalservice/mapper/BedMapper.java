@@ -13,7 +13,7 @@ public class BedMapper {
         }
 
         return Bed.builder()
-                .bedNumber(dto.getBedNumber())
+                .label(dto.getLabel())
                 .status(dto.getStatus())
                 .x(dto.getX())
                 .y(dto.getY())
@@ -30,7 +30,7 @@ public class BedMapper {
 
         return BedResponse.builder()
                 .id(entity.getId())
-                .bedNumber(entity.getBedNumber())
+                .label(entity.getLabel())
                 .status(entity.getStatus())
                 .x(entity.getX())
                 .y(entity.getY())

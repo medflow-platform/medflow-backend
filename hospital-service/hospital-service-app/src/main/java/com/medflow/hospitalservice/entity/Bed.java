@@ -19,7 +19,7 @@ public class Bed extends BaseEntity {
     @GeneratedValue
     private UUID id;
 
-    private String bedNumber;
+    private String label;
     
     // Layout Coordinates
     private Double x;

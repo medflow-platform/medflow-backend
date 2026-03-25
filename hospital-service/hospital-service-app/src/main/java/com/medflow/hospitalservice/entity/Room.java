@@ -3,6 +3,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.UUID;
+import java.util.List;
+import java.util.ArrayList;
 
 import com.medflow.hospitalservice.entity.enums.RoomStatus;
 import com.medflow.hospitalservice.entity.enums.RoomType;
@@ -47,4 +49,8 @@ public class Room extends BaseEntity {
     @ManyToOne
     @JoinColumn(name = "hospital_id")
     private Hospital hospital;
+
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Bed> beds = new ArrayList<>();
 }

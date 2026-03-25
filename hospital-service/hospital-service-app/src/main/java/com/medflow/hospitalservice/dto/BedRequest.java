@@ -16,8 +16,8 @@ import java.util.UUID;
 @AllArgsConstructor
 public class BedRequest {
 
-    @NotBlank(message = "Bed number is required")
-    private String bedNumber;
+    @NotBlank(message = "Bed label is required")
+    private String label;
 
     @NotNull(message = "Bed status is required")
     private BedStatus status;

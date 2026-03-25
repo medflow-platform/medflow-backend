@@ -16,7 +16,7 @@ import java.util.UUID;
 public class BedResponse {
 
     private UUID id;
-    private String bedNumber;
+    private String label;
     private BedStatus status;
     private Double x;
     private Double y;

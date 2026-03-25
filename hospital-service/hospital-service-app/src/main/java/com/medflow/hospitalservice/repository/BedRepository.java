@@ -11,4 +11,5 @@ import java.util.UUID;
 @Repository
 public interface BedRepository extends JpaRepository<Bed, UUID> {
     List<Bed> findByRoom(Room room);
+    long countByRoom(Room room);
 }
