@@ -50,7 +50,7 @@ public class BedServiceImpl implements BedService {
         Bed existing = getById(id);
         Room oldRoom = existing.getRoom();
         
-        existing.setBedNumber(bed.getBedNumber());
+        existing.setLabel(bed.getLabel());
         existing.setStatus(bed.getStatus() != null ? bed.getStatus() : BedStatus.FREE);
         existing.setX(bed.getX());
         existing.setY(bed.getY());
