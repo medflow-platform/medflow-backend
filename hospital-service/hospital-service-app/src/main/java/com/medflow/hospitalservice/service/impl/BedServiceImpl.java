@@ -3,6 +3,7 @@ package com.medflow.hospitalservice.service.impl;
 import com.medflow.hospitalservice.entity.Bed;
 import com.medflow.hospitalservice.entity.Room;
 import com.medflow.hospitalservice.entity.enums.BedStatus;
+import com.medflow.hospitalservice.exception.BadRequestException;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.BedRepository;
 import com.medflow.hospitalservice.service.BedService;
@@ -17,16 +18,18 @@ import java.util.UUID;
 public class BedServiceImpl implements BedService {
 
     private final BedRepository repository;
-    private final com.medflow.hospitalservice.repository.RoomRepository roomRepository;
 
     @Override
     public Bed create(Bed bed) {
+        if (bed.getRoom() == null) {
+            throw new BadRequestException("Room is required for bed creation");
+        }
+        enforceRoomCapacityForCreate(bed.getRoom());
+
         if (bed.getStatus() == null) {
             bed.setStatus(BedStatus.FREE);
         }
-        Bed saved = repository.save(bed);
-        syncRoomCapacity(saved.getRoom());
-        return saved;
+        return repository.save(bed);
     }
 
     @Override
@@ -48,8 +51,12 @@ public class BedServiceImpl implements BedService {
     @Override
     public Bed update(UUID id, Bed bed) {
         Bed existing = getById(id);
-        Room oldRoom = existing.getRoom();
-        
+
+        if (bed.getRoom() == null) {
+            throw new BadRequestException("Room is required for bed update");
+        }
+        enforceRoomCapacityForUpdate(bed.getRoom(), existing.getId());
+
         existing.setLabel(bed.getLabel());
         existing.setStatus(bed.getStatus() != null ? bed.getStatus() : BedStatus.FREE);
         existing.setX(bed.getX());
@@ -57,31 +64,36 @@ public class BedServiceImpl implements BedService {
         existing.setWidth(bed.getWidth());
         existing.setHeight(bed.getHeight());
         existing.setRoom(bed.getRoom());
-        
-        Bed saved = repository.save(existing);
-        
-        // Sync both rooms if changed
-        syncRoomCapacity(saved.getRoom());
-        if (oldRoom != null && !oldRoom.getId().equals(saved.getRoom().getId())) {
-            syncRoomCapacity(oldRoom);
-        }
-        
-        return saved;
+
+        return repository.save(existing);
     }
 
     @Override
     public void delete(UUID id) {
-        Bed bed = getById(id);
-        Room room = bed.getRoom();
         repository.deleteById(id);
-        syncRoomCapacity(room);
     }
 
-    private void syncRoomCapacity(Room room) {
-        if (room != null) {
-            long count = repository.countByRoom(room);
-            room.setCapacity((int) count);
-            roomRepository.save(room);
+    private void enforceRoomCapacityForCreate(Room room) {
+        Integer capacity = room.getCapacity();
+        if (capacity == null || capacity < 1) {
+            throw new BadRequestException("Room capacity is invalid");
+        }
+
+        long currentBeds = repository.countByRoom(room);
+        if (currentBeds >= capacity) {
+            throw new BadRequestException("Room is at full capacity. Maximum beds allowed: " + capacity);
+        }
+    }
+
+    private void enforceRoomCapacityForUpdate(Room room, UUID bedId) {
+        Integer capacity = room.getCapacity();
+        if (capacity == null || capacity < 1) {
+            throw new BadRequestException("Room capacity is invalid");
+        }
+
+        long bedsExcludingCurrent = repository.countByRoomAndIdNot(room, bedId);
+        if (bedsExcludingCurrent >= capacity) {
+            throw new BadRequestException("Room is at full capacity. Maximum beds allowed: " + capacity);
         }
     }
 }
