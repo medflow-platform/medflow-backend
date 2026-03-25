@@ -1,0 +1,14 @@
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\BlogServiceApplication.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\controller\BlogController.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\dto\ArticleRequestDTO.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\dto\ArticleResponseDTO.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\dto\CommentDTO.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\entity\Article.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\entity\Comment.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\entity\enums\ArticleStatus.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\exception\GlobalExceptionHandler.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\exception\ResourceNotFoundException.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\repository\ArticleRepository.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\repository\CommentRepository.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\service\BlogService.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\blog-service\blog-service-app\src\main\java\com\medflow\blogservice\service\impl\BlogServiceImpl.java

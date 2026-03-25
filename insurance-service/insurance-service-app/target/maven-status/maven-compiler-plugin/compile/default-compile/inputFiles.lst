@@ -1,0 +1,15 @@
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\controller\InsuranceController.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\dto\ClaimRequestDTO.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\dto\ClaimResponseDTO.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\dto\PolicyCreateDTO.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\dto\PolicyResponseDTO.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\entity\Claim.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\entity\enums\ClaimStatus.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\entity\InsurancePolicy.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\exception\GlobalExceptionHandler.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\exception\ResourceNotFoundException.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\InsuranceServiceApplication.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\repository\ClaimRepository.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\repository\InsurancePolicyRepository.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\service\impl\InsuranceServiceImpl.java
+C:\Users\Marwa\Desktop\MedFlow\medflow-backend\insurance-service\insurance-service-app\src\main\java\com\medflow\insuranceservice\service\InsuranceService.java

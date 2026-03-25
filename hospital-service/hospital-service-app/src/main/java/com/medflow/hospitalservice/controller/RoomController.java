@@ -71,15 +71,6 @@ public class RoomController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/floor/{floorId}")
-    public ResponseEntity<List<RoomResponse>> getByFloor(@PathVariable UUID floorId) {
-        Floor floor = floorService.getById(floorId);
-        List<RoomResponse> response = roomService.getByFloor(floor).stream()
-                .map(RoomMapper::toResponse)
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(response);
-    }
-
     @PutMapping("/{id}")
     public ResponseEntity<RoomResponse> update(@PathVariable UUID id, @Valid @RequestBody RoomRequest request) {
         Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());

@@ -12,7 +12,6 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.UUID;
 
 @Service
@@ -39,7 +38,11 @@ public class AuthenticationService {
                 .phoneNumber(request.getPhoneNumber())
                 .role(role)
                 .status(UserStatus.ACTIVE)
+
                 .setupCompleted(true)
+
+                .verified(false)
+
                 .provider(AuthProvider.LOCAL)
                 .verified(false)
                 .build();
@@ -57,6 +60,7 @@ public class AuthenticationService {
                 .build();
     }
 
+
     @Transactional
     public AuthenticationResponse googleLogin(String token) {
         // In a real app, verify the token WITH Google API
@@ -71,7 +75,7 @@ public class AuthenticationService {
             // Create a new partial user (setup_completed = 0)
             user = User.builder()
                     .email(email)
-                    .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                    .password(passwordEncoder.encode(java.util.UUID.randomUUID().toString()))
                     .provider(AuthProvider.GOOGLE)
                     .setupCompleted(false)
                     .role(Role.PATIENT) // Default role until setup
@@ -94,6 +98,7 @@ public class AuthenticationService {
     }
 
 
+
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
@@ -103,10 +108,6 @@ public class AuthenticationService {
         );
         var user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow();
-        
-        user.setLastLoginAt(java.time.LocalDateTime.now());
-        userRepository.save(user);
-
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
                 .token(jwtToken)
@@ -254,6 +255,7 @@ public class AuthenticationService {
                 .build();
     }
 
+
     private String extractEmailFromGoogleToken(String token) {
         if (token != null && token.contains("@")) {
             return token.toLowerCase().trim();
@@ -279,4 +281,5 @@ public class AuthenticationService {
         
         return "google_user_" + java.util.UUID.randomUUID().toString().substring(0, 8) + "@example.com";
     }
+
 }
