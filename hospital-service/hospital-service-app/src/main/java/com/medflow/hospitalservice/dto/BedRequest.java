@@ -1,6 +1,7 @@
 package com.medflow.hospitalservice.dto;
 
 import com.medflow.hospitalservice.entity.enums.BedStatus;
+import com.medflow.hospitalservice.entity.enums.BedType;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
@@ -21,6 +22,9 @@ public class BedRequest {
 
     @NotNull(message = "Bed status is required")
     private BedStatus status;
+
+    private BedType type;
+    private String notes;
 
     private Double x;
     private Double y;

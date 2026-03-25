@@ -1,6 +1,7 @@
 package com.medflow.hospitalservice.dto;
 
 import com.medflow.hospitalservice.entity.enums.BedStatus;
+import com.medflow.hospitalservice.entity.enums.BedType;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
@@ -18,6 +19,8 @@ public class BedResponse {
     private UUID id;
     private String label;
     private BedStatus status;
+    private BedType type;
+    private String notes;
     private Double x;
     private Double y;
     private Double width;

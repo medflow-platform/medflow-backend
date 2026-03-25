@@ -19,6 +19,8 @@ public class BedMapper {
                 .y(dto.getY())
                 .width(dto.getWidth())
                 .height(dto.getHeight())
+                .type(dto.getType())
+                .notes(dto.getNotes())
                 .room(room)
                 .build();
     }
@@ -36,6 +38,8 @@ public class BedMapper {
                 .y(entity.getY())
                 .width(entity.getWidth())
                 .height(entity.getHeight())
+                .type(entity.getType())
+                .notes(entity.getNotes())
                 .roomId(entity.getRoom() != null ? entity.getRoom().getId() : null)
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
