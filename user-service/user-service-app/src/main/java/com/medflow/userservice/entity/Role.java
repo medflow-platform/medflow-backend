@@ -5,5 +5,7 @@ public enum Role {
     DOCTOR,
     LABO,
     HOSPITAL,
-    INSURANCE
+    INSURANCE,
+    PHARMACIST,
+    DELIVERY_AGENT
 }

@@ -80,6 +80,13 @@ public class User implements UserDetails {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private InsuranceProfile insuranceProfile;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private PharmacistProfile pharmacistProfile;
+
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    private DeliveryAgentProfile deliveryAgentProfile;
+
+
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
         if (role == null) {
