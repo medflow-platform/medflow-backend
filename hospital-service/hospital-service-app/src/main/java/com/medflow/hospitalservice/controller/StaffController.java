@@ -2,11 +2,14 @@ package com.medflow.hospitalservice.controller;
 
 import com.medflow.hospitalservice.dto.AdminCreateStaffRequest;
 import com.medflow.hospitalservice.dto.AdminCreateStaffResponse;
+import com.medflow.hospitalservice.dto.StaffDetailResponse;
+import com.medflow.hospitalservice.dto.StaffRoomAssignmentRequest;
 import com.medflow.hospitalservice.dto.StaffRequest;
 import com.medflow.hospitalservice.dto.StaffResponse;
 import com.medflow.hospitalservice.entity.Department;
 import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.mapper.StaffMapper;
+import com.medflow.hospitalservice.mapper.RoomMapper;
 import com.medflow.hospitalservice.service.DepartmentService;
 import com.medflow.hospitalservice.service.HospitalService;
 import com.medflow.hospitalservice.service.AdminStaffProvisioningService;
@@ -78,6 +81,12 @@ public class StaffController {
         return ResponseEntity.ok(response);
     }
 
+    @GetMapping("/{id}/detail")
+    public ResponseEntity<StaffDetailResponse> getDetail(@PathVariable UUID id) {
+        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        return ResponseEntity.ok(staffService.getDetail(id, hospital));
+    }
+
     @GetMapping("/me")
     public ResponseEntity<List<StaffResponse>> getMyStaff() {
         Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
@@ -90,17 +99,31 @@ public class StaffController {
     @PutMapping("/{id}")
     public ResponseEntity<StaffResponse> update(@PathVariable UUID id, @Valid @RequestBody StaffRequest request) {
         Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
-        Department department = request.getDepartmentId() != null ? departmentService.getById(request.getDepartmentId())
+        Department department = request.getDepartmentId() != null
+                ? departmentService.getByIdAndHospital(request.getDepartmentId(), hospital)
                 : null;
 
         StaffResponse response = StaffMapper.toResponse(
-                staffService.update(id, StaffMapper.toEntity(request, hospital, department)));
+                staffService.update(id, StaffMapper.toEntity(request, hospital, department), hospital));
         return ResponseEntity.ok(response);
+    }
+
+    @PutMapping("/{id}/assignments/rooms")
+    public ResponseEntity<List<com.medflow.hospitalservice.dto.RoomResponse>> assignRooms(
+            @PathVariable UUID id,
+            @Valid @RequestBody StaffRoomAssignmentRequest request) {
+        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+
+        return ResponseEntity.ok(staffService.assignRooms(id, hospital, request.getRoomIds())
+                .stream()
+                .map(RoomMapper::toResponse)
+                .collect(Collectors.toList()));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        staffService.delete(id);
+        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        staffService.delete(id, hospital);
         return ResponseEntity.noContent().build();
     }
 }

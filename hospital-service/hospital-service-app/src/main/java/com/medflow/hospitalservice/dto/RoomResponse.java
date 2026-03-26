@@ -28,6 +28,8 @@ public class RoomResponse {
     private UUID departmentId;
     private UUID floorId;
     private UUID hospitalId;
+    private UUID responsibleStaffId;
+    private String responsibleStaffName;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }
