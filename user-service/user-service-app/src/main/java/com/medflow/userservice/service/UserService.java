@@ -141,7 +141,6 @@ public class UserService {
                 .address(profile.getAddress())
                 .isverifiedByAdmin(profile.getIsverifiedByAdmin())
                 .type(profile.getType())
-                .capacity(profile.getCapacity())
                 .build();
     }
 
@@ -174,7 +173,8 @@ public class UserService {
 
     @Transactional
     public BaseUserResponse updateCurrentUserProfile(User currentUser, BaseUserRequest request) {
-        // Always work on a managed entity to ensure nested profile updates are persisted.
+        // Always work on a managed entity to ensure nested profile updates are
+        // persisted.
         User managedUser = findUserById(currentUser.getId());
 
         // 1. Update common User fields
@@ -214,18 +214,18 @@ public class UserService {
         User user = findUserById(id);
         if (user.getRole() == null) {
             return InitialUserResponse.builder()
-                .id(user.getId())
-                .email(user.getEmail())
-                .phoneNumber(user.getPhoneNumber())
-                .role(null)
-                .status(user.getStatus())
-                .verified(user.isVerified())
-                .setupCompleted(user.isSetupCompleted())
-                .profilePictureUrl(user.getProfilePictureUrl())
-                .createdAt(user.getCreatedAt())
-                .updatedAt(user.getUpdatedAt())
-                .lastLoginAt(user.getLastLoginAt())
-                .build();
+                    .id(user.getId())
+                    .email(user.getEmail())
+                    .phoneNumber(user.getPhoneNumber())
+                    .role(null)
+                    .status(user.getStatus())
+                    .verified(user.isVerified())
+                    .setupCompleted(user.isSetupCompleted())
+                    .profilePictureUrl(user.getProfilePictureUrl())
+                    .createdAt(user.getCreatedAt())
+                    .updatedAt(user.getUpdatedAt())
+                    .lastLoginAt(user.getLastLoginAt())
+                    .build();
         }
         return switch (user.getRole()) {
             case PATIENT -> getPatientProfile(id);
@@ -258,4 +258,3 @@ public class UserService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with ID: " + id));
     }
 }
-

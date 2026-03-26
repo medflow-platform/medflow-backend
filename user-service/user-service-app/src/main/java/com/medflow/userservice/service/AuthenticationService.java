@@ -250,7 +250,6 @@ public class AuthenticationService {
                         .hospitalType(request.getHospitalType() != null && !request.getHospitalType().isEmpty()
                                 ? HospitalProfile.HospitalType.valueOf(request.getHospitalType().toUpperCase())
                                 : null)
-                        .capacity(request.getCapacity() != null ? request.getCapacity() : null)
                         .build();
             case INSURANCE:
                 return InsuranceRequest.builder()

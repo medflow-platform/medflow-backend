@@ -15,7 +15,7 @@ import java.time.LocalDate;
 public class SetupGoogleRequest {
     private Role role;
     private String phoneNumber;
-    
+
     // Patient fields
     private String firstName;
     private String lastName;
@@ -24,22 +24,21 @@ public class SetupGoogleRequest {
     private String bloodType;
     private Double height;
     private Double weight;
-    
+
     // Doctor fields
     private String specialization;
     private String licenseNumber;
-    
+
     // Lab fields
     private String labName;
     private String registrationNumber;
     private String address;
     private String servicesOffered;
-    
+
     // Hospital fields
     private String name;
     private String hospitalType;
-    private Integer capacity;
-    
+
     // Insurance fields
     private String companyName;
     private String coverageTypes;
