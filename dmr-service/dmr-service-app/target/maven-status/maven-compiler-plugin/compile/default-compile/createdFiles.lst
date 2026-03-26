@@ -2,6 +2,7 @@ com\medflow\dmrservice\config\RestClientConfig.class
 com\medflow\dmrservice\entity\ImagingRequest$ImagingRequestBuilder.class
 com\medflow\dmrservice\repository\CaseMemberRepository.class
 com\medflow\dmrservice\dto\MedicineIntakeRequest.class
+com\medflow\dmrservice\dto\UpdateDosageRequest.class
 com\medflow\dmrservice\config\SecurityConfiguration.class
 com\medflow\dmrservice\entity\Dosage.class
 com\medflow\dmrservice\dto\UserServiceValidateAccessCodeResponse.class
@@ -22,6 +23,7 @@ com\medflow\dmrservice\dto\MedicalCaseDetailItemResponse$MedicalCaseDetailItemRe
 com\medflow\dmrservice\exception\GlobalExceptionHandler.class
 com\medflow\dmrservice\repository\MedicineRepository.class
 com\medflow\dmrservice\dto\MedicineIntakeResponse.class
+com\medflow\dmrservice\dto\UpdatePrescriptionRequest.class
 com\medflow\dmrservice\dto\MedicalCaseDetailsResponse$MedicalCaseDetailsResponseBuilder.class
 com\medflow\dmrservice\repository\DosageRepository.class
 com\medflow\dmrservice\repository\PrescriptionRepository.class
@@ -35,10 +37,12 @@ com\medflow\dmrservice\dto\MedicalCaseDetailsResponse.class
 com\medflow\dmrservice\client\UserServiceClient.class
 com\medflow\dmrservice\config\MedicineDataInitializer.class
 com\medflow\dmrservice\controller\DmrController.class
+com\medflow\dmrservice\dto\UpdateImagingRequestRequest.class
 com\medflow\dmrservice\dto\CreateConsultationRequest.class
 com\medflow\dmrservice\dto\CreateMedicineRequest.class
 com\medflow\dmrservice\repository\ImagingResultRepository.class
 com\medflow\dmrservice\dto\PrescriptionDosePlanRequest.class
+com\medflow\dmrservice\dto\UpdateConsultationRequest.class
 com\medflow\dmrservice\service\impl\DmrServiceImpl.class
 com\medflow\dmrservice\entity\Consultation$ConsultationBuilder.class
 com\medflow\dmrservice\exception\ResourceNotFoundException.class

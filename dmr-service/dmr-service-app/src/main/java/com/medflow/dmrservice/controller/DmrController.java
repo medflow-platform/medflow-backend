@@ -57,12 +57,46 @@ public class DmrController {
         return new ResponseEntity<>(Map.of("id", dmrService.createConsultation(medicalCaseId, request)), HttpStatus.CREATED);
     }
 
+    @PutMapping("/consultations/{consultationId}")
+    public ResponseEntity<Map<String, UUID>> updateConsultation(
+            @PathVariable UUID consultationId,
+            @Valid @RequestBody UpdateConsultationRequest request
+    ) {
+        return ResponseEntity.ok(Map.of("id", dmrService.updateConsultation(consultationId, request)));
+    }
+
+    @DeleteMapping("/consultations/{consultationId}")
+    public ResponseEntity<Void> deleteConsultation(
+            @PathVariable UUID consultationId,
+            @RequestParam UUID doctorId
+    ) {
+        dmrService.deleteConsultation(consultationId, doctorId);
+        return ResponseEntity.noContent().build();
+    }
+
     @PostMapping("/medical-cases/{medicalCaseId}/imaging-requests")
     public ResponseEntity<Map<String, UUID>> createImagingRequest(
             @PathVariable UUID medicalCaseId,
             @Valid @RequestBody CreateImagingRequestRequest request
     ) {
         return new ResponseEntity<>(Map.of("id", dmrService.createImagingRequest(medicalCaseId, request)), HttpStatus.CREATED);
+    }
+
+    @PutMapping("/imaging-requests/{imagingRequestId}")
+    public ResponseEntity<Map<String, UUID>> updateImagingRequest(
+            @PathVariable UUID imagingRequestId,
+            @Valid @RequestBody UpdateImagingRequestRequest request
+    ) {
+        return ResponseEntity.ok(Map.of("id", dmrService.updateImagingRequest(imagingRequestId, request)));
+    }
+
+    @DeleteMapping("/imaging-requests/{imagingRequestId}")
+    public ResponseEntity<Void> deleteImagingRequest(
+            @PathVariable UUID imagingRequestId,
+            @RequestParam UUID doctorId
+    ) {
+        dmrService.deleteImagingRequest(imagingRequestId, doctorId);
+        return ResponseEntity.noContent().build();
     }
 
     @PostMapping("/medical-cases/{medicalCaseId}/imaging-results")
@@ -81,9 +115,43 @@ public class DmrController {
         return new ResponseEntity<>(Map.of("id", dmrService.createPrescription(medicalCaseId, request)), HttpStatus.CREATED);
     }
 
+    @PutMapping("/prescriptions/{prescriptionId}")
+    public ResponseEntity<Map<String, UUID>> updatePrescription(
+            @PathVariable UUID prescriptionId,
+            @Valid @RequestBody UpdatePrescriptionRequest request
+    ) {
+        return ResponseEntity.ok(Map.of("id", dmrService.updatePrescription(prescriptionId, request)));
+    }
+
+    @DeleteMapping("/prescriptions/{prescriptionId}")
+    public ResponseEntity<Void> deletePrescription(
+            @PathVariable UUID prescriptionId,
+            @RequestParam UUID doctorId
+    ) {
+        dmrService.deletePrescription(prescriptionId, doctorId);
+        return ResponseEntity.noContent().build();
+    }
+
     @GetMapping("/prescriptions/{prescriptionId}/dosages")
     public ResponseEntity<List<DosageResponse>> getPrescriptionDosages(@PathVariable UUID prescriptionId) {
         return ResponseEntity.ok(dmrService.getPrescriptionDosages(prescriptionId));
+    }
+
+    @PutMapping("/dosages/{dosageId}")
+    public ResponseEntity<DosageResponse> updateDosage(
+            @PathVariable UUID dosageId,
+            @Valid @RequestBody UpdateDosageRequest request
+    ) {
+        return ResponseEntity.ok(dmrService.updateDosage(dosageId, request));
+    }
+
+    @DeleteMapping("/dosages/{dosageId}")
+    public ResponseEntity<Void> deleteDosage(
+            @PathVariable UUID dosageId,
+            @RequestParam UUID doctorId
+    ) {
+        dmrService.deleteDosage(dosageId, doctorId);
+        return ResponseEntity.noContent().build();
     }
 
     @PatchMapping("/dosages/{dosageId}/taken")

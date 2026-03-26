@@ -129,6 +129,8 @@ public class DmrServiceImpl implements DmrService {
 
             consultationRepository.findByMedicalCaseIdOrderByConsultationDateAsc(medicalCaseId).forEach(consultation ->
                 details.add(MedicalCaseDetailItemResponse.builder()
+                    .id(consultation.getId())
+                    .doctorId(consultation.getDoctorId())
                     .type("consultation")
                     .name("Consultation")
                     .involvedPersonnel("Doctor " + consultation.getDoctorId())
@@ -139,6 +141,8 @@ public class DmrServiceImpl implements DmrService {
 
             imagingRequestRepository.findByMedicalCaseIdOrderByCreatedAtAsc(medicalCaseId).forEach(request ->
                 details.add(MedicalCaseDetailItemResponse.builder()
+                    .id(request.getId())
+                    .doctorId(request.getDoctorId())
                     .type("imaging_request")
                     .name(request.getImagingType())
                     .involvedPersonnel("Doctor " + request.getDoctorId())
@@ -149,6 +153,8 @@ public class DmrServiceImpl implements DmrService {
 
             imagingResultRepository.findByMedicalCaseIdOrderByResultDateAsc(medicalCaseId).forEach(result ->
                 details.add(MedicalCaseDetailItemResponse.builder()
+                    .id(result.getId())
+                    .doctorId(result.getDoctorId())
                     .type("imaging_results")
                     .name("Imaging Result")
                     .involvedPersonnel("Doctor " + result.getDoctorId())
@@ -159,6 +165,8 @@ public class DmrServiceImpl implements DmrService {
 
             prescriptionRepository.findByMedicalCaseIdOrderByCreatedAtAsc(medicalCaseId).forEach(prescription ->
                 details.add(MedicalCaseDetailItemResponse.builder()
+                    .id(prescription.getId())
+                    .doctorId(prescription.getDoctorId())
                     .type("treatment")
                     .name("Prescription")
                     .involvedPersonnel("Doctor " + prescription.getDoctorId())
@@ -191,6 +199,28 @@ public class DmrServiceImpl implements DmrService {
 
     @Override
     @Transactional
+    public UUID updateConsultation(UUID consultationId, UpdateConsultationRequest request) {
+        Consultation consultation = consultationRepository.findById(consultationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Consultation not found: " + consultationId));
+
+        ensureDoctorOwnership(consultation.getDoctorId(), request.getDoctorId());
+        consultation.setConsultationDate(request.getConsultationDate());
+        consultation.setNotes(request.getNotes());
+        return consultationRepository.save(consultation).getId();
+    }
+
+    @Override
+    @Transactional
+    public void deleteConsultation(UUID consultationId, UUID doctorId) {
+        Consultation consultation = consultationRepository.findById(consultationId)
+                .orElseThrow(() -> new ResourceNotFoundException("Consultation not found: " + consultationId));
+
+        ensureDoctorOwnership(consultation.getDoctorId(), doctorId);
+        consultationRepository.delete(consultation);
+    }
+
+    @Override
+    @Transactional
     public UUID createImagingRequest(UUID medicalCaseId, CreateImagingRequestRequest request) {
         MedicalCase medicalCase = getMedicalCase(medicalCaseId);
         ImagingRequest imagingRequest = ImagingRequest.builder()
@@ -200,6 +230,28 @@ public class DmrServiceImpl implements DmrService {
                 .notes(request.getNotes())
                 .build();
         return imagingRequestRepository.save(imagingRequest).getId();
+    }
+
+    @Override
+    @Transactional
+    public UUID updateImagingRequest(UUID imagingRequestId, UpdateImagingRequestRequest request) {
+        ImagingRequest imagingRequest = imagingRequestRepository.findById(imagingRequestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Imaging request not found: " + imagingRequestId));
+
+        ensureDoctorOwnership(imagingRequest.getDoctorId(), request.getDoctorId());
+        imagingRequest.setImagingType(request.getImagingType());
+        imagingRequest.setNotes(request.getNotes());
+        return imagingRequestRepository.save(imagingRequest).getId();
+    }
+
+    @Override
+    @Transactional
+    public void deleteImagingRequest(UUID imagingRequestId, UUID doctorId) {
+        ImagingRequest imagingRequest = imagingRequestRepository.findById(imagingRequestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Imaging request not found: " + imagingRequestId));
+
+        ensureDoctorOwnership(imagingRequest.getDoctorId(), doctorId);
+        imagingRequestRepository.delete(imagingRequest);
     }
 
     @Override
@@ -265,11 +317,57 @@ public class DmrServiceImpl implements DmrService {
     }
 
     @Override
+    @Transactional
+    public UUID updatePrescription(UUID prescriptionId, UpdatePrescriptionRequest request) {
+        Prescription prescription = prescriptionRepository.findById(prescriptionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Prescription not found: " + prescriptionId));
+
+        ensureDoctorOwnership(prescription.getDoctorId(), request.getDoctorId());
+        prescription.setNotes(request.getNotes());
+        return prescriptionRepository.save(prescription).getId();
+    }
+
+    @Override
+    @Transactional
+    public void deletePrescription(UUID prescriptionId, UUID doctorId) {
+        Prescription prescription = prescriptionRepository.findById(prescriptionId)
+                .orElseThrow(() -> new ResourceNotFoundException("Prescription not found: " + prescriptionId));
+
+        ensureDoctorOwnership(prescription.getDoctorId(), doctorId);
+        dosageRepository.deleteByPrescriptionId(prescriptionId);
+        prescriptionRepository.delete(prescription);
+    }
+
+    @Override
     @Transactional(readOnly = true)
     public List<DosageResponse> getPrescriptionDosages(UUID prescriptionId) {
         return dosageRepository.findByPrescriptionIdOrderByTimeAsc(prescriptionId).stream()
                 .map(this::toDosageResponse)
                 .toList();
+    }
+
+    @Override
+    @Transactional
+    public DosageResponse updateDosage(UUID dosageId, UpdateDosageRequest request) {
+        Dosage dosage = dosageRepository.findById(dosageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Dosage not found: " + dosageId));
+
+        ensureDoctorOwnership(dosage.getPrescription().getDoctorId(), request.getDoctorId());
+        dosage.setQuantity(request.getQuantity());
+        dosage.setDoseNotes(request.getDoseNotes());
+        dosage.setTime(request.getTime());
+        dosage.setTaken(Boolean.TRUE.equals(request.getTaken()));
+        return toDosageResponse(dosageRepository.save(dosage));
+    }
+
+    @Override
+    @Transactional
+    public void deleteDosage(UUID dosageId, UUID doctorId) {
+        Dosage dosage = dosageRepository.findById(dosageId)
+                .orElseThrow(() -> new ResourceNotFoundException("Dosage not found: " + dosageId));
+
+        ensureDoctorOwnership(dosage.getPrescription().getDoctorId(), doctorId);
+        dosageRepository.delete(dosage);
     }
 
     @Override
@@ -328,6 +426,12 @@ public class DmrServiceImpl implements DmrService {
                 .time(dosage.getTime())
                 .taken(dosage.isTaken())
                 .build();
+    }
+
+    private void ensureDoctorOwnership(UUID ownerDoctorId, UUID actorDoctorId) {
+        if (actorDoctorId == null || !ownerDoctorId.equals(actorDoctorId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the author doctor can modify this item");
+        }
     }
 
     private MedicalCaseResponse toMedicalCaseResponse(MedicalCase medicalCase) {
