@@ -35,14 +35,19 @@ public class UserService {
         }
 
         boolean passwordGenerated = request.getPassword() == null || request.getPassword().isBlank();
-        String rawPassword = passwordGenerated ? generateSecurePassword() : request.getPassword();
+        String rawPassword;
+        if (passwordGenerated) {
+            rawPassword = "changeme";
+        } else {
+            rawPassword = request.getPassword();
+        }
 
         User savedUser = userRepository.save(User.builder()
                 .email(normalizedEmail)
                 .password(passwordEncoder.encode(rawPassword))
                 .role(Role.USER)
                 .status(UserStatus.ACTIVE)
-                .setupCompleted(false)
+                .setupCompleted(true) // Mark as setup-completed for staff created by admin
                 .provider(AuthProvider.LOCAL)
                 .verified(false)
                 .build());

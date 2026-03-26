@@ -23,6 +23,23 @@ public class UserProvisioningClient {
     @Value("${user.service.base-url:http://localhost:8080}")
     private String userServiceBaseUrl;
 
+    private String resolvedUserServiceBaseUrl() {
+        if (userServiceBaseUrl == null || userServiceBaseUrl.isBlank()) {
+            return "http://localhost:8080";
+        }
+
+        String normalized = userServiceBaseUrl.trim();
+        if (normalized.endsWith("/")) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+
+        if (normalized.contains("localhost:8081")) {
+            normalized = normalized.replace("localhost:8081", "localhost:8080");
+        }
+
+        return normalized;
+    }
+
     public CreateStaffUserResponse createStaffAccount(String authorizationHeader, CreateStaffUserRequest request) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
@@ -32,7 +49,7 @@ public class UserProvisioningClient {
 
         HttpEntity<CreateStaffUserRequest> entity = new HttpEntity<>(request, headers);
         ResponseEntity<CreateStaffUserResponse> response = restTemplate.exchange(
-                userServiceBaseUrl + "/api/v1/users/internal/staff-account",
+                resolvedUserServiceBaseUrl() + "/api/v1/users/internal/staff-account",
                 HttpMethod.POST,
                 entity,
                 CreateStaffUserResponse.class);
@@ -48,7 +65,7 @@ public class UserProvisioningClient {
 
         HttpEntity<Void> entity = new HttpEntity<>(headers);
         restTemplate.exchange(
-                userServiceBaseUrl + "/api/v1/users/internal/" + userId,
+                resolvedUserServiceBaseUrl() + "/api/v1/users/internal/" + userId,
                 HttpMethod.DELETE,
                 entity,
                 Void.class);
