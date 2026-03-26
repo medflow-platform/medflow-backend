@@ -25,6 +25,10 @@ public class Staff extends BaseEntity {
     @Column(nullable = false)
     private UUID userId; // 🔗 external (User Service)
 
+    private String firstName;
+
+    private String lastName;
+
     @ManyToOne
     @JoinColumn(name = "hospital_id", nullable = false)
     private Hospital hospital;

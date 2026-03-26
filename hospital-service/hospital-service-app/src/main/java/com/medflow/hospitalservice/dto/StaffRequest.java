@@ -3,6 +3,7 @@ package com.medflow.hospitalservice.dto;
 import com.medflow.hospitalservice.entity.enums.EmploymentType;
 import com.medflow.hospitalservice.entity.enums.StaffRole;
 import com.medflow.hospitalservice.entity.enums.StaffStatus;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -19,6 +20,12 @@ public class StaffRequest {
 
     @NotNull(message = "User ID is required")
     private UUID userId;
+
+    @NotBlank(message = "First name is required")
+    private String firstName;
+
+    @NotBlank(message = "Last name is required")
+    private String lastName;
 
     private UUID departmentId;
 

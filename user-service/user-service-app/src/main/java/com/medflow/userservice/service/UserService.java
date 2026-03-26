@@ -6,10 +6,12 @@ import com.medflow.userservice.repository.UserRepository;
 import com.medflow.userservice.service.strategy.UpdateProfileStrategyFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.security.SecureRandom;
 import java.util.UUID;
 
 @Service
@@ -19,6 +21,45 @@ public class UserService {
     private final UserRepository userRepository;
     private final UpdateProfileStrategyFactory updateProfileStrategyFactory;
     private final FileStorageService fileStorageService;
+    private final PasswordEncoder passwordEncoder;
+
+    private static final String STAFF_PASSWORD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$%";
+    private static final int GENERATED_PASSWORD_LENGTH = 12;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
+    @Transactional
+    public CreateStaffAccountResponse createStaffAccount(CreateStaffAccountRequest request) {
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
+        }
+
+        boolean passwordGenerated = request.getPassword() == null || request.getPassword().isBlank();
+        String rawPassword = passwordGenerated ? generateSecurePassword() : request.getPassword();
+
+        User savedUser = userRepository.save(User.builder()
+                .email(normalizedEmail)
+                .password(passwordEncoder.encode(rawPassword))
+                .role(Role.USER)
+                .status(UserStatus.ACTIVE)
+                .setupCompleted(false)
+                .provider(AuthProvider.LOCAL)
+                .verified(false)
+                .build());
+
+        return CreateStaffAccountResponse.builder()
+                .userId(savedUser.getId())
+                .email(savedUser.getEmail())
+                .passwordGenerated(passwordGenerated)
+                .generatedPassword(passwordGenerated ? rawPassword : null)
+                .build();
+    }
+
+    @Transactional
+    public void deleteInternalUser(UUID id) {
+        User user = findUserById(id);
+        userRepository.delete(user);
+    }
 
     public BaseUserResponse getPatientProfile(UUID id) {
         User user = findUserById(id);
@@ -228,6 +269,19 @@ public class UserService {
                     .build();
         }
         return switch (user.getRole()) {
+            case USER -> InitialUserResponse.builder()
+                    .id(user.getId())
+                    .email(user.getEmail())
+                    .phoneNumber(user.getPhoneNumber())
+                    .role(user.getRole())
+                    .status(user.getStatus())
+                    .verified(user.isVerified())
+                    .setupCompleted(user.isSetupCompleted())
+                    .profilePictureUrl(user.getProfilePictureUrl())
+                    .createdAt(user.getCreatedAt())
+                    .updatedAt(user.getUpdatedAt())
+                    .lastLoginAt(user.getLastLoginAt())
+                    .build();
             case PATIENT -> getPatientProfile(id);
             case DOCTOR -> getDoctorProfile(id);
             case LABO -> getLaboratoryProfile(id);
@@ -237,6 +291,7 @@ public class UserService {
     }
 
     public BaseUserResponse getUserProfileByRoleAndId(String roleStr, UUID id) {
+        User user = findUserById(id);
         Role role;
         try {
             role = Role.valueOf(roleStr.toUpperCase());
@@ -245,12 +300,34 @@ public class UserService {
         }
 
         return switch (role) {
+            case USER -> InitialUserResponse.builder()
+                    .id(user.getId())
+                    .email(user.getEmail())
+                    .phoneNumber(user.getPhoneNumber())
+                    .role(user.getRole())
+                    .status(user.getStatus())
+                    .verified(user.isVerified())
+                    .setupCompleted(user.isSetupCompleted())
+                    .profilePictureUrl(user.getProfilePictureUrl())
+                    .createdAt(user.getCreatedAt())
+                    .updatedAt(user.getUpdatedAt())
+                    .lastLoginAt(user.getLastLoginAt())
+                    .build();
             case PATIENT -> getPatientProfile(id);
             case DOCTOR -> getDoctorProfile(id);
             case LABO -> getLaboratoryProfile(id);
             case HOSPITAL -> getHospitalProfile(id);
             case INSURANCE -> getInsuranceProfile(id);
         };
+    }
+
+    private String generateSecurePassword() {
+        StringBuilder passwordBuilder = new StringBuilder();
+        for (int i = 0; i < GENERATED_PASSWORD_LENGTH; i++) {
+            int index = SECURE_RANDOM.nextInt(STAFF_PASSWORD_CHARS.length());
+            passwordBuilder.append(STAFF_PASSWORD_CHARS.charAt(index));
+        }
+        return passwordBuilder.toString();
     }
 
     private User findUserById(UUID id) {

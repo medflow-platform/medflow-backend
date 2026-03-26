@@ -19,6 +19,8 @@ public class StaffResponse {
 
     private UUID id;
     private UUID userId;
+    private String firstName;
+    private String lastName;
     private UUID hospitalId;
     private UUID departmentId;
     private StaffRole role;

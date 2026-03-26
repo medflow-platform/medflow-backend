@@ -15,6 +15,8 @@ public class StaffMapper {
 
         return Staff.builder()
                 .userId(dto.getUserId())
+                .firstName(dto.getFirstName())
+                .lastName(dto.getLastName())
                 .hospital(hospital)
                 .department(department)
                 .role(dto.getRole())
@@ -31,6 +33,8 @@ public class StaffMapper {
         return StaffResponse.builder()
                 .id(entity.getId())
                 .userId(entity.getUserId())
+                .firstName(entity.getFirstName())
+                .lastName(entity.getLastName())
                 .hospitalId(entity.getHospital() != null ? entity.getHospital().getId() : null)
                 .departmentId(entity.getDepartment() != null ? entity.getDepartment().getId() : null)
                 .role(entity.getRole())

@@ -1,5 +1,7 @@
 package com.medflow.hospitalservice.controller;
 
+import com.medflow.hospitalservice.dto.AdminCreateStaffRequest;
+import com.medflow.hospitalservice.dto.AdminCreateStaffResponse;
 import com.medflow.hospitalservice.dto.StaffRequest;
 import com.medflow.hospitalservice.dto.StaffResponse;
 import com.medflow.hospitalservice.entity.Department;
@@ -7,6 +9,7 @@ import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.mapper.StaffMapper;
 import com.medflow.hospitalservice.service.DepartmentService;
 import com.medflow.hospitalservice.service.HospitalService;
+import com.medflow.hospitalservice.service.AdminStaffProvisioningService;
 import com.medflow.hospitalservice.service.StaffService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,6 +21,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import jakarta.servlet.http.HttpServletRequest;
 
 @RestController
 @RequestMapping("/api/staff")
@@ -27,6 +31,7 @@ public class StaffController {
     private final StaffService staffService;
     private final HospitalService hospitalService;
     private final DepartmentService departmentService;
+    private final AdminStaffProvisioningService adminStaffProvisioningService;
 
     private UUID getAuthenticatedUserId() {
         String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -36,11 +41,26 @@ public class StaffController {
     @PostMapping
     public ResponseEntity<StaffResponse> create(@Valid @RequestBody StaffRequest request) {
         Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
-        Department department = request.getDepartmentId() != null ? departmentService.getById(request.getDepartmentId()) : null;
-        
+        Department department = request.getDepartmentId() != null ? departmentService.getById(request.getDepartmentId())
+                : null;
+
         StaffResponse response = StaffMapper.toResponse(
-                staffService.create(StaffMapper.toEntity(request, hospital, department))
-        );
+                staffService.create(StaffMapper.toEntity(request, hospital, department)));
+        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+    }
+
+    @PostMapping("/admin/create")
+    public ResponseEntity<AdminCreateStaffResponse> createByAdmin(
+            @Valid @RequestBody AdminCreateStaffRequest request,
+            HttpServletRequest httpRequest) {
+        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        String authorizationHeader = httpRequest.getHeader("Authorization");
+
+        AdminCreateStaffResponse response = adminStaffProvisioningService.createStaffWithUser(
+                request,
+                hospital,
+                authorizationHeader);
+
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -70,11 +90,11 @@ public class StaffController {
     @PutMapping("/{id}")
     public ResponseEntity<StaffResponse> update(@PathVariable UUID id, @Valid @RequestBody StaffRequest request) {
         Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
-        Department department = request.getDepartmentId() != null ? departmentService.getById(request.getDepartmentId()) : null;
+        Department department = request.getDepartmentId() != null ? departmentService.getById(request.getDepartmentId())
+                : null;
 
         StaffResponse response = StaffMapper.toResponse(
-                staffService.update(id, StaffMapper.toEntity(request, hospital, department))
-        );
+                staffService.update(id, StaffMapper.toEntity(request, hospital, department)));
         return ResponseEntity.ok(response);
     }
 

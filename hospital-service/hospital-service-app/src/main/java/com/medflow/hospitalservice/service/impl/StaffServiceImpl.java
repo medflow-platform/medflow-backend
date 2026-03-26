@@ -48,6 +48,8 @@ public class StaffServiceImpl implements StaffService {
     public Staff update(UUID id, Staff staff) {
         Staff existing = getById(id);
         existing.setUserId(staff.getUserId());
+        existing.setFirstName(staff.getFirstName());
+        existing.setLastName(staff.getLastName());
         existing.setHospital(staff.getHospital());
         existing.setDepartment(staff.getDepartment());
         existing.setRole(staff.getRole());

@@ -41,7 +41,7 @@ public class User implements UserDetails {
     private UserStatus status = UserStatus.ACTIVE;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = true)
+    @Column(nullable = true, length = 20)
     @Builder.Default
     private Role role = null;
 
