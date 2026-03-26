@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -55,10 +56,25 @@ public class UserService {
                 .build();
     }
 
-    public BaseUserResponse getDoctorProfile(UUID id) {
+    public DoctorUserResponse getDoctorProfile(UUID id) {
         User user = findUserById(id);
         if (user.getRole() != Role.DOCTOR) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor profile not found for user ID: " + id);
+        }
+
+        return toDoctorUserResponse(user);
+    }
+
+    public List<DoctorUserResponse> getAllDoctorProfiles() {
+        return userRepository.findAllByRole(Role.DOCTOR)
+                .stream()
+                .map(this::toDoctorUserResponse)
+                .toList();
+    }
+
+    private DoctorUserResponse toDoctorUserResponse(User user) {
+        if (user.getRole() != Role.DOCTOR) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor profile not found for user ID: " + user.getId());
         }
 
         DoctorProfile profile = user.getDoctorProfile();

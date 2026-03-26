@@ -3,6 +3,7 @@ package com.medflow.userservice.controller;
 import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.dto.BaseUserResponse;
 import com.medflow.userservice.dto.AccessCodeResponse;
+import com.medflow.userservice.dto.DoctorUserResponse;
 import com.medflow.userservice.dto.OnUpdate;
 import com.medflow.userservice.entity.User;
 import com.medflow.userservice.entity.UserStatus;
@@ -16,6 +17,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -76,6 +78,18 @@ public class UserController {
             log.error("Error retrieving user profile for ID {}: {}", id, e.getMessage());
             throw e;
         }
+    }
+
+    @GetMapping("/doctors")
+    public ResponseEntity<List<DoctorUserResponse>> getDoctors() {
+        log.debug("Received request to list all doctors");
+        return ResponseEntity.ok(userService.getAllDoctorProfiles());
+    }
+
+    @GetMapping("/doctors/{id}")
+    public ResponseEntity<DoctorUserResponse> getDoctorById(@PathVariable UUID id) {
+        log.debug("Received request to get doctor by ID: {}", id);
+        return ResponseEntity.ok(userService.getDoctorProfile(id));
     }
 
     @GetMapping("/{role}/{id}")
