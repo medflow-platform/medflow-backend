@@ -2,6 +2,7 @@ package com.medflow.hospitalservice.service.impl;
 
 import com.medflow.hospitalservice.entity.Bed;
 import com.medflow.hospitalservice.entity.Room;
+import com.medflow.hospitalservice.entity.enums.RoomType;
 import com.medflow.hospitalservice.entity.enums.BedStatus;
 import com.medflow.hospitalservice.exception.BadRequestException;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
@@ -74,25 +75,41 @@ public class BedServiceImpl implements BedService {
     }
 
     private void enforceRoomCapacityForCreate(Room room) {
+        RoomType type = room.getType();
+        int maxByType = type != null ? type.getMaxBeds() : -1;
         Integer capacity = room.getCapacity();
-        if (capacity == null || capacity < 1) {
-            throw new BadRequestException("Room capacity is invalid");
+
+        if (type == RoomType.OR) {
+            throw new BadRequestException("Operating Rooms (OR) cannot have beds");
         }
 
         long currentBeds = repository.countByRoom(room);
-        if (currentBeds >= capacity) {
+
+        if (maxByType != -1 && currentBeds >= maxByType) {
+            throw new BadRequestException(type + " rooms are limited to " + maxByType + " bed(s)");
+        }
+
+        if (capacity != null && currentBeds >= capacity) {
             throw new BadRequestException("Room is at full capacity. Maximum beds allowed: " + capacity);
         }
     }
 
     private void enforceRoomCapacityForUpdate(Room room, UUID bedId) {
+        RoomType type = room.getType();
+        int maxByType = type != null ? type.getMaxBeds() : -1;
         Integer capacity = room.getCapacity();
-        if (capacity == null || capacity < 1) {
-            throw new BadRequestException("Room capacity is invalid");
+
+        if (type == RoomType.OR) {
+            throw new BadRequestException("Operating Rooms (OR) cannot have beds");
         }
 
         long bedsExcludingCurrent = repository.countByRoomAndIdNot(room, bedId);
-        if (bedsExcludingCurrent >= capacity) {
+
+        if (maxByType != -1 && bedsExcludingCurrent >= maxByType) {
+            throw new BadRequestException(type + " rooms are limited to " + maxByType + " bed(s)");
+        }
+
+        if (capacity != null && bedsExcludingCurrent >= capacity) {
             throw new BadRequestException("Room is at full capacity. Maximum beds allowed: " + capacity);
         }
     }

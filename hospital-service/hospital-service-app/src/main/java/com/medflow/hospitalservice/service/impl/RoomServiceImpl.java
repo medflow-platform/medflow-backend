@@ -4,6 +4,7 @@ import com.medflow.hospitalservice.entity.Department;
 import com.medflow.hospitalservice.entity.Floor;
 import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.entity.Room;
+import com.medflow.hospitalservice.entity.enums.RoomType;
 import com.medflow.hospitalservice.exception.BadRequestException;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.BedRepository;
@@ -24,7 +25,7 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     public Room create(Room room) {
-        validateCapacity(room.getCapacity());
+        validateRoomTypeCapacity(room);
         return repository.save(room);
     }
 
@@ -58,10 +59,16 @@ public class RoomServiceImpl implements RoomService {
     public Room update(UUID id, Room room) {
         Room existing = getById(id);
 
-        validateCapacity(room.getCapacity());
+        validateRoomTypeCapacity(room);
         long currentBeds = bedRepository.countByRoom(existing);
+        
         if (room.getCapacity() < currentBeds) {
             throw new BadRequestException("Room capacity cannot be less than current bed count: " + currentBeds);
+        }
+
+        int maxAllowed = room.getType().getMaxBeds();
+        if (maxAllowed != -1 && currentBeds > maxAllowed) {
+            throw new BadRequestException("Cannot change to " + room.getType() + ": room already has " + currentBeds + " beds, but " + room.getType() + " allows only " + maxAllowed);
         }
 
         existing.setRoomNumber(room.getRoomNumber());
@@ -83,9 +90,31 @@ public class RoomServiceImpl implements RoomService {
         repository.deleteById(id);
     }
 
-    private void validateCapacity(Integer capacity) {
-        if (capacity == null || capacity < 1) {
-            throw new BadRequestException("Room capacity must be at least 1");
+    private void validateRoomTypeCapacity(Room room) {
+        RoomType type = room.getType();
+        Integer capacity = room.getCapacity();
+
+        if (type == null) {
+            throw new BadRequestException("Room type is required");
+        }
+
+        if (capacity == null) {
+            throw new BadRequestException("Room capacity is required");
+        }
+
+        int maxAllowed = type.getMaxBeds();
+        if (maxAllowed != -1) {
+            if (capacity > maxAllowed) {
+                throw new BadRequestException(type + " rooms can only have up to " + maxAllowed + " beds");
+            }
+        }
+
+        if (type == RoomType.OR && capacity > 0) {
+            throw new BadRequestException("Operating Rooms (OR) cannot have beds");
+        }
+
+        if (capacity < 1 && type != RoomType.OR) {
+            throw new BadRequestException("Room capacity must be at least 1 for " + type + " rooms");
         }
     }
 }
