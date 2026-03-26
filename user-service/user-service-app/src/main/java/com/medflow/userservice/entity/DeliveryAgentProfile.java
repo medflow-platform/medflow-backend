@@ -24,6 +24,6 @@ public class DeliveryAgentProfile {
     @JoinColumn(name = "user_id")
     private User user;
 
-    private String name;
-    private String phone;
+    private String deliveryName;
+    private String vehicleType;
 }

@@ -16,8 +16,8 @@ public class DeliveryAgentProfileStrategy implements ProfileStrategy {
 
         var profile = DeliveryAgentProfile.builder()
                 .user(user)
-                .name(req.getName())
-                .phone(req.getPhone())
+                .deliveryName(req.getDeliveryName())
+                .vehicleType(req.getVehicleType())
                 .build();
 
         user.setDeliveryAgentProfile(profile);

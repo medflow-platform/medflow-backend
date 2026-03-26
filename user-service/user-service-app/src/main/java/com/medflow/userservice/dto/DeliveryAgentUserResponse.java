@@ -13,6 +13,6 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 public class DeliveryAgentUserResponse extends BaseUserResponse {
 
-    private String name;
-    private String phone;
+    private String deliveryName;
+    private String vehicleType;
 }
