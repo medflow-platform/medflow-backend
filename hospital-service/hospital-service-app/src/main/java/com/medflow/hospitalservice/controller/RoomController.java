@@ -39,12 +39,11 @@ public class RoomController {
     @PostMapping
     public ResponseEntity<RoomResponse> create(@Valid @RequestBody RoomRequest request) {
         Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
-        Department department = departmentService.getById(request.getDepartmentId());
+        Department department = departmentService.getByIdAndHospital(request.getDepartmentId(), hospital);
         Floor floor = floorService.getById(request.getFloorId());
-        
+
         RoomResponse response = RoomMapper.toResponse(
-                roomService.create(RoomMapper.toEntity(request, hospital, department, floor))
-        );
+                roomService.create(RoomMapper.toEntity(request, hospital, department, floor)));
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
@@ -83,12 +82,11 @@ public class RoomController {
     @PutMapping("/{id}")
     public ResponseEntity<RoomResponse> update(@PathVariable UUID id, @Valid @RequestBody RoomRequest request) {
         Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
-        Department department = departmentService.getById(request.getDepartmentId());
+        Department department = departmentService.getByIdAndHospital(request.getDepartmentId(), hospital);
         Floor floor = floorService.getById(request.getFloorId());
 
         RoomResponse response = RoomMapper.toResponse(
-                roomService.update(id, RoomMapper.toEntity(request, hospital, department, floor))
-        );
+                roomService.update(id, RoomMapper.toEntity(request, hospital, department, floor)));
         return ResponseEntity.ok(response);
     }
 

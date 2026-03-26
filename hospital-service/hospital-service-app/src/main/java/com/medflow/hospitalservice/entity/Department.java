@@ -27,6 +27,8 @@ public class Department extends BaseEntity {
 
     private String description;
 
+    private String color;
+
     @Enumerated(EnumType.STRING)
     private DepartmentStatus status;
 

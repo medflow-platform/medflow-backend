@@ -18,8 +18,13 @@ public class DepartmentResponse {
     private UUID id;
     private String name;
     private String description;
+    private String color;
     private DepartmentStatus status;
     private UUID hospitalId;
+    private Integer roomCount;
+    private Integer bedCount;
+    private Integer occupiedBedCount;
+    private Double occupancyRate;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

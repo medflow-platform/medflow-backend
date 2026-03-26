@@ -11,4 +11,6 @@ import java.util.UUID;
 @Repository
 public interface DepartmentRepository extends JpaRepository<Department, UUID> {
     List<Department> findByHospital(Hospital hospital);
+
+    java.util.Optional<Department> findByIdAndHospital(UUID id, Hospital hospital);
 }
