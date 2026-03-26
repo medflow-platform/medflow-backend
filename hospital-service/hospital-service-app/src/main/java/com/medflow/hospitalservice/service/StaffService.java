@@ -11,15 +11,26 @@ import java.util.UUID;
 
 public interface StaffService {
     Staff create(Staff staff);
+
     List<Staff> getAll();
+
     List<Staff> getByHospital(Hospital hospital);
+
     List<Staff> getByDepartment(Department department);
+
     Staff getById(UUID id);
+
     Staff getByIdAndHospital(UUID id, Hospital hospital);
+
     Staff update(UUID id, Staff staff);
+
     Staff update(UUID id, Staff staff, Hospital hospital);
+
     void delete(UUID id);
+
     void delete(UUID id, Hospital hospital);
+
     StaffDetailResponse getDetail(UUID id, Hospital hospital);
+
     List<Room> assignRooms(UUID id, Hospital hospital, List<UUID> roomIds);
 }

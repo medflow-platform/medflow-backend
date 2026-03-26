@@ -15,8 +15,12 @@ import java.util.UUID;
 @Repository
 public interface RoomRepository extends JpaRepository<Room, UUID> {
     List<Room> findByHospital(Hospital hospital);
+
     List<Room> findByDepartment(Department department);
+
     List<Room> findByFloor(Floor floor);
+
     List<Room> findByResponsibleStaff(Staff responsibleStaff);
+
     long countByResponsibleStaffAndStatusIn(Staff responsibleStaff, List<RoomStatus> statuses);
 }
