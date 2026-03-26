@@ -3,9 +3,11 @@ com\medflow\dmrservice\entity\ImagingRequest$ImagingRequestBuilder.class
 com\medflow\dmrservice\repository\CaseMemberRepository.class
 com\medflow\dmrservice\dto\MedicineIntakeRequest.class
 com\medflow\dmrservice\dto\UpdateDosageRequest.class
+com\medflow\dmrservice\dto\ValidateAccessCodeResponse$ValidateAccessCodeResponseBuilder.class
 com\medflow\dmrservice\config\SecurityConfiguration.class
 com\medflow\dmrservice\entity\Dosage.class
 com\medflow\dmrservice\dto\UserServiceValidateAccessCodeResponse.class
+com\medflow\dmrservice\dto\UpdateMedicalCaseRequest.class
 com\medflow\dmrservice\entity\CaseMember$CaseMemberBuilder.class
 com\medflow\dmrservice\dto\CreateMedicalCaseRequest.class
 com\medflow\dmrservice\entity\ImagingResult.class
@@ -14,6 +16,7 @@ com\medflow\dmrservice\entity\MedicalCase$MedicalCaseBuilder.class
 com\medflow\dmrservice\dto\DosageResponse$DosageResponseBuilder.class
 com\medflow\dmrservice\dto\UserServiceValidateAccessCodeRequest.class
 com\medflow\dmrservice\dto\CreateImagingRequestRequest.class
+com\medflow\dmrservice\dto\ValidateAccessCodeResponse.class
 com\medflow\dmrservice\entity\MedicineIntake$MedicineIntakeBuilder.class
 com\medflow\dmrservice\service\DmrService.class
 com\medflow\dmrservice\dto\MedicalCaseResponse.class
@@ -28,6 +31,7 @@ com\medflow\dmrservice\dto\MedicalCaseDetailsResponse$MedicalCaseDetailsResponse
 com\medflow\dmrservice\repository\DosageRepository.class
 com\medflow\dmrservice\repository\PrescriptionRepository.class
 com\medflow\dmrservice\entity\Prescription.class
+com\medflow\dmrservice\dto\JoinMedicalCaseRequest.class
 com\medflow\dmrservice\dto\MedicalCaseResponse$MedicalCaseResponseBuilder.class
 com\medflow\dmrservice\entity\Dosage$DosageBuilder.class
 com\medflow\dmrservice\dto\UserServiceValidateAccessCodeRequest$UserServiceValidateAccessCodeRequestBuilder.class
@@ -40,6 +44,7 @@ com\medflow\dmrservice\controller\DmrController.class
 com\medflow\dmrservice\dto\UpdateImagingRequestRequest.class
 com\medflow\dmrservice\dto\CreateConsultationRequest.class
 com\medflow\dmrservice\dto\CreateMedicineRequest.class
+com\medflow\dmrservice\dto\ValidateAccessCodeRequest.class
 com\medflow\dmrservice\repository\ImagingResultRepository.class
 com\medflow\dmrservice\dto\PrescriptionDosePlanRequest.class
 com\medflow\dmrservice\dto\UpdateConsultationRequest.class

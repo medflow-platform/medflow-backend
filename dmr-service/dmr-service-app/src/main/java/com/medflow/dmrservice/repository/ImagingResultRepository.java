@@ -9,4 +9,5 @@ import java.util.UUID;
 public interface ImagingResultRepository extends JpaRepository<ImagingResult, UUID> {
     List<ImagingResult> findByMedicalCaseId(UUID medicalCaseId);
     List<ImagingResult> findByMedicalCaseIdOrderByResultDateAsc(UUID medicalCaseId);
+    void deleteByMedicalCaseId(UUID medicalCaseId);
 }

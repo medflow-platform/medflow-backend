@@ -57,6 +57,16 @@ public class DmrServiceImpl implements DmrService {
             .toList();
         }
 
+        @Override
+        @Transactional(readOnly = true)
+        public ValidateAccessCodeResponse validateAccessCode(ValidateAccessCodeRequest request) {
+            UUID patientId = validateAndGetPatientIdFromAccessCode(request.getAccessCode());
+            return ValidateAccessCodeResponse.builder()
+                    .valid(true)
+                    .patientId(patientId)
+                    .build();
+        }
+
     @Override
     @Transactional
     public MedicalCaseResponse createMedicalCase(CreateMedicalCaseRequest request) {
@@ -64,13 +74,10 @@ public class DmrServiceImpl implements DmrService {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "endDate must be after startDate");
         }
 
-        UserServiceValidateAccessCodeResponse validation = userServiceClient.validateAccessCode(request.getAccessCode());
-        if (validation == null || !validation.isValid() || validation.getPatientId() == null) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid patient code");
-        }
+            UUID patientId = validateAndGetPatientIdFromAccessCode(request.getAccessCode());
 
         MedicalCase newMedicalCase = MedicalCase.builder()
-                .patientId(validation.getPatientId())
+                    .patientId(patientId)
                 .doctorId(request.getDoctorId())
                 .name(request.getName())
                 .startDate(request.getStartDate())
@@ -80,7 +87,7 @@ public class DmrServiceImpl implements DmrService {
 
         Set<UUID> memberIds = new LinkedHashSet<>();
         memberIds.add(request.getDoctorId());
-        memberIds.add(validation.getPatientId());
+        memberIds.add(patientId);
         if (request.getMemberIds() != null) {
             memberIds.addAll(request.getMemberIds());
         }
@@ -105,6 +112,56 @@ public class DmrServiceImpl implements DmrService {
                 .build();
     }
 
+    @Override
+    @Transactional
+    public MedicalCaseResponse joinMedicalCase(UUID medicalCaseId, JoinMedicalCaseRequest request) {
+        MedicalCase medicalCase = getMedicalCase(medicalCaseId);
+        UUID patientId = validateAndGetPatientIdFromAccessCode(request.getAccessCode());
+
+        if (!medicalCase.getPatientId().equals(patientId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Access code does not match the patient for this case");
+        }
+
+        createCaseMemberIfMissing(medicalCase, request.getDoctorId());
+        createCaseMemberIfMissing(medicalCase, patientId);
+
+        return toMedicalCaseResponse(medicalCase);
+    }
+
+    @Override
+    @Transactional
+    public MedicalCaseResponse updateMedicalCase(UUID medicalCaseId, UpdateMedicalCaseRequest request) {
+        if (request.getEndDate() != null && request.getEndDate().isBefore(request.getStartDate())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "endDate must be after startDate");
+        }
+
+        ensureDoctorCaseMembership(medicalCaseId, request.getDoctorId());
+        MedicalCase medicalCase = getMedicalCase(medicalCaseId);
+        medicalCase.setName(request.getName());
+        medicalCase.setStartDate(request.getStartDate());
+        medicalCase.setEndDate(request.getEndDate());
+        return toMedicalCaseResponse(medicalCaseRepository.save(medicalCase));
+    }
+
+    @Override
+    @Transactional
+    public void deleteMedicalCase(UUID medicalCaseId, UUID doctorId) {
+        ensureDoctorCaseMembership(medicalCaseId, doctorId);
+        MedicalCase medicalCase = getMedicalCase(medicalCaseId);
+
+        List<Prescription> prescriptions = prescriptionRepository.findByMedicalCaseId(medicalCaseId);
+        for (Prescription prescription : prescriptions) {
+            dosageRepository.deleteByPrescriptionId(prescription.getId());
+        }
+
+        consultationRepository.deleteByMedicalCaseId(medicalCaseId);
+        imagingResultRepository.deleteByMedicalCaseId(medicalCaseId);
+        imagingRequestRepository.deleteByMedicalCaseId(medicalCaseId);
+        prescriptionRepository.deleteByMedicalCaseId(medicalCaseId);
+        caseMemberRepository.deleteByMedicalCaseId(medicalCaseId);
+        medicalCaseRepository.delete(medicalCase);
+    }
+
             @Override
             @Transactional(readOnly = true)
             public List<MedicalCaseResponse> getMedicalCasesByPatient(UUID patientId) {
@@ -116,7 +173,10 @@ public class DmrServiceImpl implements DmrService {
             @Override
             @Transactional(readOnly = true)
             public List<MedicalCaseResponse> getMedicalCasesByDoctor(UUID doctorId) {
-            return medicalCaseRepository.findByDoctorIdOrderByCreatedAtDesc(doctorId).stream()
+            return caseMemberRepository.findByMemberId(doctorId).stream()
+                .map(CaseMember::getMedicalCase)
+                .filter(Objects::nonNull)
+                .sorted(Comparator.comparing(MedicalCase::getCreatedAt, Comparator.nullsLast(LocalDateTime::compareTo)).reversed())
                 .map(this::toMedicalCaseResponse)
                 .toList();
             }
@@ -416,6 +476,28 @@ public class DmrServiceImpl implements DmrService {
                 .orElseThrow(() -> new ResourceNotFoundException("Medical case not found: " + medicalCaseId));
     }
 
+    private UUID validateAndGetPatientIdFromAccessCode(String accessCode) {
+        UserServiceValidateAccessCodeResponse validation = userServiceClient.validateAccessCode(accessCode);
+        if (validation == null || !validation.isValid() || validation.getPatientId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid patient code");
+        }
+        return validation.getPatientId();
+    }
+
+    private void createCaseMemberIfMissing(MedicalCase medicalCase, UUID memberId) {
+        if (memberId == null) {
+            return;
+        }
+
+        if (!caseMemberRepository.existsByMedicalCaseIdAndMemberId(medicalCase.getId(), memberId)) {
+            CaseMember member = CaseMember.builder()
+                    .medicalCase(medicalCase)
+                    .memberId(memberId)
+                    .build();
+            caseMemberRepository.save(member);
+        }
+    }
+
     private DosageResponse toDosageResponse(Dosage dosage) {
         return DosageResponse.builder()
                 .id(dosage.getId())
@@ -431,6 +513,12 @@ public class DmrServiceImpl implements DmrService {
     private void ensureDoctorOwnership(UUID ownerDoctorId, UUID actorDoctorId) {
         if (actorDoctorId == null || !ownerDoctorId.equals(actorDoctorId)) {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only the author doctor can modify this item");
+        }
+    }
+
+    private void ensureDoctorCaseMembership(UUID medicalCaseId, UUID doctorId) {
+        if (doctorId == null || !caseMemberRepository.existsByMedicalCaseIdAndMemberId(medicalCaseId, doctorId)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Only doctors in this case can modify it");
         }
     }
 

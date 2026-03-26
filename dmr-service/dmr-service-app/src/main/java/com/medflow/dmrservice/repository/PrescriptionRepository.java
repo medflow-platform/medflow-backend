@@ -9,4 +9,5 @@ import java.util.UUID;
 public interface PrescriptionRepository extends JpaRepository<Prescription, UUID> {
     List<Prescription> findByMedicalCaseId(UUID medicalCaseId);
     List<Prescription> findByMedicalCaseIdOrderByCreatedAtAsc(UUID medicalCaseId);
+    void deleteByMedicalCaseId(UUID medicalCaseId);
 }

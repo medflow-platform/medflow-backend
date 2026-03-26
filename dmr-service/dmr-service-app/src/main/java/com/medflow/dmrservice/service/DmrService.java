@@ -9,7 +9,11 @@ import java.util.UUID;
 public interface DmrService {
     UUID createMedicine(CreateMedicineRequest request);
     List<MedicineResponse> getMedicines();
+    ValidateAccessCodeResponse validateAccessCode(ValidateAccessCodeRequest request);
     MedicalCaseResponse createMedicalCase(CreateMedicalCaseRequest request);
+    MedicalCaseResponse joinMedicalCase(UUID medicalCaseId, JoinMedicalCaseRequest request);
+    MedicalCaseResponse updateMedicalCase(UUID medicalCaseId, UpdateMedicalCaseRequest request);
+    void deleteMedicalCase(UUID medicalCaseId, UUID doctorId);
     List<MedicalCaseResponse> getMedicalCasesByPatient(UUID patientId);
     List<MedicalCaseResponse> getMedicalCasesByDoctor(UUID doctorId);
     MedicalCaseDetailsResponse getMedicalCaseDetails(UUID medicalCaseId);

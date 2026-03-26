@@ -11,6 +11,7 @@ D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmr
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\CreateMedicineRequest.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\CreatePrescriptionRequest.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\DosageResponse.java
+D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\JoinMedicalCaseRequest.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\MedicalCaseDetailItemResponse.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\MedicalCaseDetailsResponse.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\MedicalCaseResponse.java
@@ -22,9 +23,12 @@ D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmr
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\UpdateDosageRequest.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\UpdateDosageTakenRequest.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\UpdateImagingRequestRequest.java
+D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\UpdateMedicalCaseRequest.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\UpdatePrescriptionRequest.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\UserServiceValidateAccessCodeRequest.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\UserServiceValidateAccessCodeResponse.java
+D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\ValidateAccessCodeRequest.java
+D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\dto\ValidateAccessCodeResponse.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\entity\CaseMember.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\entity\Consultation.java
 D:\DEV\medflow-backend\dmr-service\dmr-service-app\src\main\java\com\medflow\dmrservice\entity\Dosage.java

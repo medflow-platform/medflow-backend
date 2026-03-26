@@ -8,4 +8,7 @@ import java.util.UUID;
 
 public interface CaseMemberRepository extends JpaRepository<CaseMember, UUID> {
 	List<CaseMember> findByMedicalCaseId(UUID medicalCaseId);
+	List<CaseMember> findByMemberId(UUID memberId);
+	boolean existsByMedicalCaseIdAndMemberId(UUID medicalCaseId, UUID memberId);
+	void deleteByMedicalCaseId(UUID medicalCaseId);
 }

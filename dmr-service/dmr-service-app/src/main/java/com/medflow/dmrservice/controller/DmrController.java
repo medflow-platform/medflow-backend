@@ -29,9 +29,41 @@ public class DmrController {
         return ResponseEntity.ok(dmrService.getMedicines());
     }
 
+    @PostMapping("/access-codes/validate")
+    public ResponseEntity<ValidateAccessCodeResponse> validateAccessCode(
+            @Valid @RequestBody ValidateAccessCodeRequest request
+    ) {
+        return ResponseEntity.ok(dmrService.validateAccessCode(request));
+    }
+
     @PostMapping("/medical-cases")
     public ResponseEntity<MedicalCaseResponse> createMedicalCase(@Valid @RequestBody CreateMedicalCaseRequest request) {
         return new ResponseEntity<>(dmrService.createMedicalCase(request), HttpStatus.CREATED);
+    }
+
+    @PostMapping("/medical-cases/{medicalCaseId}/join")
+    public ResponseEntity<MedicalCaseResponse> joinMedicalCase(
+            @PathVariable UUID medicalCaseId,
+            @Valid @RequestBody JoinMedicalCaseRequest request
+    ) {
+        return ResponseEntity.ok(dmrService.joinMedicalCase(medicalCaseId, request));
+    }
+
+    @PutMapping("/medical-cases/{medicalCaseId}")
+    public ResponseEntity<MedicalCaseResponse> updateMedicalCase(
+            @PathVariable UUID medicalCaseId,
+            @Valid @RequestBody UpdateMedicalCaseRequest request
+    ) {
+        return ResponseEntity.ok(dmrService.updateMedicalCase(medicalCaseId, request));
+    }
+
+    @DeleteMapping("/medical-cases/{medicalCaseId}")
+    public ResponseEntity<Void> deleteMedicalCase(
+            @PathVariable UUID medicalCaseId,
+            @RequestParam UUID doctorId
+    ) {
+        dmrService.deleteMedicalCase(medicalCaseId, doctorId);
+        return ResponseEntity.noContent().build();
     }
 
     @GetMapping("/patients/{patientId}/medical-cases")
