@@ -5,6 +5,8 @@ import com.medflow.stockservice.repository.PharmacyStockRepository;
 import com.medflow.stockservice.service.PharmacyStockService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -61,7 +63,14 @@ public class PharmacyStockServiceImpl implements PharmacyStockService {
     }
 
     @Override
+    @Transactional
     public void delete(Long id) {
+
+        if (!repository.existsById(id)) {
+            throw new RuntimeException("Stock not found");
+        }
+
         repository.deleteById(id);
+        repository.flush();
     }
 }
