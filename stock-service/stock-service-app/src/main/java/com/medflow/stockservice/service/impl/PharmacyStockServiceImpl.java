@@ -6,6 +6,7 @@ import com.medflow.stockservice.service.PharmacyStockService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
@@ -27,7 +28,40 @@ public class PharmacyStockServiceImpl implements PharmacyStockService {
     @Override
     public List<PharmacyStock> getLowStock() {
         return repository.findAll().stream()
-                .filter(s -> s.getQuantity() <= s.getMinThreshold())
+                .filter(s -> s.getAvailableQuantity() <= s.getMinThreshold())
                 .toList();
+    }
+
+    @Override
+    public PharmacyStock getById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Stock not found"));
+    }
+
+    @Override
+    public PharmacyStock update(Long id, PharmacyStock stock) {
+        PharmacyStock existing = getById(id);
+
+        if (stock.getAvailableQuantity() != null) {
+            existing.setAvailableQuantity(stock.getAvailableQuantity());
+        }
+
+        if (stock.getMinThreshold() != null) {
+            existing.setMinThreshold(stock.getMinThreshold());
+        }
+
+        if (stock.getExpirationDate() != null) {
+            existing.setExpirationDate(stock.getExpirationDate());
+        }
+
+        // 🔥 mise à jour automatique
+        existing.setLastUpdated(LocalDateTime.now());
+
+        return repository.save(existing);
+    }
+
+    @Override
+    public void delete(Long id) {
+        repository.deleteById(id);
     }
 }

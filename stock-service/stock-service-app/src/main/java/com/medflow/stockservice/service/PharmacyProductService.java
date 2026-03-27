@@ -8,4 +8,5 @@ public interface PharmacyProductService {
     List<PharmacyProduct> getAll();
     PharmacyProduct getById(Long id);
     void delete(Long id);
+    PharmacyProduct update(Long id, PharmacyProduct product);
 }

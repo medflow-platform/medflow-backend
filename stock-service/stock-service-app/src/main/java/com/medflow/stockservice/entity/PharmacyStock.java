@@ -16,15 +16,16 @@ public class PharmacyStock {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long productId;
-
-    private Integer quantity;
+    private Integer availableQuantity;
     private Integer minThreshold;
 
     private LocalDateTime lastUpdated;
 
-    // 🔗 relation produit
+    // 🔥 NOUVEAU (important pharmacie)
+    private LocalDateTime expirationDate;
+
+    // 🔗 relation avec PharmacyProduct
     @OneToOne
-    @JoinColumn(name = "product_id")
+    @JoinColumn(name = "product_id", unique = true)
     private PharmacyProduct product;
 }

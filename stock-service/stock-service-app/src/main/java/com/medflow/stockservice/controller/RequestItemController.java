@@ -23,4 +23,19 @@ public class RequestItemController {
     public List<RequestItem> getAll() {
         return service.getAll();
     }
+
+    @GetMapping("/{id}")
+    public RequestItem getById(@PathVariable Long id) {
+        return service.getById(id);
+    }
+
+    @PutMapping("/{id}")
+    public RequestItem update(@PathVariable Long id, @RequestBody RequestItem item) {
+        return service.update(id, item);
+    }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
+    }
 }

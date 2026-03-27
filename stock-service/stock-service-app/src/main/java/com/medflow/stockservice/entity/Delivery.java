@@ -1,5 +1,7 @@
 package com.medflow.stockservice.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.medflow.stockservice.entity.enums.DeliveryStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -16,19 +18,21 @@ public class Delivery {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    private Long requestId;
-    private Long supplierId;
-
-    private String status;
+    // 🔥 بدل String → enum
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private DeliveryStatus deliveryStatus;
 
     private LocalDateTime deliveryDate;
     private String trackingNumber;
 
-    // 🔗 relation request
+    // 🔗 relation avec StockRequest
     @OneToOne
     @JoinColumn(name = "request_id")
+    @JsonIgnore
     private StockRequest request;
 
-    // 🔗 delivery agent (user-service)
+    // 🔗 microservice user
     private Long deliveryAgentId;
+    private Long supplierId;
 }

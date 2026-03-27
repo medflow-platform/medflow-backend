@@ -23,4 +23,32 @@ public class DeliveryServiceImpl implements DeliveryService {
     public List<Delivery> getAll() {
         return repository.findAll();
     }
+
+    @Override
+    public Delivery getById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Delivery not found"));
+    }
+    @Override
+    public Delivery update(Long id, Delivery delivery) {
+        Delivery existing = getById(id);
+
+        if (delivery.getDeliveryStatus() != null) {
+            existing.setDeliveryStatus(delivery.getDeliveryStatus());
+        }
+
+        if (delivery.getDeliveryDate() != null) {
+            existing.setDeliveryDate(delivery.getDeliveryDate());
+        }
+
+        if (delivery.getTrackingNumber() != null) {
+            existing.setTrackingNumber(delivery.getTrackingNumber());
+        }
+
+        return repository.save(existing);
+    }
+    @Override
+    public void delete(Long id) {
+        repository.deleteById(id);
+    }
 }

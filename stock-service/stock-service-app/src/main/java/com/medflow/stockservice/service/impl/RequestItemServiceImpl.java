@@ -23,4 +23,34 @@ public class RequestItemServiceImpl implements RequestItemService {
     public List<RequestItem> getAll() {
         return repository.findAll();
     }
+
+    @Override
+    public RequestItem getById(Long id) {
+        return repository.findById(id)
+                .orElseThrow(() -> new RuntimeException("Item not found"));
+    }
+
+    @Override
+    public RequestItem update(Long id, RequestItem item) {
+        RequestItem existing = getById(id);
+
+        if (item.getRequestedQuantity() != null) {
+            existing.setRequestedQuantity(item.getRequestedQuantity());
+        }
+
+        if (item.getItemNote() != null) {
+            existing.setItemNote(item.getItemNote());
+        }
+
+        if (item.getProduct() != null) {
+            existing.setProduct(item.getProduct());
+        }
+
+        return repository.save(existing);
+    }
+
+    @Override
+    public void delete(Long id) {
+        repository.deleteById(id);
+    }
 }

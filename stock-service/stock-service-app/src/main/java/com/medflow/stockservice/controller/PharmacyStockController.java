@@ -28,4 +28,19 @@ public class PharmacyStockController {
     public List<PharmacyStock> getLowStock() {
         return service.getLowStock();
     }
+
+    @GetMapping("/{id}")
+    public PharmacyStock getById(@PathVariable Long id) {
+        return service.getById(id);
+    }
+
+    @PutMapping("/{id}")
+    public PharmacyStock update(@PathVariable Long id, @RequestBody PharmacyStock stock) {
+        return service.update(id, stock);
+    }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
+    }
 }

@@ -33,4 +33,8 @@ public class PharmacyProductController {
     public void delete(@PathVariable Long id) {
         service.delete(id);
     }
+    @PutMapping("/{id}")
+    public PharmacyProduct update(@PathVariable Long id, @RequestBody PharmacyProduct product) {
+        return service.update(id, product);
+    }
 }

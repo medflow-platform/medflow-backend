@@ -34,4 +34,37 @@ public class PharmacyProductServiceImpl implements PharmacyProductService {
     public void delete(Long id) {
         repository.deleteById(id);
     }
+
+    @Override
+    public PharmacyProduct update(Long id, PharmacyProduct product) {
+        PharmacyProduct existing = getById(id);
+
+        if (product.getProductName() != null) {
+            existing.setProductName(product.getProductName());
+        }
+
+        if (product.getType() != null) {
+            existing.setType(product.getType());
+        }
+
+        if (product.getForm() != null) {
+            existing.setForm(product.getForm());
+        }
+
+        if (product.getDosage() != null) {
+            existing.setDosage(product.getDosage());
+        }
+
+        if (product.getManufacturer() != null) {
+            existing.setManufacturer(product.getManufacturer());
+        }
+
+        if (product.getPrescriptionType() != null) {
+            existing.setPrescriptionType(product.getPrescriptionType());
+        }
+
+        return repository.save(existing);
+    }
+
 }
+

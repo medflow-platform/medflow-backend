@@ -23,4 +23,18 @@ public class StockRequestController {
     public List<StockRequest> getAll() {
         return service.getAll();
     }
+    @GetMapping("/{id}")
+    public StockRequest getById(@PathVariable Long id) {
+        return service.getById(id);
+    }
+
+    @PutMapping("/{id}")
+    public StockRequest update(@PathVariable Long id, @RequestBody StockRequest request) {
+        return service.update(id, request);
+    }
+
+    @DeleteMapping("/{id}")
+    public void delete(@PathVariable Long id) {
+        service.delete(id);
+    }
 }
