@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/question-templates")
@@ -35,7 +36,7 @@ public class PreconQuestionTemplateController {
      * Returns a list of templates with HTTP 200.
      */
     @GetMapping("/doctor/{doctorId}")
-    public ResponseEntity<List<PreconQuestionTemplate>> getTemplatesByDoctor(@PathVariable Long doctorId) {
+    public ResponseEntity<List<PreconQuestionTemplate>> getTemplatesByDoctor(@PathVariable UUID doctorId) {
         List<PreconQuestionTemplate> templates = templateRepository.findByDoctorId(doctorId);
         return ResponseEntity.ok(templates);
     }

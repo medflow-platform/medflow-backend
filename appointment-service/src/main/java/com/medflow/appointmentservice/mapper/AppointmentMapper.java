@@ -17,6 +17,7 @@ public class AppointmentMapper {
             return null;
         }
         AppointmentDTO dto = new AppointmentDTO();
+        dto.setId(appointment.getIdAp());
         dto.setIdAp(appointment.getIdAp());
         dto.setIdPatient(appointment.getIdPatient());
         dto.setIdDoctor(appointment.getIdDoctor());

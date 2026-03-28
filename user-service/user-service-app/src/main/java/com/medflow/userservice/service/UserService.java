@@ -10,6 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.UUID;
 
 @Service
@@ -19,6 +20,21 @@ public class UserService {
     private final UserRepository userRepository;
     private final UpdateProfileStrategyFactory updateProfileStrategyFactory;
     private final FileStorageService fileStorageService;
+
+    public List<DoctorUserResponse> getDoctors(Role role, UserStatus status) {
+        if (role != Role.DOCTOR) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only role=DOCTOR is supported for listing");
+        }
+
+        List<User> users = status == null
+                ? userRepository.findByRole(role)
+                : userRepository.findByRoleAndStatus(role, status);
+
+        return users.stream()
+                .filter(user -> user.getDoctorProfile() != null)
+            .map(this::toDoctorUserResponse)
+                .toList();
+    }
 
     public BaseUserResponse getPatientProfile(UUID id) {
         User user = findUserById(id);
@@ -61,30 +77,7 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor profile not found for user ID: " + id);
         }
 
-        DoctorProfile profile = user.getDoctorProfile();
-        return DoctorUserResponse.builder()
-                .id(user.getId())
-                .email(user.getEmail())
-                .phoneNumber(user.getPhoneNumber())
-                .role(user.getRole())
-                .status(user.getStatus())
-                .verified(user.isVerified())
-                .profilePictureUrl(user.getProfilePictureUrl())
-                .setupCompleted(user.isSetupCompleted())
-                .createdAt(user.getCreatedAt())
-                .updatedAt(user.getUpdatedAt())
-                .lastLoginAt(user.getLastLoginAt())
-                .firstName(profile.getFirstName())
-                .lastName(profile.getLastName())
-                .specialization(profile.getSpecialization())
-                .licenseNumber(profile.getLicenseNumber())
-                .yearsOfExperience(profile.getYearsOfExperience())
-                .consultationFee(profile.getConsultationFee())
-                .biography(profile.getBiography())
-                .hospitalId(profile.getHospitalId())
-                .availabilitySchedule(profile.getAvailabilitySchedule())
-                .isverifiedByAdmin(profile.getIsverifiedByAdmin())
-                .build();
+        return toDoctorUserResponse(user);
     }
 
     public BaseUserResponse getLaboratoryProfile(UUID id) {
@@ -256,6 +249,33 @@ public class UserService {
     private User findUserById(UUID id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with ID: " + id));
+    }
+
+    private DoctorUserResponse toDoctorUserResponse(User user) {
+        DoctorProfile profile = user.getDoctorProfile();
+        return DoctorUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .firstName(profile.getFirstName())
+                .lastName(profile.getLastName())
+                .specialization(profile.getSpecialization())
+                .licenseNumber(profile.getLicenseNumber())
+                .yearsOfExperience(profile.getYearsOfExperience())
+                .consultationFee(profile.getConsultationFee())
+                .biography(profile.getBiography())
+                .hospitalId(profile.getHospitalId())
+                .availabilitySchedule(profile.getAvailabilitySchedule())
+                .isverifiedByAdmin(profile.getIsverifiedByAdmin())
+                .build();
     }
 }
 

@@ -2,7 +2,9 @@ package com.medflow.userservice.controller;
 
 import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.dto.BaseUserResponse;
+import com.medflow.userservice.dto.DoctorUserResponse;
 import com.medflow.userservice.dto.OnUpdate;
+import com.medflow.userservice.entity.Role;
 import com.medflow.userservice.entity.User;
 import com.medflow.userservice.entity.UserStatus;
 import com.medflow.userservice.service.UserService;
@@ -14,6 +16,7 @@ import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
 import java.util.UUID;
 
 @RestController
@@ -23,6 +26,13 @@ import java.util.UUID;
 public class UserController {
 
     private final UserService userService;
+
+    @GetMapping(params = "role")
+    public ResponseEntity<List<DoctorUserResponse>> getUsersByRole(
+            @RequestParam Role role,
+            @RequestParam(required = false) UserStatus status) {
+        return ResponseEntity.ok(userService.getDoctors(role, status));
+    }
 
     @GetMapping("/me")
     public ResponseEntity<BaseUserResponse> me(@AuthenticationPrincipal User user) {

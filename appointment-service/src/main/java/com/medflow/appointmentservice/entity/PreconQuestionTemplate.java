@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.util.UUID;
+
 @Entity
 @Getter
 @Setter
@@ -13,5 +15,5 @@ public class PreconQuestionTemplate {
     private Long id;
 
     private String question;
-    private Long doctorId;
+    private UUID doctorId;
 }

@@ -6,6 +6,8 @@ import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 
+import java.util.UUID;
+
 @Entity
 @Getter
 @Setter
@@ -16,7 +18,7 @@ public class PreconQuestion {
 
     private String question;
     private String response;
-    private Long patientId;
+    private UUID patientId;
 
     // Link to Preconsultation
     @ManyToOne

@@ -13,6 +13,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
@@ -23,6 +24,9 @@ public class AppointmentService {
 
     @Autowired
     private PreconQuestionTemplateRepository preconQuestionTemplateRepository;
+
+    @Autowired
+    private AppointmentNotificationService appointmentNotificationService;
 
     @Transactional
     public Appointment createAppointment(Appointment appointment) {
@@ -68,6 +72,13 @@ public class AppointmentService {
         return appointmentRepository.findAll();
     }
 
+    public List<Appointment> getAppointmentsByPatientId(UUID patientId) {
+        if (patientId == null) {
+            return List.of();
+        }
+        return appointmentRepository.findByIdPatient(patientId);
+    }
+
     public Optional<Appointment> getAppointmentById(Long appointmentId) {
         if (appointmentId != null) {
             return appointmentRepository.findById(appointmentId);
@@ -75,11 +86,95 @@ public class AppointmentService {
         return Optional.empty();
     }
 
+    public boolean isFirstAppointment(UUID patientId, UUID doctorId) {
+        if (patientId == null) {
+            return false;
+        }
+        if (doctorId != null) {
+            return !appointmentRepository.existsByIdPatientAndIdDoctor(patientId, doctorId);
+        }
+        return !appointmentRepository.existsByIdPatient(patientId);
+    }
+
     @Transactional
     public void deleteAppointment(Long appointmentId) {
-        if (appointmentId != null) {
-            appointmentRepository.deleteById(appointmentId);
+        throw new UnsupportedOperationException("Direct delete is disabled. Use cancellation request flow.");
+    }
+
+    @Transactional
+    public Optional<Appointment> requestCancellation(Long appointmentId, String requestedBy) {
+        if (appointmentId == null || requestedBy == null) {
+            return Optional.empty();
         }
+
+        Optional<Appointment> optionalAppointment = appointmentRepository.findById(appointmentId);
+        if (optionalAppointment.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Appointment appointment = optionalAppointment.get();
+        String normalized = requestedBy.trim().toUpperCase();
+        appointment.setPendingStatus("CANCELLED");
+
+        if ("DOCTOR".equals(normalized)) {
+            appointment.setAwaitingPatientConfirmation(true);
+            appointment.setAwaitingDoctorConfirmation(false);
+            notifyPatient(appointment, "CANCELLATION_REQUESTED_BY_DOCTOR", "Doctor requested appointment cancellation. Please confirm.");
+            return Optional.of(appointmentRepository.save(appointment));
+        }
+
+        if ("PATIENT".equals(normalized)) {
+            appointment.setAwaitingDoctorConfirmation(true);
+            appointment.setAwaitingPatientConfirmation(false);
+            notifyDoctor(appointment, "CANCELLATION_REQUESTED_BY_PATIENT", "Patient requested appointment cancellation. Please confirm.");
+            return Optional.of(appointmentRepository.save(appointment));
+        }
+
+        return Optional.empty();
+    }
+
+    @Transactional
+    public Optional<Appointment> confirmCancellationByPatient(Long appointmentId) {
+        if (appointmentId == null) {
+            return Optional.empty();
+        }
+
+        Optional<Appointment> optionalAppointment = appointmentRepository.findById(appointmentId);
+        if (optionalAppointment.isPresent()) {
+            Appointment appointment = optionalAppointment.get();
+            if (appointment.isAwaitingPatientConfirmation() && "CANCELLED".equalsIgnoreCase(appointment.getPendingStatus())) {
+                appointment.setStatus("CANCELLED");
+                appointment.setPendingStatus(null);
+                appointment.setAwaitingPatientConfirmation(false);
+                appointment.setAwaitingDoctorConfirmation(false);
+                appointment.setPendingScheduledAt(null);
+                notifyDoctor(appointment, "CANCELLATION_CONFIRMED_BY_PATIENT", "Patient confirmed cancellation request.");
+                return Optional.of(appointmentRepository.save(appointment));
+            }
+        }
+        return Optional.empty();
+    }
+
+    @Transactional
+    public Optional<Appointment> confirmCancellationByDoctor(Long appointmentId) {
+        if (appointmentId == null) {
+            return Optional.empty();
+        }
+
+        Optional<Appointment> optionalAppointment = appointmentRepository.findById(appointmentId);
+        if (optionalAppointment.isPresent()) {
+            Appointment appointment = optionalAppointment.get();
+            if (appointment.isAwaitingDoctorConfirmation() && "CANCELLED".equalsIgnoreCase(appointment.getPendingStatus())) {
+                appointment.setStatus("CANCELLED");
+                appointment.setPendingStatus(null);
+                appointment.setAwaitingDoctorConfirmation(false);
+                appointment.setAwaitingPatientConfirmation(false);
+                appointment.setPendingScheduledAt(null);
+                notifyPatient(appointment, "CANCELLATION_CONFIRMED_BY_DOCTOR", "Doctor confirmed cancellation request.");
+                return Optional.of(appointmentRepository.save(appointment));
+            }
+        }
+        return Optional.empty();
     }
 
     // Doctor requests to update status - sets pending
@@ -93,7 +188,7 @@ public class AppointmentService {
             Appointment appointment = optionalAppointment.get();
             appointment.setPendingStatus(newStatus);
             appointment.setAwaitingPatientConfirmation(true);
-            notifyPatient(appointment);
+            notifyPatient(appointment, "STATUS_CHANGE_REQUESTED_BY_DOCTOR", "Doctor requested a status change. Please confirm.");
             return Optional.of(appointmentRepository.save(appointment));
         }
         return Optional.empty();
@@ -110,8 +205,75 @@ public class AppointmentService {
             Appointment appointment = optionalAppointment.get();
             appointment.setPendingScheduledAt(newScheduledAt);
             appointment.setAwaitingPatientConfirmation(true);
-            notifyPatient(appointment);
+            appointment.setAwaitingDoctorConfirmation(false);
+            notifyPatient(appointment, "POSTPONE_REQUESTED_BY_DOCTOR", "Doctor requested to postpone this appointment. Please confirm.");
             return Optional.of(appointmentRepository.save(appointment));
+        }
+        return Optional.empty();
+    }
+
+    // patient requests to postpone - sets pending
+    @Transactional
+    public Optional<Appointment> requestPatientPostponeAppointment(Long appointmentId, LocalDateTime newScheduledAt) {
+        if (appointmentId == null) {
+            return Optional.empty();
+        }
+        Optional<Appointment> optionalAppointment = appointmentRepository.findById(appointmentId);
+        if (optionalAppointment.isPresent()) {
+            Appointment appointment = optionalAppointment.get();
+            appointment.setPendingScheduledAt(newScheduledAt);
+            appointment.setAwaitingDoctorConfirmation(true);
+            appointment.setAwaitingPatientConfirmation(false);
+            notifyDoctor(appointment, "POSTPONE_REQUESTED_BY_PATIENT", "Patient requested to postpone this appointment. Please confirm.");
+            return Optional.of(appointmentRepository.save(appointment));
+        }
+        return Optional.empty();
+    }
+
+    // Doctor confirms the change for the patient postpone
+    @Transactional
+    public Optional<Appointment> confirmPatientPostponeByDoctor(Long appointmentId) {
+        if (appointmentId == null) {
+            return Optional.empty();
+        }
+        Optional<Appointment> optionalAppointment = appointmentRepository.findById(appointmentId);
+        if (optionalAppointment.isPresent()) {
+            Appointment appointment = optionalAppointment.get();
+            if (appointment.isAwaitingDoctorConfirmation()) {
+                boolean changed = false;
+                boolean hadPendingScheduledAt = appointment.getPendingScheduledAt() != null;
+                boolean hadPendingStatus = appointment.getPendingStatus() != null;
+
+                if (appointment.getPendingScheduledAt() != null) {
+                    appointment.setScheduledAt(appointment.getPendingScheduledAt());
+                    appointment.setPendingScheduledAt(null);
+                    changed = true;
+                }
+
+                if (appointment.getPendingStatus() != null) {
+                    appointment.setStatus(appointment.getPendingStatus());
+                    if ("CANCELLED".equalsIgnoreCase(appointment.getPendingStatus())) {
+                        appointment.setPendingScheduledAt(null);
+                    }
+                    appointment.setPendingStatus(null);
+                    changed = true;
+                }
+
+                if (changed) {
+                    appointment.setAwaitingDoctorConfirmation(false);
+                    appointment.setAwaitingPatientConfirmation(false);
+
+                    if ("CANCELLED".equalsIgnoreCase(appointment.getStatus())) {
+                        notifyPatient(appointment, "CANCELLATION_CONFIRMED_BY_DOCTOR", "Doctor confirmed cancellation request.");
+                    } else if (hadPendingScheduledAt && !hadPendingStatus) {
+                        notifyPatient(appointment, "POSTPONE_CONFIRMED_BY_DOCTOR", "Doctor confirmed your postpone request.");
+                    } else {
+                        notifyPatient(appointment, "CHANGE_CONFIRMED_BY_DOCTOR", "Doctor confirmed your pending request.");
+                    }
+
+                    return Optional.of(appointmentRepository.save(appointment));
+                }
+            }
         }
         return Optional.empty();
     }
@@ -136,15 +298,31 @@ public class AppointmentService {
                     appointment.setPendingStatus(null);
                 }
                 appointment.setAwaitingPatientConfirmation(false);
+                appointment.setAwaitingDoctorConfirmation(false);
+                notifyDoctor(appointment, "CHANGE_CONFIRMED_BY_PATIENT", "Patient confirmed your pending appointment change.");
                 return Optional.of(appointmentRepository.save(appointment));
             }
         }
         return Optional.empty();
     }
 
-    // Stub method for patient notification
-    private void notifyPatient(Appointment appointment) {
-        // TODO: Implement actual notification logic (e.g., email, push notification)
-        System.out.println("Notifying patient for appointment ID: " + appointment.getIdAp() + " about pending changes.");
+    private void notifyPatient(Appointment appointment, String eventType, String message) {
+        appointmentNotificationService.sendNotification(
+                appointment.getIdPatient(),
+                "PATIENT",
+                eventType,
+                message,
+                appointment
+        );
+    }
+
+    private void notifyDoctor(Appointment appointment, String eventType, String message) {
+        appointmentNotificationService.sendNotification(
+                appointment.getIdDoctor(),
+                "DOCTOR",
+                eventType,
+                message,
+                appointment
+        );
     }
 }

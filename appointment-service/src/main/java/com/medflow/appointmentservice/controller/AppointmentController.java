@@ -1,5 +1,7 @@
 package com.medflow.appointmentservice.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.medflow.appointmentservice.dto.AppointmentDTO;
 import com.medflow.appointmentservice.entity.Appointment;
 import com.medflow.appointmentservice.mapper.AppointmentMapper;
@@ -8,17 +10,21 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
 @RestController
-@RequestMapping("/appointments")
+@RequestMapping({"/appointments", "/api/v1/appointments"})
 public class AppointmentController {
 
     @Autowired
     private AppointmentService appointmentService;
+
+    @Autowired
+    private ObjectMapper objectMapper;
 
     // DTO classes for request bodies
     public static class CreateAppointmentRequest {
@@ -43,6 +49,13 @@ public class AppointmentController {
         public void setNewStatus(String newStatus) { this.newStatus = newStatus; }
     }
 
+    public static class CancelRequest {
+        private String requestedBy;
+
+        public String getRequestedBy() { return requestedBy; }
+        public void setRequestedBy(String requestedBy) { this.requestedBy = requestedBy; }
+    }
+
     /**
      * Create a new appointment.
      * For the patient's first appointment with a doctor, preconsultation questions are automatically added
@@ -50,8 +63,14 @@ public class AppointmentController {
      * Returns the created appointment with HTTP 201.
      */
     @PostMapping
-    public ResponseEntity<AppointmentDTO> createAppointment(@RequestBody CreateAppointmentRequest request) {
-        Appointment created = appointmentService.createAppointment(request.getAppointment());
+    public ResponseEntity<AppointmentDTO> createAppointment(@RequestBody JsonNode payload) {
+        JsonNode appointmentNode = payload != null && payload.has("appointment") ? payload.get("appointment") : payload;
+        Appointment appointment = objectMapper.convertValue(appointmentNode, Appointment.class);
+        if (appointment == null || appointment.getIdPatient() == null || appointment.getIdDoctor() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid appointment payload: idPatient and idDoctor are required");
+        }
+
+        Appointment created = appointmentService.createAppointment(appointment);
         AppointmentDTO dto = AppointmentMapper.toDTO(created);
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
     }
@@ -88,13 +107,44 @@ public class AppointmentController {
      */
     @DeleteMapping("/{appointmentId}")
     public ResponseEntity<Void> deleteAppointment(@PathVariable Long appointmentId) {
-        Optional<Appointment> appointment = appointmentService.getAppointmentById(appointmentId);
-        if (appointment.isPresent()) {
-            appointmentService.deleteAppointment(appointmentId);
-            return ResponseEntity.noContent().build();
-        } else {
-            return ResponseEntity.notFound().build();
+        throw new ResponseStatusException(HttpStatus.METHOD_NOT_ALLOWED, "Direct delete is disabled. Use cancellation request flow.");
+    }
+
+    /**
+     * Request appointment cancellation by role (PATIENT or DOCTOR).
+     * The other party must confirm cancellation.
+     */
+    @PatchMapping("/{appointmentId}/cancel-request")
+    public ResponseEntity<AppointmentDTO> requestCancellation(@PathVariable Long appointmentId, @RequestBody CancelRequest request) {
+        Optional<Appointment> updated = appointmentService.requestCancellation(appointmentId, request.getRequestedBy());
+        if (updated.isPresent()) {
+            return ResponseEntity.ok(AppointmentMapper.toDTO(updated.get()));
         }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid cancel request. requestedBy must be PATIENT or DOCTOR");
+    }
+
+    /**
+     * Patient confirms doctor's cancellation request.
+     */
+    @PostMapping("/{appointmentId}/confirm-cancel/patient")
+    public ResponseEntity<AppointmentDTO> confirmCancellationByPatient(@PathVariable Long appointmentId) {
+        Optional<Appointment> updated = appointmentService.confirmCancellationByPatient(appointmentId);
+        if (updated.isPresent()) {
+            return ResponseEntity.ok(AppointmentMapper.toDTO(updated.get()));
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    /**
+     * Doctor confirms patient's cancellation request.
+     */
+    @PostMapping("/{appointmentId}/confirm-cancel/doctor")
+    public ResponseEntity<AppointmentDTO> confirmCancellationByDoctor(@PathVariable Long appointmentId) {
+        Optional<Appointment> updated = appointmentService.confirmCancellationByDoctor(appointmentId);
+        if (updated.isPresent()) {
+            return ResponseEntity.ok(AppointmentMapper.toDTO(updated.get()));
+        }
+        return ResponseEntity.notFound().build();
     }
 
     /**
@@ -106,6 +156,39 @@ public class AppointmentController {
     @PatchMapping("/{appointmentId}/postpone")
     public ResponseEntity<AppointmentDTO> requestPostponeAppointment(@PathVariable Long appointmentId, @RequestBody PostponeRequest request) {
         Optional<Appointment> updated = appointmentService.requestPostponeAppointment(appointmentId, request.getNewScheduledAt());
+        if (updated.isPresent()) {
+            AppointmentDTO dto = AppointmentMapper.toDTO(updated.get());
+            return ResponseEntity.ok(dto);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    /**
+     * Patient requests to postpone an appointment.
+     * Accepts new scheduledAt datetime in request body.
+     * Sets the pendingScheduledAt field.
+     * Returns updated appointment with HTTP 200.
+     */
+    @PatchMapping("/{appointmentId}/patient-postpone")
+    public ResponseEntity<AppointmentDTO> requestPatientPostponeAppointment(@PathVariable Long appointmentId, @RequestBody PostponeRequest request) {
+        Optional<Appointment> updated = appointmentService.requestPatientPostponeAppointment(appointmentId, request.getNewScheduledAt());
+        if (updated.isPresent()) {
+            AppointmentDTO dto = AppointmentMapper.toDTO(updated.get());
+            return ResponseEntity.ok(dto);
+        } else {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
+    /**
+     * Doctor confirms patient's postpone request.
+     * Applies pendingScheduledAt as scheduledAt.
+     * Returns updated appointment with HTTP 200.
+     */
+    @PostMapping("/{appointmentId}/doctor-confirm")
+    public ResponseEntity<AppointmentDTO> confirmPatientPostponeByDoctor(@PathVariable Long appointmentId) {
+        Optional<Appointment> updated = appointmentService.confirmPatientPostponeByDoctor(appointmentId);
         if (updated.isPresent()) {
             AppointmentDTO dto = AppointmentMapper.toDTO(updated.get());
             return ResponseEntity.ok(dto);

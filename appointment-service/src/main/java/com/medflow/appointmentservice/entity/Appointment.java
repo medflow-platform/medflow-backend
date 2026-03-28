@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Getter
@@ -14,9 +15,9 @@ public class Appointment {
     private Long idAp;
 
     private String type;
-    private Long idPatient;
-    private Long idDoctor;
-    private Long idLabo;
+    private UUID idPatient;
+    private UUID idDoctor;
+    private UUID idLabo;
     private String status;
     private LocalDateTime scheduledAt;
     private LocalDateTime createdAt = LocalDateTime.now();
@@ -25,6 +26,7 @@ public class Appointment {
     private LocalDateTime pendingScheduledAt;
     private String pendingStatus;
     private boolean awaitingPatientConfirmation = false;
+    private boolean awaitingDoctorConfirmation = false;
 
     // One appointment → one preconsultation
     @OneToOne(cascade = CascadeType.ALL)
