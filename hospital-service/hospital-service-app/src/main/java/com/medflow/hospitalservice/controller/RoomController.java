@@ -55,9 +55,12 @@ public class RoomController {
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<RoomResponse> getById(@PathVariable UUID id) {
-        RoomResponse response = RoomMapper.toResponse(roomService.getById(id));
+    @GetMapping("/floor/{floorId}")
+    public ResponseEntity<List<RoomResponse>> getByFloor(@PathVariable UUID floorId) {
+        Floor floor = floorService.getById(floorId);
+        List<RoomResponse> response = roomService.getByFloor(floor).stream()
+                .map(RoomMapper::toResponse)
+                .collect(Collectors.toList());
         return ResponseEntity.ok(response);
     }
 
