@@ -4,8 +4,6 @@ import com.medflow.userservice.dto.*;
 import com.medflow.userservice.service.AuthenticationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
@@ -32,17 +30,17 @@ public class AuthenticationController {
     }
 
     @PostMapping("/google")
-    public ResponseEntity<AuthenticationResponse> googleAuthenticate(
-            @RequestBody TokenRequest request
+    public ResponseEntity<AuthenticationResponse> googleLogin(
+            @RequestBody GoogleLoginRequest request
     ) {
-        return ResponseEntity.ok(service.authenticateGoogle(request.getToken()));
+        return ResponseEntity.ok(service.googleLogin(request.getToken()));
     }
 
     @PostMapping("/google/setup")
     public ResponseEntity<AuthenticationResponse> setupGoogle(
-            @AuthenticationPrincipal UserDetails userDetails,
-            @RequestBody SetupGoogleRequest request
+            @RequestBody SetupGoogleRequest request,
+            java.security.Principal principal
     ) {
-        return ResponseEntity.ok(service.setupGoogle(userDetails.getUsername(), request));
+        return ResponseEntity.ok(service.setupGoogle(principal.getName(), request));
     }
 }

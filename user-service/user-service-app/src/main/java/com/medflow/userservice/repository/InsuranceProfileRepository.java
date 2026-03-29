@@ -5,4 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.UUID;
 
 public interface InsuranceProfileRepository extends JpaRepository<InsuranceProfile, UUID> {
+    boolean existsByRegistrationNumber(String registrationNumber);
 }

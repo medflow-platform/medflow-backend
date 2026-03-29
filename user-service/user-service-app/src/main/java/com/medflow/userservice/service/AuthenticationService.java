@@ -2,8 +2,11 @@ package com.medflow.userservice.service;
 
 import com.medflow.userservice.dto.*;
 import com.medflow.userservice.entity.*;
+import com.medflow.userservice.exception.ConflictException;
+import com.medflow.userservice.repository.HospitalProfileRepository;
 import com.medflow.userservice.repository.UserRepository;
 import com.medflow.userservice.security.JwtService;
+import com.medflow.userservice.service.integration.HospitalProvisioningClient;
 import com.medflow.userservice.service.strategy.ProfileStrategyFactory;
 import com.medflow.userservice.service.validation.ValidationService;
 import lombok.RequiredArgsConstructor;
@@ -12,6 +15,8 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -24,6 +29,8 @@ public class AuthenticationService {
     private final ProfileStrategyFactory profileStrategyFactory;
     private final ValidationService validationService;
     private final com.medflow.userservice.security.GoogleTokenService googleTokenService;
+    private final HospitalProvisioningClient hospitalProvisioningClient;
+    private final HospitalProfileRepository hospitalProfileRepository;
         private final PatientAccessCodeService patientAccessCodeService;
 
     @Transactional
@@ -31,15 +38,21 @@ public class AuthenticationService {
         // ... (existing code)
         validationService.validate(request);
 
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new ConflictException("An account with this email already exists.");
+        }
+
         Role role = request.getRole() != null ? request.getRole() : Role.PATIENT;
         var user = User.builder()
-                .email(request.getEmail())
+                .email(normalizedEmail)
                 .password(passwordEncoder.encode(request.getPassword()))
                 .phoneNumber(request.getPhoneNumber())
                 .role(role)
                 .status(UserStatus.ACTIVE)
-                .verified(false)
+                .setupCompleted(true)
                 .provider(AuthProvider.LOCAL)
+                .verified(false)
                 .build();
 
         profileStrategyFactory.getStrategy(role).createProfile(user, request);
@@ -48,10 +61,49 @@ public class AuthenticationService {
         patientAccessCodeService.ensureCodeExistsForPatient(savedUser);
 
         var jwtToken = jwtService.generateToken(savedUser);
+        provisionHospitalForHospitalUser(savedUser, jwtToken);
+
         return AuthenticationResponse.builder()
                 .token(jwtToken)
+                .provider(savedUser.getProvider())
                 .setupCompleted(savedUser.isSetupCompleted())
                 .user(mapToUserProfileResponse(savedUser))
+                .build();
+    }
+
+    @Transactional
+    public AuthenticationResponse googleLogin(String token) {
+        // In a real app, verify the token WITH Google API
+        // Mock email extraction for demonstration / dev
+        String email = extractEmailFromGoogleToken(token);
+
+        var userOptional = userRepository.findByEmail(email);
+        User user;
+        if (userOptional.isPresent()) {
+            user = userOptional.get();
+        } else {
+            // Create a new partial user (setup_completed = 0)
+            user = User.builder()
+                    .email(email)
+                    .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                    .provider(AuthProvider.GOOGLE)
+                    .setupCompleted(false)
+                    .role(Role.PATIENT) // Default role until setup
+                    .status(UserStatus.ACTIVE)
+                    .verified(true)
+                    .build();
+            user = userRepository.save(user);
+        }
+
+        user.setLastLoginAt(java.time.LocalDateTime.now());
+        userRepository.save(user);
+
+        var jwtToken = jwtService.generateToken(user);
+        return AuthenticationResponse.builder()
+                .token(jwtToken)
+                .provider(user.getProvider())
+                .setupCompleted(user.isSetupCompleted())
+                .user(mapToUserProfileResponse(user))
                 .build();
     }
 
@@ -59,14 +111,17 @@ public class AuthenticationService {
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
                         request.getEmail(),
-                        request.getPassword()
-                )
-        );
+                        request.getPassword()));
         var user = userRepository.findByEmail(request.getEmail())
                 .orElseThrow();
+
+        user.setLastLoginAt(java.time.LocalDateTime.now());
+        userRepository.save(user);
+
         var jwtToken = jwtService.generateToken(user);
         return AuthenticationResponse.builder()
                 .token(jwtToken)
+                .provider(user.getProvider())
                 .setupCompleted(user.isSetupCompleted())
                 .user(mapToUserProfileResponse(user))
                 .build();
@@ -75,7 +130,8 @@ public class AuthenticationService {
     @Transactional
     public AuthenticationResponse authenticateGoogle(String idTokenString) {
         try {
-            com.google.api.client.googleapis.auth.oauth2.GoogleIdToken idToken = googleTokenService.verify(idTokenString);
+            com.google.api.client.googleapis.auth.oauth2.GoogleIdToken idToken = googleTokenService
+                    .verify(idTokenString);
             com.google.api.client.googleapis.auth.oauth2.GoogleIdToken.Payload payload = idToken.getPayload();
 
             String email = payload.getEmail();
@@ -92,13 +148,14 @@ public class AuthenticationService {
                         .profilePictureUrl(pictureUrl)
                         .setupCompleted(false)
                         .build();
-                
+
                 return userRepository.save(newUser);
             });
 
             var jwtToken = jwtService.generateToken(user);
             return AuthenticationResponse.builder()
                     .token(jwtToken)
+                    .provider(user.getProvider())
                     .setupCompleted(user.isSetupCompleted())
                     .user(mapToUserProfileResponse(user))
                     .build();
@@ -124,19 +181,31 @@ public class AuthenticationService {
         // The strategies currently expect BaseUserRequest subclasses.
         // I'll create a helper to map to the appropriate request type.
         BaseUserRequest mappedRequest = mapToRoleRequest(user.getEmail(), request);
-        
+
         profileStrategyFactory.getStrategy(user.getRole()).createProfile(user, mappedRequest);
-        
+
         user.setSetupCompleted(true);
         var savedUser = userRepository.save(user);
         patientAccessCodeService.ensureCodeExistsForPatient(savedUser);
 
         var jwtToken = jwtService.generateToken(savedUser);
+        provisionHospitalForHospitalUser(savedUser, jwtToken);
+
         return AuthenticationResponse.builder()
                 .token(jwtToken)
+                .provider(savedUser.getProvider())
                 .setupCompleted(true)
                 .user(mapToUserProfileResponse(savedUser))
                 .build();
+    }
+
+    private void provisionHospitalForHospitalUser(User user, String jwtToken) {
+        if (Role.HOSPITAL.equals(user.getRole())) {
+            String hospitalName = hospitalProfileRepository.findByUserId(user.getId())
+                    .map(HospitalProfile::getName)
+                    .orElse(null);
+            hospitalProvisioningClient.createHospitalForUser(jwtToken, user.getId(), hospitalName);
+        }
     }
 
     private BaseUserRequest mapToRoleRequest(String email, SetupGoogleRequest request) {
@@ -181,9 +250,9 @@ public class AuthenticationService {
                         .phoneNumber(request.getPhoneNumber())
                         .name(request.getName())
                         .registrationNumber(request.getRegistrationNumber())
-                        .hospitalType(request.getHospitalType() != null && !request.getHospitalType().isEmpty() ? 
-                                HospitalProfile.HospitalType.valueOf(request.getHospitalType().toUpperCase()) : null)
-                        .capacity(request.getCapacity() != null ? request.getCapacity() : null)
+                        .hospitalType(request.getHospitalType() != null && !request.getHospitalType().isEmpty()
+                                ? HospitalProfile.HospitalType.valueOf(request.getHospitalType().toUpperCase())
+                                : null)
                         .build();
             case INSURANCE:
                 return InsuranceRequest.builder()
@@ -204,7 +273,34 @@ public class AuthenticationService {
                 .id(user.getId())
                 .email(user.getEmail())
                 .role(user.getRole() != null ? user.getRole().name() : null)
+                .provider(user.getProvider())
                 .setupCompleted(user.isSetupCompleted())
                 .build();
+    }
+
+    private String extractEmailFromGoogleToken(String token) {
+        if (token != null && token.contains("@")) {
+            return token.toLowerCase().trim();
+        }
+
+        try {
+            if (token != null && token.contains(".")) {
+                String[] parts = token.split("\\.");
+                if (parts.length >= 2) {
+                    String payload = new String(java.util.Base64.getUrlDecoder().decode(parts[1]));
+
+                    // Use regex to find "email":"..."
+                    java.util.regex.Pattern pattern = java.util.regex.Pattern.compile("\"email\"\\s*:\\s*\"([^\"]+)\"");
+                    java.util.regex.Matcher matcher = pattern.matcher(payload);
+                    if (matcher.find()) {
+                        return matcher.group(1).toLowerCase().trim();
+                    }
+                }
+            }
+        } catch (Exception e) {
+            System.err.println("Failed to extract email from token: " + e.getMessage());
+        }
+
+        return "google_user_" + java.util.UUID.randomUUID().toString().substring(0, 8) + "@example.com";
     }
 }

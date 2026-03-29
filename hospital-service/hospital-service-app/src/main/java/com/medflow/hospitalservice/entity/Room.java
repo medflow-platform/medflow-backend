@@ -1,38 +1,60 @@
 package com.medflow.hospitalservice.entity;
 
-import com.medflow.hospitalservice.entity.enums.RoomType;
 import jakarta.persistence.*;
 import lombok.*;
 
+import java.util.UUID;
+import java.util.List;
+import java.util.ArrayList;
+
+import com.medflow.hospitalservice.entity.enums.RoomStatus;
+import com.medflow.hospitalservice.entity.enums.RoomType;
+
 @Entity
+@Table(name = "rooms")
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-public class Room {
+public class Room extends BaseEntity {
 
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    private Long id;
+    @GeneratedValue
+    private UUID id;
 
-    @Column(nullable = false)
-    private Long hospitalId; // User Service FK
-
-    @ManyToOne(fetch = FetchType.LAZY)
-    @JoinColumn(name = "department_id", nullable = false)
-    private HospitalDepartment department;
-
-    @Column(nullable = false)
     private String roomNumber;
-
-    @Enumerated(EnumType.STRING)
-    @Column(nullable = false)
-    private RoomType type;
-
-    @Column(nullable = false)
     private Integer capacity;
 
-    @Column(nullable = false)
-    private Integer currentOccupancy;
+    // Layout Layout Coordinates
+    private Double x;
+    private Double y;
+    private Double width;
+    private Double height;
+
+    @Enumerated(EnumType.STRING)
+    private RoomType type;
+
+    @Enumerated(EnumType.STRING)
+    private RoomStatus status;
+
+    @ManyToOne
+    @JoinColumn(name = "department_id")
+    private Department department;
+
+    @ManyToOne
+    @JoinColumn(name = "floor_id")
+    private Floor floor;
+
+    @ManyToOne
+    @JoinColumn(name = "hospital_id")
+    private Hospital hospital;
+
+    @ManyToOne
+    @JoinColumn(name = "responsible_staff_id")
+    private Staff responsibleStaff;
+
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Bed> beds = new ArrayList<>();
 }

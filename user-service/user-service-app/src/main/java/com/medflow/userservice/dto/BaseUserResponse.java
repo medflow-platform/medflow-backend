@@ -30,7 +30,9 @@ import java.util.UUID;
     @JsonSubTypes.Type(value = LaboratoryUserResponse.class, name = "LABO"),
     @JsonSubTypes.Type(value = HospitalUserResponse.class, name = "HOSPITAL"),
     @JsonSubTypes.Type(value = InsuranceUserResponse.class, name = "INSURANCE"),
-    @JsonSubTypes.Type(value = InitialUserResponse.class, name = "INITIAL")
+    @JsonSubTypes.Type(value = InitialUserResponse.class, name = "INITIAL"),
+        @JsonSubTypes.Type(value = PharmacistUserResponse.class, name = "PHARMACIST"),
+        @JsonSubTypes.Type(value = DeliveryAgentUserResponse.class, name = "DELIVERY_AGENT")
 })
 public abstract class BaseUserResponse {
     private UUID id;

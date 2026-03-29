@@ -4,6 +4,8 @@ import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.dto.BaseUserResponse;
 import com.medflow.userservice.dto.AccessCodeResponse;
 import com.medflow.userservice.dto.DoctorUserResponse;
+import com.medflow.userservice.dto.CreateStaffAccountRequest;
+import com.medflow.userservice.dto.CreateStaffAccountResponse;
 import com.medflow.userservice.dto.OnUpdate;
 import com.medflow.userservice.entity.User;
 import com.medflow.userservice.entity.UserStatus;
@@ -96,5 +98,17 @@ public class UserController {
     public ResponseEntity<BaseUserResponse> getUserByRoleAndId(@PathVariable String role, @PathVariable UUID id) {
         log.debug("Received request to get user by role {} and ID: {}", role, id);
         return ResponseEntity.ok(userService.getUserProfileByRoleAndId(role, id));
+    }
+
+    @PostMapping("/internal/staff-account")
+    public ResponseEntity<CreateStaffAccountResponse> createStaffAccount(
+            @Validated @RequestBody CreateStaffAccountRequest request) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(userService.createStaffAccount(request));
+    }
+
+    @DeleteMapping("/internal/{id}")
+    public ResponseEntity<Void> deleteInternalUser(@PathVariable UUID id) {
+        userService.deleteInternalUser(id);
+        return ResponseEntity.noContent().build();
     }
 }

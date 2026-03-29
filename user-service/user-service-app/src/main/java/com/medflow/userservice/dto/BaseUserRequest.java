@@ -28,7 +28,9 @@ import lombok.experimental.SuperBuilder;
     @JsonSubTypes.Type(value = DoctorRequest.class, name = "DOCTOR"),
     @JsonSubTypes.Type(value = LaboratoryRequest.class, name = "LABO"),
     @JsonSubTypes.Type(value = HospitalRequest.class, name = "HOSPITAL"),
-    @JsonSubTypes.Type(value = InsuranceRequest.class, name = "INSURANCE")
+    @JsonSubTypes.Type(value = InsuranceRequest.class, name = "INSURANCE"),
+        @JsonSubTypes.Type(value = PharmacistRequest.class, name = "PHARMACIST"),
+        @JsonSubTypes.Type(value = DeliveryAgentRequest.class, name = "DELIVERY_AGENT")
 })
 public abstract class BaseUserRequest {
     @NotBlank(message = "Email is required", groups = {OnCreate.class, OnUpdate.class})
