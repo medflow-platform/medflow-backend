@@ -5,6 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
+import jakarta.persistence.PrePersist;
 import lombok.Getter;
 import lombok.Setter;
 
@@ -19,6 +20,9 @@ public class Notification {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(unique = true, updatable = false)
+    private UUID notificationId;
 
     @Column(nullable = false)
     private UUID recipientId;
@@ -40,4 +44,11 @@ public class Notification {
     private String pendingStatus;
 
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @PrePersist
+    public void ensureNotificationId() {
+        if (notificationId == null) {
+            notificationId = UUID.randomUUID();
+        }
+    }
 }

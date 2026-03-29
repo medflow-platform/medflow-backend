@@ -2,22 +2,32 @@ package com.medflow.appointmentservice.service;
 
 import com.medflow.appointmentservice.entity.Appointment;
 import com.medflow.appointmentservice.entity.PreconQuestion;
-import com.medflow.appointmentservice.entity.Preconsultation;
 import com.medflow.appointmentservice.entity.PreconQuestionTemplate;
+import com.medflow.appointmentservice.entity.Preconsultation;
 import com.medflow.appointmentservice.repository.AppointmentRepository;
 import com.medflow.appointmentservice.repository.PreconQuestionTemplateRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.medflow.appointmentservice.dto.DoctorPatientSummaryDTO;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
 @Service
 public class AppointmentService {
+
+    private static final String STATUS_PENDING_DOCTOR_CONFIRMATION = "PENDING_DOCTOR_CONFIRMATION";
+    private static final String STATUS_SCHEDULED = "SCHEDULED";
+    private static final String STATUS_REJECTED_BY_DOCTOR = "REJECTED_BY_DOCTOR";
+    private static final DateTimeFormatter APPOINTMENT_TIME_FORMATTER =
+            DateTimeFormatter.ofPattern("MMM d, yyyy 'at' h:mm a", Locale.ENGLISH);
 
     @Autowired
     private AppointmentRepository appointmentRepository;
@@ -28,44 +38,93 @@ public class AppointmentService {
     @Autowired
     private AppointmentNotificationService appointmentNotificationService;
 
+    @Autowired
+    private UserProfileLookupService userProfileLookupService;
+
     @Transactional
     public Appointment createAppointment(Appointment appointment) {
-        // Set createdAt to current date/time
         appointment.setCreatedAt(LocalDateTime.now());
+        appointment.setStatus(STATUS_PENDING_DOCTOR_CONFIRMATION);
+        appointment.setAwaitingDoctorConfirmation(true);
+        appointment.setAwaitingPatientConfirmation(false);
+        appointment.setPendingScheduledAt(null);
+        appointment.setPendingStatus(null);
 
-        // Check if this is the patient's first appointment with the doctor
-        boolean isFirstAppointment = !appointmentRepository.existsByIdPatientAndIdDoctor(appointment.getIdPatient(), appointment.getIdDoctor());
+        boolean isFirstAppointment = !appointmentRepository.existsByIdPatientAndIdDoctor(
+                appointment.getIdPatient(),
+                appointment.getIdDoctor()
+        );
 
         if (isFirstAppointment) {
-            // Fetch doctor-defined question templates
             List<PreconQuestionTemplate> templates = preconQuestionTemplateRepository.findByDoctorId(appointment.getIdDoctor());
 
             if (templates != null && !templates.isEmpty()) {
-                // Create Preconsultation
                 Preconsultation preconsultation = new Preconsultation();
-                preconsultation.setNotes(""); // Default notes
+                preconsultation.setNotes("");
 
-                // Create PreconQuestions from templates
                 List<PreconQuestion> questions = templates.stream()
-                    .map(template -> {
-                        PreconQuestion pq = new PreconQuestion();
-                        pq.setQuestion(template.getQuestion());
-                        pq.setResponse(""); // Default empty response - patient will fill this
-                        pq.setPatientId(appointment.getIdPatient());
-                        pq.setPreconsultation(preconsultation);
-                        return pq;
-                    })
-                    .collect(Collectors.toList());
+                        .map(template -> {
+                            PreconQuestion question = new PreconQuestion();
+                            question.setQuestion(template.getQuestion());
+                            question.setResponse("");
+                            question.setPatientId(appointment.getIdPatient());
+                            question.setPreconsultation(preconsultation);
+                            return question;
+                        })
+                        .collect(Collectors.toList());
 
                 preconsultation.setQuestions(questions);
-
-                // Attach to appointment
                 appointment.setPreconsultation(preconsultation);
             }
         }
 
-        // Save and return
-        return appointmentRepository.save(appointment);
+        Appointment saved = appointmentRepository.save(appointment);
+        notifyDoctor(
+                saved,
+                "APPOINTMENT_REQUESTED_BY_PATIENT",
+                buildInitialAppointmentRequestMessage(saved)
+        );
+        return saved;
+    }
+
+    @Transactional
+    public Optional<Appointment> respondToInitialRequestByDoctor(Long appointmentId, boolean accept) {
+        if (appointmentId == null) {
+            return Optional.empty();
+        }
+
+        Optional<Appointment> optionalAppointment = appointmentRepository.findById(appointmentId);
+        if (optionalAppointment.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Appointment appointment = optionalAppointment.get();
+        if (!STATUS_PENDING_DOCTOR_CONFIRMATION.equalsIgnoreCase(appointment.getStatus())) {
+            return Optional.empty();
+        }
+
+        appointment.setAwaitingDoctorConfirmation(false);
+        appointment.setAwaitingPatientConfirmation(false);
+        appointment.setPendingScheduledAt(null);
+        appointment.setPendingStatus(null);
+
+        if (accept) {
+            appointment.setStatus(STATUS_SCHEDULED);
+            notifyPatient(
+                    appointment,
+                    "APPOINTMENT_REQUEST_ACCEPTED_BY_DOCTOR",
+                    "Doctor accepted your appointment request. It has been added to the schedule."
+            );
+        } else {
+            appointment.setStatus(STATUS_REJECTED_BY_DOCTOR);
+            notifyPatient(
+                    appointment,
+                    "APPOINTMENT_REQUEST_REJECTED_BY_DOCTOR",
+                    "Doctor refused your appointment request."
+            );
+        }
+
+        return Optional.of(appointmentRepository.save(appointment));
     }
 
     public List<Appointment> getAllAppointments() {
@@ -77,6 +136,29 @@ public class AppointmentService {
             return List.of();
         }
         return appointmentRepository.findByIdPatient(patientId);
+    }
+
+    public List<Appointment> getScheduledAppointmentsByDoctorId(UUID doctorId) {
+        if (doctorId == null) {
+            return List.of();
+        }
+        return appointmentRepository.findByIdDoctorAndStatusOrderByScheduledAtAsc(doctorId, STATUS_SCHEDULED);
+    }
+
+    public List<DoctorPatientSummaryDTO> getDoctorPatients(UUID doctorId) {
+        if (doctorId == null) {
+            return List.of();
+        }
+        List<Object[]> rows = appointmentRepository.findPatientSummariesByDoctorId(doctorId);
+        List<DoctorPatientSummaryDTO> result = new ArrayList<>();
+        for (Object[] row : rows) {
+            UUID patientId = (UUID) row[0];
+            LocalDateTime lastVisit = (LocalDateTime) row[1];
+            long total = ((Number) row[2]).longValue();
+            String name = userProfileLookupService.getDisplayName(patientId);
+            result.add(new DoctorPatientSummaryDTO(patientId, name, lastVisit, total));
+        }
+        return result;
     }
 
     public Optional<Appointment> getAppointmentById(Long appointmentId) {
@@ -177,7 +259,6 @@ public class AppointmentService {
         return Optional.empty();
     }
 
-    // Doctor requests to update status - sets pending
     @Transactional
     public Optional<Appointment> requestUpdateStatus(Long appointmentId, String newStatus) {
         if (appointmentId == null) {
@@ -194,7 +275,6 @@ public class AppointmentService {
         return Optional.empty();
     }
 
-    // Doctor requests to postpone - sets pending
     @Transactional
     public Optional<Appointment> requestPostponeAppointment(Long appointmentId, LocalDateTime newScheduledAt) {
         if (appointmentId == null) {
@@ -212,7 +292,6 @@ public class AppointmentService {
         return Optional.empty();
     }
 
-    // patient requests to postpone - sets pending
     @Transactional
     public Optional<Appointment> requestPatientPostponeAppointment(Long appointmentId, LocalDateTime newScheduledAt) {
         if (appointmentId == null) {
@@ -230,7 +309,29 @@ public class AppointmentService {
         return Optional.empty();
     }
 
-    // Doctor confirms the change for the patient postpone
+    @Transactional
+    public Optional<Appointment> rejectPatientPostponeByDoctor(Long appointmentId, LocalDateTime alternativeScheduledAt) {
+        if (appointmentId == null || alternativeScheduledAt == null) {
+            return Optional.empty();
+        }
+        Optional<Appointment> optionalAppointment = appointmentRepository.findById(appointmentId);
+        if (optionalAppointment.isPresent()) {
+            Appointment appointment = optionalAppointment.get();
+            if (appointment.isAwaitingDoctorConfirmation() && appointment.getPendingScheduledAt() != null) {
+                appointment.setPendingScheduledAt(alternativeScheduledAt);
+                appointment.setAwaitingDoctorConfirmation(false);
+                appointment.setAwaitingPatientConfirmation(true);
+                notifyPatient(
+                        appointment,
+                        "POSTPONE_REJECTED_BY_DOCTOR_WITH_ALTERNATIVE",
+                        "Doctor rejected your postpone request and proposed an alternative time. Please confirm or cancel."
+                );
+                return Optional.of(appointmentRepository.save(appointment));
+            }
+        }
+        return Optional.empty();
+    }
+
     @Transactional
     public Optional<Appointment> confirmPatientPostponeByDoctor(Long appointmentId) {
         if (appointmentId == null) {
@@ -278,7 +379,6 @@ public class AppointmentService {
         return Optional.empty();
     }
 
-    // Patient confirms the change
     @Transactional
     public Optional<Appointment> confirmAppointmentChange(Long appointmentId) {
         if (appointmentId == null) {
@@ -288,7 +388,6 @@ public class AppointmentService {
         if (optionalAppointment.isPresent()) {
             Appointment appointment = optionalAppointment.get();
             if (appointment.isAwaitingPatientConfirmation()) {
-                // Apply pending changes
                 if (appointment.getPendingScheduledAt() != null) {
                     appointment.setScheduledAt(appointment.getPendingScheduledAt());
                     appointment.setPendingScheduledAt(null);
@@ -324,5 +423,17 @@ public class AppointmentService {
                 message,
                 appointment
         );
+    }
+
+    private String buildInitialAppointmentRequestMessage(Appointment appointment) {
+        String appointmentType = appointment.getType() == null || appointment.getType().isBlank()
+                ? "appointment"
+                : appointment.getType().trim().replace('_', ' ').toLowerCase(Locale.ENGLISH);
+
+        String scheduledAt = appointment.getScheduledAt() == null
+                ? "an unspecified time"
+                : appointment.getScheduledAt().format(APPOINTMENT_TIME_FORMATTER);
+
+        return "Patient requested a " + appointmentType + " appointment for " + scheduledAt + ". Please accept or refuse.";
     }
 }

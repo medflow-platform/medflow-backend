@@ -10,4 +10,6 @@ import java.util.UUID;
 @Repository
 public interface NotificationRepository extends JpaRepository<Notification, Long> {
     List<Notification> findByRecipientIdOrderByCreatedAtDesc(UUID recipientId);
+    List<Notification> findByMessageContainingIgnoreCase(String token);
+    List<Notification> findByNotificationIdIsNull();
 }

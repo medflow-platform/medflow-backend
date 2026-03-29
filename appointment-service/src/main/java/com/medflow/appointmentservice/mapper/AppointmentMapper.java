@@ -6,6 +6,7 @@ import com.medflow.appointmentservice.dto.PreconsultationDTO;
 import com.medflow.appointmentservice.entity.Appointment;
 import com.medflow.appointmentservice.entity.PreconQuestion;
 import com.medflow.appointmentservice.entity.Preconsultation;
+import com.medflow.appointmentservice.service.UserProfileLookupService;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -28,6 +29,23 @@ public class AppointmentMapper {
         dto.setCreatedAt(appointment.getCreatedAt());
         dto.setPreconsultation(toDTO(appointment.getPreconsultation()));
         return dto;
+    }
+
+    public static AppointmentDTO toDTO(Appointment appointment, UserProfileLookupService lookupService) {
+        AppointmentDTO dto = toDTO(appointment);
+        if (dto != null && lookupService != null && appointment.getIdPatient() != null) {
+            dto.setPatientName(lookupService.getDisplayName(appointment.getIdPatient()));
+        }
+        return dto;
+    }
+
+    public static List<AppointmentDTO> toDTOList(List<Appointment> appointments, UserProfileLookupService lookupService) {
+        if (appointments == null) {
+            return List.of();
+        }
+        return appointments.stream()
+                .map(a -> toDTO(a, lookupService))
+                .collect(Collectors.toList());
     }
 
     public static PreconsultationDTO toDTO(Preconsultation preconsultation) {

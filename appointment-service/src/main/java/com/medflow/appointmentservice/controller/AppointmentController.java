@@ -182,6 +182,25 @@ public class AppointmentController {
     }
 
     /**
+     * Doctor rejects patient's postpone request and proposes an alternative datetime.
+     * Clears the patient's pending time, sets doctor's alternative as the new pendingScheduledAt,
+     * and awaits patient confirmation.
+     */
+    @PostMapping("/{appointmentId}/doctor-reject-postpone")
+    public ResponseEntity<AppointmentDTO> rejectPatientPostponeByDoctor(
+            @PathVariable Long appointmentId,
+            @RequestBody PostponeRequest request) {
+        if (request.getNewScheduledAt() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "alternativeScheduledAt (newScheduledAt) is required when rejecting a postpone request");
+        }
+        Optional<Appointment> updated = appointmentService.rejectPatientPostponeByDoctor(appointmentId, request.getNewScheduledAt());
+        if (updated.isPresent()) {
+            return ResponseEntity.ok(AppointmentMapper.toDTO(updated.get()));
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No pending patient postpone request found for this appointment");
+    }
+
+    /**
      * Doctor confirms patient's postpone request.
      * Applies pendingScheduledAt as scheduledAt.
      * Returns updated appointment with HTTP 200.
@@ -195,6 +214,30 @@ public class AppointmentController {
         } else {
             return ResponseEntity.notFound().build();
         }
+    }
+
+    /**
+     * Doctor accepts the initial appointment request created by a patient.
+     */
+    @PostMapping("/{appointmentId}/doctor-accept-request")
+    public ResponseEntity<AppointmentDTO> acceptInitialRequestByDoctor(@PathVariable Long appointmentId) {
+        Optional<Appointment> updated = appointmentService.respondToInitialRequestByDoctor(appointmentId, true);
+        if (updated.isPresent()) {
+            return ResponseEntity.ok(AppointmentMapper.toDTO(updated.get()));
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No pending initial appointment request found for this appointment");
+    }
+
+    /**
+     * Doctor refuses the initial appointment request created by a patient.
+     */
+    @PostMapping("/{appointmentId}/doctor-refuse-request")
+    public ResponseEntity<AppointmentDTO> refuseInitialRequestByDoctor(@PathVariable Long appointmentId) {
+        Optional<Appointment> updated = appointmentService.respondToInitialRequestByDoctor(appointmentId, false);
+        if (updated.isPresent()) {
+            return ResponseEntity.ok(AppointmentMapper.toDTO(updated.get()));
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No pending initial appointment request found for this appointment");
     }
 
     /**

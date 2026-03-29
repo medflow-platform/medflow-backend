@@ -11,6 +11,7 @@ public class AppointmentDTO {
     private Long id;
     private Long idAp;
     private UUID idPatient;
+    private String patientName;
     private UUID idDoctor;
     private UUID idLabo;
     private String type;
