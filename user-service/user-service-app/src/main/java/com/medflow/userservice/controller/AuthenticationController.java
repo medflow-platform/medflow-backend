@@ -30,19 +30,4 @@ public class AuthenticationController {
     ) {
         return ResponseEntity.ok(service.authenticate(request));
     }
-
-    @PostMapping("/google")
-    public ResponseEntity<AuthenticationResponse> googleAuthenticate(
-            @RequestBody TokenRequest request
-    ) {
-        return ResponseEntity.ok(service.authenticateGoogle(request.getToken()));
-    }
-
-    @PostMapping("/google/setup")
-    public ResponseEntity<AuthenticationResponse> setupGoogle(
-            @AuthenticationPrincipal UserDetails userDetails,
-            @RequestBody SetupGoogleRequest request
-    ) {
-        return ResponseEntity.ok(service.setupGoogle(userDetails.getUsername(), request));
-    }
 }

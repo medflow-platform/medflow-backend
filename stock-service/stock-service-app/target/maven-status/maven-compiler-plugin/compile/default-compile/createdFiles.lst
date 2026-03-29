@@ -1,0 +1,16 @@
+com\medflow\stockservice\entity\InventoryItem$InventoryItemBuilder.class
+com\medflow\stockservice\exception\GlobalExceptionHandler.class
+com\medflow\stockservice\service\StockService.class
+com\medflow\stockservice\entity\InventoryItem.class
+com\medflow\stockservice\entity\StockTransaction.class
+com\medflow\stockservice\exception\ResourceNotFoundException.class
+com\medflow\stockservice\controller\StockController.class
+com\medflow\stockservice\repository\StockTransactionRepository.class
+com\medflow\stockservice\entity\StockTransaction$StockTransactionBuilder.class
+com\medflow\stockservice\service\impl\StockServiceImpl.class
+com\medflow\stockservice\entity\enums\TransactionType.class
+com\medflow\stockservice\StockServiceApplication.class
+com\medflow\stockservice\dto\InventoryItemDTO.class
+com\medflow\stockservice\entity\enums\ItemCategory.class
+com\medflow\stockservice\dto\StockTransactionDTO.class
+com\medflow\stockservice\repository\InventoryItemRepository.class
