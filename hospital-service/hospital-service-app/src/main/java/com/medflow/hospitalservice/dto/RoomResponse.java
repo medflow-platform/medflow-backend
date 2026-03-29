@@ -19,10 +19,6 @@ public class RoomResponse {
     private UUID id;
     private String roomNumber;
     private Integer capacity;
-    private Double x;
-    private Double y;
-    private Double width;
-    private Double height;
     private RoomType type;
     private RoomStatus status;
     private UUID departmentId;

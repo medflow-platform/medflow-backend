@@ -42,4 +42,8 @@ public class SetupGoogleRequest {
     // Insurance fields
     private String companyName;
     private String coverageTypes;
+
+    //Delivery
+    private String deliveryZone;
+    private String vehicleType;
 }

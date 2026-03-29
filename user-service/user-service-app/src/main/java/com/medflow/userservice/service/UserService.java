@@ -217,6 +217,55 @@ public class UserService {
                 .build();
     }
 
+    public BaseUserResponse getPharmacistProfile(UUID id) {
+        User user = findUserById(id);
+        if (user.getRole() != Role.PHARMACIST || user.getPharmacistProfile() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Pharmacist profile not found for user ID: " + id);
+        }
+
+        PharmacistProfile profile = user.getPharmacistProfile();
+
+        return PharmacistUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .pharmacyName(profile.getPharmacyName())
+                .licenseNumber(profile.getLicenseNumber())
+                .build();
+    }
+    public BaseUserResponse getDeliveryAgentProfile(UUID id) {
+        User user = findUserById(id);
+        if (user.getRole() != Role.DELIVERY_AGENT || user.getDeliveryAgentProfile() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Delivery agent profile not found for user ID: " + id);
+        }
+
+        DeliveryAgentProfile profile = user.getDeliveryAgentProfile();
+
+        return DeliveryAgentUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .name(profile.getName())
+                .phone(profile.getPhone())
+                .build();
+    }
+
     @Transactional
     public BaseUserResponse updateCurrentUserProfile(User currentUser, BaseUserRequest request) {
         // Always work on a managed entity to ensure nested profile updates are
@@ -292,6 +341,8 @@ public class UserService {
             case LABO -> getLaboratoryProfile(id);
             case HOSPITAL -> getHospitalProfile(id);
             case INSURANCE -> getInsuranceProfile(id);
+            case PHARMACIST -> getPharmacistProfile(id);
+            case DELIVERY_AGENT -> getDeliveryAgentProfile(id);
         };
     }
 
@@ -323,6 +374,8 @@ public class UserService {
             case LABO -> getLaboratoryProfile(id);
             case HOSPITAL -> getHospitalProfile(id);
             case INSURANCE -> getInsuranceProfile(id);
+            case PHARMACIST -> getPharmacistProfile(id);
+            case DELIVERY_AGENT -> getDeliveryAgentProfile(id);
         };
     }
 
