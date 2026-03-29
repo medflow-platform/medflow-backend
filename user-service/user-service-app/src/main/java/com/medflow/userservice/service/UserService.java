@@ -37,7 +37,7 @@ public class UserService {
         boolean passwordGenerated = request.getPassword() == null || request.getPassword().isBlank();
         String rawPassword;
         if (passwordGenerated) {
-            rawPassword = "changeme";
+            rawPassword = "changeme123";
         } else {
             rawPassword = request.getPassword();
         }
@@ -241,10 +241,12 @@ public class UserService {
                 .licenseNumber(profile.getLicenseNumber())
                 .build();
     }
+
     public BaseUserResponse getDeliveryAgentProfile(UUID id) {
         User user = findUserById(id);
         if (user.getRole() != Role.DELIVERY_AGENT || user.getDeliveryAgentProfile() == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Delivery agent profile not found for user ID: " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Delivery agent profile not found for user ID: " + id);
         }
 
         DeliveryAgentProfile profile = user.getDeliveryAgentProfile();
