@@ -14,7 +14,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
-import java.util.Collections;
+import java.util.ArrayList;
 import java.util.List;
 
 @Component
@@ -30,7 +30,8 @@ public class JwtFilter extends OncePerRequestFilter {
         final String authHeader = request.getHeader("Authorization");
         final String jwt;
         final String userId;
-        final String role;
+        final String systemRole;
+        final String staffRole;
 
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
             filterChain.doFilter(request, response);
@@ -40,17 +41,28 @@ public class JwtFilter extends OncePerRequestFilter {
         jwt = authHeader.substring(7);
         if (jwtUtil.validateToken(jwt)) {
             userId = jwtUtil.extractUserId(jwt);
-            role = jwtUtil.extractRole(jwt);
+            systemRole = jwtUtil.extractRole(jwt);
+            staffRole = jwtUtil.extractClaim(jwt, claims -> (String) claims.get("staffRole"));
+            String hospitalId = jwtUtil.extractClaim(jwt, claims -> (String) claims.get("hospitalId"));
+            request.setAttribute("hospitalId", hospitalId);
 
             if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
-                List<SimpleGrantedAuthority> authorities = Collections.singletonList(new SimpleGrantedAuthority("ROLE_" + role));
-                
+                List<SimpleGrantedAuthority> authorities = new ArrayList<>();
+                if (systemRole != null && !systemRole.isBlank()) {
+                    authorities.add(new SimpleGrantedAuthority("ROLE_" + systemRole.toUpperCase()));
+                }
+                if (staffRole != null && !staffRole.isBlank()) {
+                    String staffAuthority = "ROLE_" + staffRole.toUpperCase();
+                    if (authorities.stream().noneMatch(a -> a.getAuthority().equals(staffAuthority))) {
+                        authorities.add(new SimpleGrantedAuthority(staffAuthority));
+                    }
+                }
+
                 UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(
                         userId,
                         null,
-                        authorities
-                );
-                
+                        authorities);
+
                 authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
                 SecurityContextHolder.getContext().setAuthentication(authToken);
             }

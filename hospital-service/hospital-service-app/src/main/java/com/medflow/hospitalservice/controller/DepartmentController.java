@@ -1,5 +1,6 @@
 package com.medflow.hospitalservice.controller;
 
+import com.medflow.hospitalservice.dto.DepartmentDeleteActionRequest;
 import com.medflow.hospitalservice.dto.DepartmentRequest;
 import com.medflow.hospitalservice.dto.DepartmentResponse;
 import com.medflow.hospitalservice.entity.Hospital;
@@ -72,6 +73,15 @@ public class DepartmentController {
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
         departmentService.delete(id, hospital);
+        return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/{id}/delete-action")
+    public ResponseEntity<Void> deleteWithAction(
+            @PathVariable UUID id,
+            @Valid @RequestBody DepartmentDeleteActionRequest request) {
+        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        departmentService.deleteWithAction(id, hospital, request);
         return ResponseEntity.noContent().build();
     }
 }

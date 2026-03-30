@@ -8,6 +8,7 @@ import com.medflow.userservice.dto.OnUpdate;
 import com.medflow.userservice.entity.User;
 import com.medflow.userservice.entity.UserStatus;
 import com.medflow.userservice.service.UserService;
+import com.medflow.userservice.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -25,6 +26,7 @@ import java.util.UUID;
 public class UserController {
 
     private final UserService userService;
+    private final UserRepository userRepository;
 
     @GetMapping("/me")
     public ResponseEntity<BaseUserResponse> me(@AuthenticationPrincipal User user) {
@@ -77,6 +79,20 @@ public class UserController {
     public ResponseEntity<CreateStaffAccountResponse> createStaffAccount(
             @Validated @RequestBody CreateStaffAccountRequest request) {
         return ResponseEntity.status(HttpStatus.CREATED).body(userService.createStaffAccount(request));
+    }
+
+    @GetMapping("/internal/info/{id}")
+    public ResponseEntity<?> getInternalUserInfo(@PathVariable UUID id) {
+        return userRepository.findById(id)
+                .map(user -> ResponseEntity.ok(new java.util.LinkedHashMap<String, Object>() {
+                    {
+                        put("id", user.getId());
+                        put("email", user.getEmail());
+                        put("firstName", "");
+                        put("lastName", "");
+                    }
+                }))
+                .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/internal/{id}")

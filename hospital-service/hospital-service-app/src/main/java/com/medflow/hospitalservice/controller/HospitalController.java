@@ -4,12 +4,14 @@ import com.medflow.hospitalservice.dto.HospitalRequest;
 import com.medflow.hospitalservice.dto.HospitalProvisionRequest;
 import com.medflow.hospitalservice.dto.HospitalResponse;
 import com.medflow.hospitalservice.mapper.HospitalMapper;
+import com.medflow.hospitalservice.security.AdminAuthorization;
 import com.medflow.hospitalservice.service.HospitalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
@@ -25,10 +27,15 @@ public class HospitalController {
 
     private final HospitalService hospitalService;
 
+    private UUID getAuthenticatedUserId() {
+        String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return UUID.fromString(userIdStr);
+    }
+
+    @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @PostMapping("/me")
     public ResponseEntity<HospitalResponse> createMe(@RequestBody(required = false) HospitalProvisionRequest request) {
-        String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        UUID authenticatedUserId = UUID.fromString(userIdStr);
+        UUID authenticatedUserId = getAuthenticatedUserId();
 
         if (request != null && request.getUserId() != null && !authenticatedUserId.equals(request.getUserId())) {
             log.warn(
@@ -42,31 +49,45 @@ public class HospitalController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
+    @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @GetMapping
     public ResponseEntity<List<HospitalResponse>> getAll() {
-        List<HospitalResponse> response = hospitalService.getAll().stream()
-                .map(HospitalMapper::toResponse)
-                .collect(Collectors.toList());
-        return ResponseEntity.ok(response);
+        HospitalResponse response = HospitalMapper.toResponse(hospitalService.findByUserId(getAuthenticatedUserId()));
+        return ResponseEntity.ok(List.of(response));
     }
 
+    @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @GetMapping("/{id}")
     public ResponseEntity<HospitalResponse> getById(@PathVariable UUID id) {
-        HospitalResponse response = HospitalMapper.toResponse(hospitalService.getById(id));
-        return ResponseEntity.ok(response);
+        HospitalResponse ownHospital = HospitalMapper
+                .toResponse(hospitalService.findByUserId(getAuthenticatedUserId()));
+        if (!ownHospital.getId().equals(id)) {
+            return ResponseEntity.notFound().build();
+        }
+        return ResponseEntity.ok(ownHospital);
     }
 
+    @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @PutMapping("/{id}")
     public ResponseEntity<HospitalResponse> update(@PathVariable UUID id, @Valid @RequestBody HospitalRequest request) {
-        String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        UUID userId = UUID.fromString(userIdStr);
+        UUID userId = getAuthenticatedUserId();
+        HospitalResponse ownHospital = HospitalMapper.toResponse(hospitalService.findByUserId(userId));
+        if (!ownHospital.getId().equals(id)) {
+            return ResponseEntity.notFound().build();
+        }
         HospitalResponse response = HospitalMapper.toResponse(
                 hospitalService.update(id, HospitalMapper.toEntity(request, userId)));
         return ResponseEntity.ok(response);
     }
 
+    @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
+        HospitalResponse ownHospital = HospitalMapper
+                .toResponse(hospitalService.findByUserId(getAuthenticatedUserId()));
+        if (!ownHospital.getId().equals(id)) {
+            return ResponseEntity.notFound().build();
+        }
         hospitalService.delete(id);
         return ResponseEntity.noContent().build();
     }

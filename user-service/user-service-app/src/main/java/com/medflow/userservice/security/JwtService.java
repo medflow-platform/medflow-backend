@@ -4,6 +4,7 @@ import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.io.Decoders;
 import io.jsonwebtoken.security.Keys;
+import com.medflow.userservice.entity.User;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Service;
@@ -23,8 +24,12 @@ public class JwtService {
     @Value("${application.security.jwt.expiration}")
     private long jwtExpiration;
 
-    public String extractUsername(String token) {
+    public String extractUserId(String token) {
         return extractClaim(token, Claims::getSubject);
+    }
+
+    public String extractUsername(String token) {
+        return extractUserId(token);
     }
 
     public <T> T extractClaim(String token, Function<Claims, T> claimsResolver) {
@@ -34,8 +39,11 @@ public class JwtService {
 
     public String generateToken(UserDetails userDetails) {
         Map<String, Object> extraClaims = new HashMap<>();
-        if (userDetails instanceof com.medflow.userservice.entity.User user) {
-            extraClaims.put("role", user.getRole().name());
+        if (userDetails instanceof User user) {
+            extraClaims.put("email", user.getEmail());
+            if (user.getRole() != null) {
+                extraClaims.put("role", user.getRole().name());
+            }
         }
         return generateToken(extraClaims, userDetails);
     }
@@ -45,10 +53,15 @@ public class JwtService {
     }
 
     private String buildToken(Map<String, Object> extraClaims, UserDetails userDetails, long expiration) {
+        String subject = userDetails.getUsername();
+        if (userDetails instanceof User user && user.getId() != null) {
+            subject = user.getId().toString();
+        }
+
         return Jwts
                 .builder()
                 .claims(extraClaims)
-                .subject(userDetails.getUsername())
+                .subject(subject)
                 .issuedAt(new Date(System.currentTimeMillis()))
                 .expiration(new Date(System.currentTimeMillis() + expiration))
                 .signWith(getSignInKey(), Jwts.SIG.HS256)
@@ -56,8 +69,17 @@ public class JwtService {
     }
 
     public boolean isTokenValid(String token, UserDetails userDetails) {
-        final String username = extractUsername(token);
-        return (username.equals(userDetails.getUsername())) && !isTokenExpired(token);
+        final String subject = extractUserId(token);
+        boolean sameIdentity;
+
+        if (userDetails instanceof User user && user.getId() != null) {
+            // Keep a backward-compatible check for old email-subject tokens.
+            sameIdentity = subject.equals(user.getId().toString()) || subject.equals(user.getUsername());
+        } else {
+            sameIdentity = subject.equals(userDetails.getUsername());
+        }
+
+        return sameIdentity && !isTokenExpired(token);
     }
 
     private boolean isTokenExpired(String token) {

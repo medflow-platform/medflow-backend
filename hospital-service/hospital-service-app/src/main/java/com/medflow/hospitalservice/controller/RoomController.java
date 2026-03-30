@@ -40,7 +40,7 @@ public class RoomController {
     public ResponseEntity<RoomResponse> create(@Valid @RequestBody RoomRequest request) {
         Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
         Department department = departmentService.getByIdAndHospital(request.getDepartmentId(), hospital);
-        Floor floor = floorService.getById(request.getFloorId());
+        Floor floor = floorService.getByIdAndHospital(request.getFloorId(), hospital);
 
         RoomResponse response = RoomMapper.toResponse(
                 roomService.create(RoomMapper.toEntity(request, hospital, department, floor)));
@@ -57,7 +57,8 @@ public class RoomController {
 
     @GetMapping("/floor/{floorId}")
     public ResponseEntity<List<RoomResponse>> getByFloor(@PathVariable UUID floorId) {
-        Floor floor = floorService.getById(floorId);
+        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Floor floor = floorService.getByIdAndHospital(floorId, hospital);
         List<RoomResponse> response = roomService.getByFloor(floor).stream()
                 .map(RoomMapper::toResponse)
                 .collect(Collectors.toList());
@@ -77,7 +78,7 @@ public class RoomController {
     public ResponseEntity<RoomResponse> update(@PathVariable UUID id, @Valid @RequestBody RoomRequest request) {
         Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
         Department department = departmentService.getByIdAndHospital(request.getDepartmentId(), hospital);
-        Floor floor = floorService.getById(request.getFloorId());
+        Floor floor = floorService.getByIdAndHospital(request.getFloorId(), hospital);
 
         RoomResponse response = RoomMapper.toResponse(
                 roomService.update(id, RoomMapper.toEntity(request, hospital, department, floor)));

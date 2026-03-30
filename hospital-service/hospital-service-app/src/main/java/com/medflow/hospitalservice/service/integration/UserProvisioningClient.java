@@ -70,4 +70,18 @@ public class UserProvisioningClient {
                 entity,
                 Void.class);
     }
+
+    public com.medflow.hospitalservice.dto.integration.UserInfoResponse getUserInfo(UUID userId) {
+        try {
+            ResponseEntity<com.medflow.hospitalservice.dto.integration.UserInfoResponse> response = restTemplate
+                    .exchange(
+                            resolvedUserServiceBaseUrl() + "/api/v1/users/internal/info/" + userId,
+                            HttpMethod.GET,
+                            HttpEntity.EMPTY,
+                            com.medflow.hospitalservice.dto.integration.UserInfoResponse.class);
+            return response.getBody();
+        } catch (Exception e) {
+            return null;
+        }
+    }
 }

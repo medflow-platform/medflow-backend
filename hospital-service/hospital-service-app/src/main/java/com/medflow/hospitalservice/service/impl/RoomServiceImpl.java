@@ -9,6 +9,7 @@ import com.medflow.hospitalservice.exception.BadRequestException;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.BedRepository;
 import com.medflow.hospitalservice.repository.RoomRepository;
+import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import com.medflow.hospitalservice.service.RoomService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -22,6 +23,7 @@ public class RoomServiceImpl implements RoomService {
 
     private final RoomRepository repository;
     private final BedRepository bedRepository;
+    private final JwtClaimsExtractor jwtClaimsExtractor;
 
     @Override
     public Room create(Room room) {
@@ -51,7 +53,12 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     public Room getById(UUID id) {
-        return repository.findById(id)
+        UUID hospitalId = jwtClaimsExtractor.getHospitalId();
+        if (hospitalId == null) {
+            throw new SecurityException("HospitalId not found in token. Access denied.");
+        }
+
+        return repository.findByIdAndHospitalId(id, hospitalId)
                 .orElseThrow(() -> new ResourceNotFoundException("Room not found with id: " + id));
     }
 
@@ -61,14 +68,15 @@ public class RoomServiceImpl implements RoomService {
 
         validateRoomTypeCapacity(room);
         long currentBeds = bedRepository.countByRoom(existing);
-        
+
         if (room.getCapacity() < currentBeds) {
             throw new BadRequestException("Room capacity cannot be less than current bed count: " + currentBeds);
         }
 
         int maxAllowed = room.getType().getMaxBeds();
         if (maxAllowed != -1 && currentBeds > maxAllowed) {
-            throw new BadRequestException("Cannot change to " + room.getType() + ": room already has " + currentBeds + " beds, but " + room.getType() + " allows only " + maxAllowed);
+            throw new BadRequestException("Cannot change to " + room.getType() + ": room already has " + currentBeds
+                    + " beds, but " + room.getType() + " allows only " + maxAllowed);
         }
 
         existing.setRoomNumber(room.getRoomNumber());
@@ -83,7 +91,15 @@ public class RoomServiceImpl implements RoomService {
 
     @Override
     public void delete(UUID id) {
-        repository.deleteById(id);
+        UUID hospitalId = jwtClaimsExtractor.getHospitalId();
+        if (hospitalId == null) {
+            throw new SecurityException("HospitalId not found in token. Access denied.");
+        }
+
+        Room room = repository.findByIdAndHospitalId(id, hospitalId)
+                .orElseThrow(() -> new ResourceNotFoundException("Room not found with id: " + id));
+
+        repository.delete(room);
     }
 
     private void validateRoomTypeCapacity(Room room) {

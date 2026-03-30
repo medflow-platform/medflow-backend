@@ -245,10 +245,9 @@ public class UserService {
     public BaseUserResponse getDeliveryAgentProfile(UUID id) {
         User user = findUserById(id);
         if (user.getRole() != Role.DELIVERY_AGENT || user.getDeliveryAgentProfile() == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
-                    "Delivery agent profile not found for user ID: " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Delivery agent profile not found for user ID: " + id);
         }
-
+        
         DeliveryAgentProfile profile = user.getDeliveryAgentProfile();
 
         return DeliveryAgentUserResponse.builder()

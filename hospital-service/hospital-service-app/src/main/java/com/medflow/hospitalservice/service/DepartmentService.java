@@ -1,5 +1,6 @@
 package com.medflow.hospitalservice.service;
 
+import com.medflow.hospitalservice.dto.DepartmentDeleteActionRequest;
 import com.medflow.hospitalservice.dto.DepartmentResponse;
 import com.medflow.hospitalservice.entity.Department;
 import com.medflow.hospitalservice.entity.Hospital;
@@ -25,6 +26,8 @@ public interface DepartmentService {
     void delete(UUID id);
 
     void delete(UUID id, Hospital hospital);
+
+    void deleteWithAction(UUID id, Hospital hospital, DepartmentDeleteActionRequest request);
 
     DepartmentResponse toResponseWithStats(Department department);
 

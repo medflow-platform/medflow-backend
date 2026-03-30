@@ -7,6 +7,7 @@ import com.medflow.hospitalservice.entity.Staff;
 import com.medflow.hospitalservice.entity.Room;
 
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 public interface StaffService {
@@ -19,6 +20,8 @@ public interface StaffService {
     List<Staff> getByDepartment(Department department);
 
     Staff getById(UUID id);
+
+    Optional<Staff> getByUserId(UUID userId);
 
     Staff getByIdAndHospital(UUID id, Hospital hospital);
 
@@ -33,4 +36,6 @@ public interface StaffService {
     StaffDetailResponse getDetail(UUID id, Hospital hospital);
 
     List<Room> assignRooms(UUID id, Hospital hospital, List<UUID> roomIds);
+
+    List<Room> getRoomsForCurrentStaff(UUID userId);
 }
