@@ -221,6 +221,32 @@ public class UserService {
                 .build();
     }
 
+    public BaseUserResponse getCentralPharmacyProfile(UUID id) {
+        User user = findUserById(id);
+
+        if (user.getRole() != Role.CENTRAL_PHARMACY || user.getCentralPharmacyProfile() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Central Pharmacy profile not found");
+        }
+
+        CentralPharmacyProfile profile = user.getCentralPharmacyProfile();
+
+        return CentralPharmacyUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .institutionName(profile.getInstitutionName())
+                .headquarters(profile.getHeadquarters())
+                .build();
+    }
+
     @Transactional
     public BaseUserResponse updateCurrentUserProfile(User currentUser, BaseUserRequest request) {
         // Always work on a managed entity to ensure nested profile updates are persisted.
@@ -284,6 +310,7 @@ public class UserService {
             case INSURANCE -> getInsuranceProfile(id);
             case PHARMACIST -> getPharmacistProfile(id);
             case DELIVERY_AGENT -> getDeliveryAgentProfile(id);
+            case CENTRAL_PHARMACY -> getCentralPharmacyProfile(id);
         };
     }
 
@@ -303,6 +330,7 @@ public class UserService {
             case INSURANCE -> getInsuranceProfile(id);
             case PHARMACIST -> getPharmacistProfile(id);
             case DELIVERY_AGENT -> getDeliveryAgentProfile(id);
+            case CENTRAL_PHARMACY -> getCentralPharmacyProfile(id);
         };
     }
 

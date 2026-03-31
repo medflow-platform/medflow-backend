@@ -191,6 +191,13 @@ public class AuthenticationService {
                         .registrationNumber(request.getRegistrationNumber())
                         .coverageTypes(request.getCoverageTypes())
                         .build();
+
+            case CENTRAL_PHARMACY:
+                return CentralPharmacyRequest.builder()
+                        .email(email)
+                        .role(Role.CENTRAL_PHARMACY)
+                        .phoneNumber(request.getPhoneNumber())
+                        .build();
             default:
                 throw new RuntimeException("Unsupported role for Google setup");
         }

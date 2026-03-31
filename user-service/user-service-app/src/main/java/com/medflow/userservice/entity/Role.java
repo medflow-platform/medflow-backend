@@ -7,5 +7,7 @@ public enum Role {
     HOSPITAL,
     INSURANCE,
     PHARMACIST,
-    DELIVERY_AGENT
+    DELIVERY_AGENT,
+    CENTRAL_PHARMACY
+
 }

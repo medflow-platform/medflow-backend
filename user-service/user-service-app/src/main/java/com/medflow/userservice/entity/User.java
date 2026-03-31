@@ -86,6 +86,9 @@ public class User implements UserDetails {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private DeliveryAgentProfile deliveryAgentProfile;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private CentralPharmacyProfile centralPharmacyProfile;
+
 
     @Override
     public Collection<? extends GrantedAuthority> getAuthorities() {
