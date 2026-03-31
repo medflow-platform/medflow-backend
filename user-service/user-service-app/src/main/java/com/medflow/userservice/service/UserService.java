@@ -38,7 +38,7 @@ public class UserService {
         boolean passwordGenerated = request.getPassword() == null || request.getPassword().isBlank();
         String rawPassword;
         if (passwordGenerated) {
-            rawPassword = "changeme";
+            rawPassword = "changeme123";
         } else {
             rawPassword = request.getPassword();
         }
@@ -65,6 +65,23 @@ public class UserService {
     public void deleteInternalUser(UUID id) {
         User user = findUserById(id);
         userRepository.delete(user);
+    }
+
+    @Transactional
+    public String updateInternalUserEmail(UUID id, String email) {
+        User user = findUserById(id);
+
+        String normalizedEmail = email == null ? "" : email.trim().toLowerCase();
+        if (normalizedEmail.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email is required.");
+        }
+
+        if (!normalizedEmail.equals(user.getEmail()) && userRepository.existsByEmail(normalizedEmail)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
+        }
+
+        user.setEmail(normalizedEmail);
+        return userRepository.save(user).getEmail();
     }
 
     public BaseUserResponse getPatientProfile(UUID id) {
@@ -257,10 +274,12 @@ public class UserService {
                 .licenseNumber(profile.getLicenseNumber())
                 .build();
     }
+
     public BaseUserResponse getDeliveryAgentProfile(UUID id) {
         User user = findUserById(id);
         if (user.getRole() != Role.DELIVERY_AGENT || user.getDeliveryAgentProfile() == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Delivery agent profile not found for user ID: " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Delivery agent profile not found for user ID: " + id);
         }
 
         DeliveryAgentProfile profile = user.getDeliveryAgentProfile();

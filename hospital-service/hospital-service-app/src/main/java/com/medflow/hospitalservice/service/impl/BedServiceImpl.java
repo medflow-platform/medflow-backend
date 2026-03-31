@@ -7,9 +7,12 @@ import com.medflow.hospitalservice.entity.enums.BedStatus;
 import com.medflow.hospitalservice.exception.BadRequestException;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.BedRepository;
+import com.medflow.hospitalservice.repository.RoomRepository;
+import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import com.medflow.hospitalservice.service.BedService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -19,55 +22,71 @@ import java.util.UUID;
 public class BedServiceImpl implements BedService {
 
     private final BedRepository repository;
+    private final RoomRepository roomRepository;
+    private final JwtClaimsExtractor jwtClaimsExtractor;
 
     @Override
     public Bed create(Bed bed) {
-        if (bed.getRoom() == null) {
-            throw new BadRequestException("Room is required for bed creation");
-        }
-        enforceRoomCapacityForCreate(bed.getRoom());
+        Room room = resolveRoomInHospital(bed.getRoom());
+        enforceRoomCapacityForCreate(room);
 
         if (bed.getStatus() == null) {
             bed.setStatus(BedStatus.FREE);
         }
+        bed.setRoom(room);
         return repository.save(bed);
     }
 
     @Override
     public List<Bed> getAll() {
-        return repository.findAll();
+        return repository.findByRoom_HospitalId(getRequiredHospitalId());
     }
 
     @Override
     public List<Bed> getByRoom(Room room) {
-        return repository.findByRoom(room);
+        Room validatedRoom = resolveRoomInHospital(room);
+        return repository.findByRoomIdAndRoom_HospitalId(validatedRoom.getId(), getRequiredHospitalId());
     }
 
     @Override
     public Bed getById(UUID id) {
-        return repository.findById(id)
+        return repository.findByIdAndRoom_HospitalId(id, getRequiredHospitalId())
                 .orElseThrow(() -> new ResourceNotFoundException("Bed not found with id: " + id));
     }
 
     @Override
     public Bed update(UUID id, Bed bed) {
         Bed existing = getById(id);
-
-        if (bed.getRoom() == null) {
-            throw new BadRequestException("Room is required for bed update");
-        }
-        enforceRoomCapacityForUpdate(bed.getRoom(), existing.getId());
+        Room room = resolveRoomInHospital(bed.getRoom());
+        enforceRoomCapacityForUpdate(room, existing.getId());
 
         existing.setLabel(bed.getLabel());
         existing.setStatus(bed.getStatus() != null ? bed.getStatus() : BedStatus.FREE);
-        existing.setRoom(bed.getRoom());
+        existing.setRoom(room);
 
         return repository.save(existing);
     }
 
     @Override
+    @Transactional
     public void delete(UUID id) {
-        repository.deleteById(id);
+        long deleted = repository.deleteByIdAndRoom_HospitalId(id, getRequiredHospitalId());
+        if (deleted == 0) {
+            throw new ResourceNotFoundException("Bed not found with id: " + id);
+        }
+    }
+
+    private UUID getRequiredHospitalId() {
+        return jwtClaimsExtractor.getRequiredHospitalId();
+    }
+
+    private Room resolveRoomInHospital(Room room) {
+        if (room == null || room.getId() == null) {
+            throw new BadRequestException("Room is required for bed operation");
+        }
+
+        return roomRepository.findByIdAndHospitalId(room.getId(), getRequiredHospitalId())
+                .orElseThrow(() -> new ResourceNotFoundException("Room not found with id: " + room.getId()));
     }
 
     private void enforceRoomCapacityForCreate(Room room) {

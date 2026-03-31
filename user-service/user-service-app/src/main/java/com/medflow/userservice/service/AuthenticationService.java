@@ -7,6 +7,7 @@ import com.medflow.userservice.repository.HospitalProfileRepository;
 import com.medflow.userservice.repository.UserRepository;
 import com.medflow.userservice.security.JwtService;
 import com.medflow.userservice.service.integration.HospitalProvisioningClient;
+import com.medflow.userservice.service.integration.dto.StaffJwtInfoResponse;
 import com.medflow.userservice.service.strategy.ProfileStrategyFactory;
 import com.medflow.userservice.service.validation.ValidationService;
 import lombok.RequiredArgsConstructor;
@@ -16,6 +17,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
+import java.util.Map;
 import java.util.UUID;
 
 @Service
@@ -60,7 +63,7 @@ public class AuthenticationService {
         var savedUser = userRepository.save(user);
         patientAccessCodeService.ensureCodeExistsForPatient(savedUser);
 
-        var jwtToken = jwtService.generateToken(savedUser);
+        var jwtToken = generateTokenWithContext(savedUser);
         provisionHospitalForHospitalUser(savedUser, jwtToken);
 
         return AuthenticationResponse.builder()
@@ -98,7 +101,7 @@ public class AuthenticationService {
         user.setLastLoginAt(java.time.LocalDateTime.now());
         userRepository.save(user);
 
-        var jwtToken = jwtService.generateToken(user);
+        var jwtToken = generateTokenWithContext(user);
         return AuthenticationResponse.builder()
                 .token(jwtToken)
                 .provider(user.getProvider())
@@ -118,7 +121,7 @@ public class AuthenticationService {
         user.setLastLoginAt(java.time.LocalDateTime.now());
         userRepository.save(user);
 
-        var jwtToken = jwtService.generateToken(user);
+        var jwtToken = generateTokenWithContext(user);
         return AuthenticationResponse.builder()
                 .token(jwtToken)
                 .provider(user.getProvider())
@@ -152,7 +155,7 @@ public class AuthenticationService {
                 return userRepository.save(newUser);
             });
 
-            var jwtToken = jwtService.generateToken(user);
+            var jwtToken = generateTokenWithContext(user);
             return AuthenticationResponse.builder()
                     .token(jwtToken)
                     .provider(user.getProvider())
@@ -188,7 +191,7 @@ public class AuthenticationService {
         var savedUser = userRepository.save(user);
         patientAccessCodeService.ensureCodeExistsForPatient(savedUser);
 
-        var jwtToken = jwtService.generateToken(savedUser);
+        var jwtToken = generateTokenWithContext(savedUser);
         provisionHospitalForHospitalUser(savedUser, jwtToken);
 
         return AuthenticationResponse.builder()
@@ -206,6 +209,39 @@ public class AuthenticationService {
                     .orElse(null);
             hospitalProvisioningClient.createHospitalForUser(jwtToken, user.getId(), hospitalName);
         }
+    }
+
+    private String generateTokenWithContext(User user) {
+        Map<String, Object> extraClaims = new HashMap<>();
+        extraClaims.put("email", user.getEmail());
+        if (user.getRole() != null) {
+            extraClaims.put("role", user.getRole().name());
+        }
+
+        // Try to get hospitalId from staff info (if staff record exists)
+        UUID hospitalId = null;
+        StaffJwtInfoResponse staffInfo = hospitalProvisioningClient.getStaffInfoByUserId(user.getId());
+        if (staffInfo != null) {
+            if (staffInfo.getRole() != null) {
+                extraClaims.put("staffRole", staffInfo.getRole());
+            }
+            if (staffInfo.getHospitalId() != null) {
+                hospitalId = staffInfo.getHospitalId();
+            }
+        }
+
+        // Fallback: if no staff info, try to get hospitalId directly from
+        // hospital-service
+        if (hospitalId == null) {
+            hospitalId = hospitalProvisioningClient.getHospitalIdByUserId(user.getId());
+        }
+
+        // Add hospitalId to JWT if available
+        if (hospitalId != null) {
+            extraClaims.put("hospitalId", hospitalId.toString());
+        }
+
+        return jwtService.generateToken(extraClaims, user);
     }
 
     private BaseUserRequest mapToRoleRequest(String email, SetupGoogleRequest request) {

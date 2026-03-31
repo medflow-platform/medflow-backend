@@ -11,6 +11,7 @@ import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.mapper.StaffMapper;
 import com.medflow.hospitalservice.repository.RoomRepository;
 import com.medflow.hospitalservice.repository.StaffRepository;
+import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import com.medflow.hospitalservice.service.StaffService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -18,6 +19,7 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
@@ -27,6 +29,7 @@ public class StaffServiceImpl implements StaffService {
 
     private final StaffRepository repository;
     private final RoomRepository roomRepository;
+    private final JwtClaimsExtractor jwtClaimsExtractor;
 
     @Override
     public Staff create(Staff staff) {
@@ -50,8 +53,18 @@ public class StaffServiceImpl implements StaffService {
 
     @Override
     public Staff getById(UUID id) {
-        return repository.findById(id)
+        UUID hospitalId = jwtClaimsExtractor.getHospitalId();
+        if (hospitalId == null) {
+            throw new SecurityException("HospitalId not found in token. Access denied.");
+        }
+
+        return repository.findByIdAndHospitalId(id, hospitalId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff not found with id: " + id));
+    }
+
+    @Override
+    public Optional<Staff> getByUserId(UUID userId) {
+        return repository.findByUserId(userId);
     }
 
     @Override
@@ -90,7 +103,21 @@ public class StaffServiceImpl implements StaffService {
 
     @Override
     public void delete(UUID id) {
-        repository.deleteById(id);
+        UUID hospitalId = jwtClaimsExtractor.getHospitalId();
+        if (hospitalId == null) {
+            throw new SecurityException("HospitalId not found in token. Access denied.");
+        }
+
+        Staff staff = repository.findByIdAndHospitalId(id, hospitalId)
+                .orElseThrow(() -> new ResourceNotFoundException("Staff not found with id: " + id));
+
+        List<Room> assignedRooms = roomRepository.findByResponsibleStaff(staff);
+        if (!assignedRooms.isEmpty()) {
+            assignedRooms.forEach(room -> room.setResponsibleStaff(null));
+            roomRepository.saveAll(assignedRooms);
+        }
+
+        repository.delete(staff);
     }
 
     @Override
@@ -174,5 +201,12 @@ public class StaffServiceImpl implements StaffService {
 
         targetRooms.forEach(room -> room.setResponsibleStaff(staff));
         return roomRepository.saveAll(targetRooms);
+    }
+
+    @Override
+    public List<Room> getRoomsForCurrentStaff(UUID userId) {
+        return repository.findByUserId(userId)
+                .map(staff -> roomRepository.findByResponsibleStaff(staff))
+                .orElse(List.of());
     }
 }

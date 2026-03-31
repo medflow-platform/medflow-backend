@@ -6,6 +6,7 @@ import com.medflow.hospitalservice.entity.Department;
 import com.medflow.hospitalservice.entity.Floor;
 import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.mapper.RoomMapper;
+import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import com.medflow.hospitalservice.service.DepartmentService;
 import com.medflow.hospitalservice.service.FloorService;
 import com.medflow.hospitalservice.service.HospitalService;
@@ -14,7 +15,6 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -30,17 +30,18 @@ public class RoomController {
     private final HospitalService hospitalService;
     private final DepartmentService departmentService;
     private final FloorService floorService;
+    private final JwtClaimsExtractor jwtClaimsExtractor;
 
-    private UUID getAuthenticatedUserId() {
-        String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        return UUID.fromString(userIdStr);
+    private Hospital getAuthenticatedHospital() {
+        UUID hospitalId = jwtClaimsExtractor.getRequiredHospitalId();
+        return hospitalService.getById(hospitalId);
     }
 
     @PostMapping
     public ResponseEntity<RoomResponse> create(@Valid @RequestBody RoomRequest request) {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Hospital hospital = getAuthenticatedHospital();
         Department department = departmentService.getByIdAndHospital(request.getDepartmentId(), hospital);
-        Floor floor = floorService.getById(request.getFloorId());
+        Floor floor = floorService.getByIdAndHospital(request.getFloorId(), hospital);
 
         RoomResponse response = RoomMapper.toResponse(
                 roomService.create(RoomMapper.toEntity(request, hospital, department, floor)));
@@ -49,21 +50,26 @@ public class RoomController {
 
     @GetMapping
     public ResponseEntity<List<RoomResponse>> getAll() {
-        List<RoomResponse> response = roomService.getAll().stream()
+        Hospital hospital = getAuthenticatedHospital();
+        List<RoomResponse> response = roomService.getByHospital(hospital).stream()
                 .map(RoomMapper::toResponse)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);
     }
 
-    @GetMapping("/{id}")
-    public ResponseEntity<RoomResponse> getById(@PathVariable UUID id) {
-        RoomResponse response = RoomMapper.toResponse(roomService.getById(id));
+    @GetMapping("/floor/{floorId}")
+    public ResponseEntity<List<RoomResponse>> getByFloor(@PathVariable UUID floorId) {
+        Hospital hospital = getAuthenticatedHospital();
+        Floor floor = floorService.getByIdAndHospital(floorId, hospital);
+        List<RoomResponse> response = roomService.getByFloor(floor).stream()
+                .map(RoomMapper::toResponse)
+                .collect(Collectors.toList());
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/me")
     public ResponseEntity<List<RoomResponse>> getMyRooms() {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Hospital hospital = getAuthenticatedHospital();
         List<RoomResponse> response = roomService.getByHospital(hospital).stream()
                 .map(RoomMapper::toResponse)
                 .collect(Collectors.toList());
@@ -72,9 +78,9 @@ public class RoomController {
 
     @PutMapping("/{id}")
     public ResponseEntity<RoomResponse> update(@PathVariable UUID id, @Valid @RequestBody RoomRequest request) {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Hospital hospital = getAuthenticatedHospital();
         Department department = departmentService.getByIdAndHospital(request.getDepartmentId(), hospital);
-        Floor floor = floorService.getById(request.getFloorId());
+        Floor floor = floorService.getByIdAndHospital(request.getFloorId(), hospital);
 
         RoomResponse response = RoomMapper.toResponse(
                 roomService.update(id, RoomMapper.toEntity(request, hospital, department, floor)));
