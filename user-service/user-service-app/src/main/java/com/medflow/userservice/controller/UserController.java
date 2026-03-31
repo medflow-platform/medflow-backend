@@ -7,7 +7,9 @@ import com.medflow.userservice.dto.DoctorUserResponse;
 import com.medflow.userservice.dto.CreateStaffAccountRequest;
 import com.medflow.userservice.dto.CreateStaffAccountResponse;
 import com.medflow.userservice.dto.InternalUserEmailUpdateRequest;
+import com.medflow.userservice.dto.DoctorUserResponse;
 import com.medflow.userservice.dto.OnUpdate;
+import com.medflow.userservice.entity.Role;
 import com.medflow.userservice.entity.User;
 import com.medflow.userservice.entity.UserStatus;
 import com.medflow.userservice.service.PatientAccessCodeService;
@@ -33,6 +35,13 @@ public class UserController {
     private final UserService userService;
     private final PatientAccessCodeService patientAccessCodeService;
     private final UserRepository userRepository;
+
+    @GetMapping(params = "role")
+    public ResponseEntity<List<DoctorUserResponse>> getUsersByRole(
+            @RequestParam Role role,
+            @RequestParam(required = false) UserStatus status) {
+        return ResponseEntity.ok(userService.getDoctors(role, status));
+    }
 
     @GetMapping("/me")
     public ResponseEntity<BaseUserResponse> me(@AuthenticationPrincipal User user) {

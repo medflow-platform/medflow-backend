@@ -84,6 +84,21 @@ public class UserService {
         return userRepository.save(user).getEmail();
     }
 
+    public List<DoctorUserResponse> getDoctors(Role role, UserStatus status) {
+        if (role != Role.DOCTOR) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only role=DOCTOR is supported for listing");
+        }
+
+        List<User> users = status == null
+                ? userRepository.findByRole(role)
+                : userRepository.findByRoleAndStatus(role, status);
+
+        return users.stream()
+                .filter(user -> user.getDoctorProfile() != null)
+            .map(this::toDoctorUserResponse)
+                .toList();
+    }
+
     public BaseUserResponse getPatientProfile(UUID id) {
         User user = findUserById(id);
         if (user.getRole() != Role.PATIENT) {
@@ -301,6 +316,7 @@ public class UserService {
                 .build();
     }
 
+
     @Transactional
     public BaseUserResponse updateCurrentUserProfile(User currentUser, BaseUserRequest request) {
         // Always work on a managed entity to ensure nested profile updates are
@@ -427,4 +443,31 @@ public class UserService {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with ID: " + id));
     }
+
+    /*private DoctorUserResponse toDoctorUserResponse(User user) {
+        DoctorProfile profile = user.getDoctorProfile();
+        return DoctorUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .firstName(profile.getFirstName())
+                .lastName(profile.getLastName())
+                .specialization(profile.getSpecialization())
+                .licenseNumber(profile.getLicenseNumber())
+                .yearsOfExperience(profile.getYearsOfExperience())
+                .consultationFee(profile.getConsultationFee())
+                .biography(profile.getBiography())
+                .hospitalId(profile.getHospitalId())
+                .availabilitySchedule(profile.getAvailabilitySchedule())
+                .isverifiedByAdmin(profile.getIsverifiedByAdmin())
+                .build();
+    }*/
 }
