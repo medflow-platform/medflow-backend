@@ -12,8 +12,8 @@ public class DeliveryAgentValidator implements RegistrationValidator {
     public void validate(BaseUserRequest request) {
         DeliveryAgentRequest req = (DeliveryAgentRequest) request;
 
-        if (req.getPhone() == null) {
-            throw new IllegalArgumentException("Phone is required for delivery agent");
+        if (req.getVehicleType() == null) {
+            throw new IllegalArgumentException("VehicleType is required for delivery agent");
         }
     }
 

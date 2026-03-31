@@ -14,9 +14,9 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 public class DeliveryAgentRequest extends BaseUserRequest {
 
-    @NotBlank(message = "Name is required")
-    private String name;
+    @NotBlank(message = "deliveryName is required")
+    private String deliveryName;
 
-    @NotBlank(message = "Phone is required")
-    private String phone;
+    @NotBlank(message = "vehicleType is required")
+    private String vehicleType;
 }

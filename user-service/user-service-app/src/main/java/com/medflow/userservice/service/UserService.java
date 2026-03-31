@@ -296,8 +296,8 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
-                .name(profile.getName())
-                .phone(profile.getPhone())
+                .deliveryName(profile.getDeliveryName())
+                .vehicleType(profile.getVehicleType())
                 .build();
     }
 
