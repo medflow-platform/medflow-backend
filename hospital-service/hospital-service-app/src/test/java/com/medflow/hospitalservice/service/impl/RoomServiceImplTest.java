@@ -5,6 +5,7 @@ import com.medflow.hospitalservice.entity.enums.RoomType;
 import com.medflow.hospitalservice.exception.BadRequestException;
 import com.medflow.hospitalservice.repository.BedRepository;
 import com.medflow.hospitalservice.repository.RoomRepository;
+import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.mockito.InjectMocks;
@@ -23,6 +24,9 @@ class RoomServiceImplTest {
 
     @Mock
     private BedRepository bedRepository;
+
+    @Mock
+    private JwtClaimsExtractor jwtClaimsExtractor;
 
     @InjectMocks
     private RoomServiceImpl roomService;
@@ -55,10 +59,12 @@ class RoomServiceImplTest {
     @Test
     void update_ToTypeWithFewerBedsThanCurrent_ThrowsException() {
         UUID roomId = UUID.randomUUID();
+        UUID hospitalId = UUID.randomUUID();
         Room existing = Room.builder().id(roomId).type(RoomType.Normal).capacity(3).build();
         Room updateRequest = Room.builder().type(RoomType.ICU).capacity(1).build();
 
-        when(repository.findById(roomId)).thenReturn(java.util.Optional.of(existing));
+        when(jwtClaimsExtractor.getHospitalId()).thenReturn(hospitalId);
+        when(repository.findByIdAndHospitalId(roomId, hospitalId)).thenReturn(java.util.Optional.of(existing));
         when(bedRepository.countByRoom(existing)).thenReturn(2L); // 2 beds currently
 
         assertThrows(BadRequestException.class, () -> roomService.update(roomId, updateRequest));

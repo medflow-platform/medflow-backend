@@ -215,14 +215,27 @@ public class AuthenticationService {
             extraClaims.put("role", user.getRole().name());
         }
 
+        // Try to get hospitalId from staff info (if staff record exists)
+        UUID hospitalId = null;
         StaffJwtInfoResponse staffInfo = hospitalProvisioningClient.getStaffInfoByUserId(user.getId());
         if (staffInfo != null) {
             if (staffInfo.getRole() != null) {
                 extraClaims.put("staffRole", staffInfo.getRole());
             }
             if (staffInfo.getHospitalId() != null) {
-                extraClaims.put("hospitalId", staffInfo.getHospitalId().toString());
+                hospitalId = staffInfo.getHospitalId();
             }
+        }
+
+        // Fallback: if no staff info, try to get hospitalId directly from
+        // hospital-service
+        if (hospitalId == null) {
+            hospitalId = hospitalProvisioningClient.getHospitalIdByUserId(user.getId());
+        }
+
+        // Add hospitalId to JWT if available
+        if (hospitalId != null) {
+            extraClaims.put("hospitalId", hospitalId.toString());
         }
 
         return jwtService.generateToken(extraClaims, user);

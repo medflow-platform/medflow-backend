@@ -13,6 +13,7 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.UUID;
+import java.util.Map;
 
 @Component
 @RequiredArgsConstructor
@@ -83,5 +84,24 @@ public class UserProvisioningClient {
         } catch (Exception e) {
             return null;
         }
+    }
+
+    public void updateUserEmail(UUID userId, String email) {
+        if (userId == null || email == null || email.isBlank()) {
+            return;
+        }
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.setContentType(MediaType.APPLICATION_JSON);
+
+        HttpEntity<Map<String, String>> entity = new HttpEntity<>(
+                Map.of("email", email.trim().toLowerCase()),
+                headers);
+
+        restTemplate.exchange(
+                resolvedUserServiceBaseUrl() + "/api/v1/users/internal/" + userId + "/email",
+                HttpMethod.PUT,
+                entity,
+                Void.class);
     }
 }

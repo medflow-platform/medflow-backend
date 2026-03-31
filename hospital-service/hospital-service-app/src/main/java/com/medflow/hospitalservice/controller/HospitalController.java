@@ -5,6 +5,7 @@ import com.medflow.hospitalservice.dto.HospitalProvisionRequest;
 import com.medflow.hospitalservice.dto.HospitalResponse;
 import com.medflow.hospitalservice.mapper.HospitalMapper;
 import com.medflow.hospitalservice.security.AdminAuthorization;
+import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import com.medflow.hospitalservice.service.HospitalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -26,10 +27,16 @@ import java.util.stream.Collectors;
 public class HospitalController {
 
     private final HospitalService hospitalService;
+    private final JwtClaimsExtractor jwtClaimsExtractor;
 
     private UUID getAuthenticatedUserId() {
         String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         return UUID.fromString(userIdStr);
+    }
+
+    private com.medflow.hospitalservice.entity.Hospital getAuthenticatedHospital() {
+        UUID hospitalId = jwtClaimsExtractor.getRequiredHospitalId();
+        return hospitalService.getById(hospitalId);
     }
 
     @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
@@ -52,15 +59,14 @@ public class HospitalController {
     @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @GetMapping
     public ResponseEntity<List<HospitalResponse>> getAll() {
-        HospitalResponse response = HospitalMapper.toResponse(hospitalService.findByUserId(getAuthenticatedUserId()));
+        HospitalResponse response = HospitalMapper.toResponse(getAuthenticatedHospital());
         return ResponseEntity.ok(List.of(response));
     }
 
     @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @GetMapping("/{id}")
     public ResponseEntity<HospitalResponse> getById(@PathVariable UUID id) {
-        HospitalResponse ownHospital = HospitalMapper
-                .toResponse(hospitalService.findByUserId(getAuthenticatedUserId()));
+        HospitalResponse ownHospital = HospitalMapper.toResponse(getAuthenticatedHospital());
         if (!ownHospital.getId().equals(id)) {
             return ResponseEntity.notFound().build();
         }
@@ -71,7 +77,7 @@ public class HospitalController {
     @PutMapping("/{id}")
     public ResponseEntity<HospitalResponse> update(@PathVariable UUID id, @Valid @RequestBody HospitalRequest request) {
         UUID userId = getAuthenticatedUserId();
-        HospitalResponse ownHospital = HospitalMapper.toResponse(hospitalService.findByUserId(userId));
+        HospitalResponse ownHospital = HospitalMapper.toResponse(getAuthenticatedHospital());
         if (!ownHospital.getId().equals(id)) {
             return ResponseEntity.notFound().build();
         }
@@ -83,12 +89,21 @@ public class HospitalController {
     @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        HospitalResponse ownHospital = HospitalMapper
-                .toResponse(hospitalService.findByUserId(getAuthenticatedUserId()));
+        HospitalResponse ownHospital = HospitalMapper.toResponse(getAuthenticatedHospital());
         if (!ownHospital.getId().equals(id)) {
             return ResponseEntity.notFound().build();
         }
         hospitalService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    // TODO(security): This internal endpoint is intentionally kept
+    // behavior-compatible for now.
+    // Restrict with service-to-service authentication in a dedicated hardening
+    // pass.
+    @GetMapping("/internal/by-user/{userId}")
+    public ResponseEntity<UUID> getHospitalIdByUserId(@PathVariable UUID userId) {
+        var hospital = hospitalService.findByUserId(userId);
+        return ResponseEntity.ok(hospital.getId());
     }
 }

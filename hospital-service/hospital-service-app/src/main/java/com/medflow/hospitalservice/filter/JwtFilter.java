@@ -1,5 +1,6 @@
 package com.medflow.hospitalservice.filter;
 
+import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import com.medflow.hospitalservice.security.JwtUtil;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
@@ -16,12 +17,14 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
 public class JwtFilter extends OncePerRequestFilter {
 
     private final JwtUtil jwtUtil;
+    private final JwtClaimsExtractor jwtClaimsExtractor;
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain)
@@ -43,8 +46,8 @@ public class JwtFilter extends OncePerRequestFilter {
             userId = jwtUtil.extractUserId(jwt);
             systemRole = jwtUtil.extractRole(jwt);
             staffRole = jwtUtil.extractClaim(jwt, claims -> (String) claims.get("staffRole"));
-            String hospitalId = jwtUtil.extractClaim(jwt, claims -> (String) claims.get("hospitalId"));
-            request.setAttribute("hospitalId", hospitalId);
+            UUID hospitalId = jwtClaimsExtractor.extractHospitalId(jwt);
+            request.setAttribute("hospitalId", hospitalId != null ? hospitalId.toString() : null);
 
             if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 List<SimpleGrantedAuthority> authorities = new ArrayList<>();

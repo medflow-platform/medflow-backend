@@ -4,6 +4,7 @@ import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.dto.BaseUserResponse;
 import com.medflow.userservice.dto.CreateStaffAccountRequest;
 import com.medflow.userservice.dto.CreateStaffAccountResponse;
+import com.medflow.userservice.dto.InternalUserEmailUpdateRequest;
 import com.medflow.userservice.dto.OnUpdate;
 import com.medflow.userservice.entity.User;
 import com.medflow.userservice.entity.UserStatus;
@@ -99,5 +100,18 @@ public class UserController {
     public ResponseEntity<Void> deleteInternalUser(@PathVariable UUID id) {
         userService.deleteInternalUser(id);
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/internal/{id}/email")
+    public ResponseEntity<?> updateInternalUserEmail(
+            @PathVariable UUID id,
+            @Validated @RequestBody InternalUserEmailUpdateRequest request) {
+        String updatedEmail = userService.updateInternalUserEmail(id, request.getEmail());
+        return ResponseEntity.ok(new java.util.LinkedHashMap<String, Object>() {
+            {
+                put("id", id);
+                put("email", updatedEmail);
+            }
+        });
     }
 }

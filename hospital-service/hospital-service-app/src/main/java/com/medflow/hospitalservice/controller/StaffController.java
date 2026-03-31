@@ -18,6 +18,7 @@ import com.medflow.hospitalservice.service.StaffService;
 import com.medflow.hospitalservice.service.integration.UserProvisioningClient;
 import com.medflow.hospitalservice.dto.integration.UserInfoResponse;
 import com.medflow.hospitalservice.security.AdminAuthorization;
+import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -41,17 +42,24 @@ public class StaffController {
     private final DepartmentService departmentService;
     private final AdminStaffProvisioningService adminStaffProvisioningService;
     private final UserProvisioningClient userProvisioningClient;
+    private final JwtClaimsExtractor jwtClaimsExtractor;
 
     private UUID getAuthenticatedUserId() {
         String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
         return UUID.fromString(userIdStr);
     }
 
+    private Hospital getAuthenticatedHospital() {
+        UUID hospitalId = jwtClaimsExtractor.getRequiredHospitalId();
+        return hospitalService.getById(hospitalId);
+    }
+
     @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @PostMapping
     public ResponseEntity<StaffResponse> create(@Valid @RequestBody StaffRequest request) {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
-        Department department = request.getDepartmentId() != null ? departmentService.getById(request.getDepartmentId())
+        Hospital hospital = getAuthenticatedHospital();
+        Department department = request.getDepartmentId() != null
+                ? departmentService.getByIdAndHospital(request.getDepartmentId(), hospital)
                 : null;
 
         StaffResponse response = StaffMapper.toResponse(
@@ -64,7 +72,7 @@ public class StaffController {
     public ResponseEntity<AdminCreateStaffResponse> createByAdmin(
             @Valid @RequestBody AdminCreateStaffRequest request,
             HttpServletRequest httpRequest) {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Hospital hospital = getAuthenticatedHospital();
         String authorizationHeader = httpRequest.getHeader("Authorization");
 
         AdminCreateStaffResponse response = adminStaffProvisioningService.createStaffWithUser(
@@ -78,9 +86,10 @@ public class StaffController {
     @PreAuthorize("hasAnyRole('STAFF_ADMIN','HOSPITAL','DOCTOR','NURSE')")
     @GetMapping
     public ResponseEntity<List<StaffResponse>> getAll() {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Hospital hospital = getAuthenticatedHospital();
         List<StaffResponse> response = staffService.getByHospital(hospital).stream()
                 .map(StaffMapper::toResponse)
+                .map(this::enrichStaffResponseWithUserInfo)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);
     }
@@ -88,10 +97,14 @@ public class StaffController {
     @PreAuthorize("hasAnyRole('STAFF_ADMIN','HOSPITAL','DOCTOR','NURSE')")
     @GetMapping("/{id}")
     public ResponseEntity<StaffResponse> getById(@PathVariable UUID id) {
-        StaffResponse response = StaffMapper.toResponse(staffService.getById(id));
+        StaffResponse response = enrichStaffResponseWithUserInfo(StaffMapper.toResponse(staffService.getById(id)));
         return ResponseEntity.ok(response);
     }
 
+    // TODO(security): This internal endpoint is intentionally kept
+    // behavior-compatible for now.
+    // Restrict with service-to-service authentication in a dedicated hardening
+    // pass.
     @GetMapping("/internal/by-user/{userId}")
     public ResponseEntity<StaffJwtInfoResponse> getByUserId(@PathVariable UUID userId) {
         return staffService.getByUserId(userId)
@@ -106,31 +119,22 @@ public class StaffController {
     @PreAuthorize("hasAnyRole('STAFF_ADMIN','HOSPITAL','DOCTOR','NURSE')")
     @GetMapping("/{id}/detail")
     public ResponseEntity<StaffDetailResponse> getDetail(@PathVariable UUID id) {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
-        return ResponseEntity.ok(staffService.getDetail(id, hospital));
+        Hospital hospital = getAuthenticatedHospital();
+        StaffDetailResponse detail = staffService.getDetail(id, hospital);
+        if (detail != null && detail.getStaff() != null) {
+            detail.setStaff(enrichStaffResponseWithUserInfo(detail.getStaff()));
+        }
+        return ResponseEntity.ok(detail);
     }
 
     @PreAuthorize("hasAnyRole('STAFF_ADMIN','HOSPITAL','DOCTOR','NURSE')")
     @GetMapping("/me")
     public ResponseEntity<List<StaffResponse>> getMyStaff() {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Hospital hospital = getAuthenticatedHospital();
         List<StaffResponse> response = staffService.getByHospital(hospital).stream()
                 .map(staff -> {
                     StaffResponse staffResponse = StaffMapper.toResponse(staff);
-                    // Enrich with user info if firstName/lastName are empty
-                    if ((staffResponse.getFirstName() == null || staffResponse.getFirstName().isBlank()) &&
-                            (staffResponse.getLastName() == null || staffResponse.getLastName().isBlank())) {
-                        try {
-                            UserInfoResponse userInfo = userProvisioningClient.getUserInfo(staff.getUserId());
-                            if (userInfo != null) {
-                                staffResponse.setFirstName(userInfo.getFirstName());
-                                staffResponse.setLastName(userInfo.getLastName());
-                            }
-                        } catch (Exception e) {
-                            // Log but continue - user service might not be available
-                        }
-                    }
-                    return staffResponse;
+                    return enrichStaffResponseWithUserInfo(staffResponse);
                 })
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);
@@ -139,14 +143,18 @@ public class StaffController {
     @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @PutMapping("/{id}")
     public ResponseEntity<StaffResponse> update(@PathVariable UUID id, @Valid @RequestBody StaffRequest request) {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Hospital hospital = getAuthenticatedHospital();
         Department department = request.getDepartmentId() != null
                 ? departmentService.getByIdAndHospital(request.getDepartmentId(), hospital)
                 : null;
 
+        if (request.getEmail() != null && !request.getEmail().isBlank()) {
+            userProvisioningClient.updateUserEmail(request.getUserId(), request.getEmail());
+        }
+
         StaffResponse response = StaffMapper.toResponse(
                 staffService.update(id, StaffMapper.toEntity(request, hospital, department), hospital));
-        return ResponseEntity.ok(response);
+        return ResponseEntity.ok(enrichStaffResponseWithUserInfo(response));
     }
 
     @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
@@ -154,7 +162,7 @@ public class StaffController {
     public ResponseEntity<List<com.medflow.hospitalservice.dto.RoomResponse>> assignRooms(
             @PathVariable UUID id,
             @Valid @RequestBody StaffRoomAssignmentRequest request) {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Hospital hospital = getAuthenticatedHospital();
 
         return ResponseEntity.ok(staffService.assignRooms(id, hospital, request.getRoomIds())
                 .stream()
@@ -165,7 +173,7 @@ public class StaffController {
     @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Hospital hospital = getAuthenticatedHospital();
         staffService.delete(id, hospital);
         return ResponseEntity.noContent().build();
     }
@@ -188,5 +196,36 @@ public class StaffController {
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(response);
+    }
+
+    private StaffResponse enrichStaffResponseWithUserInfo(StaffResponse staffResponse) {
+        if (staffResponse == null || staffResponse.getUserId() == null) {
+            return staffResponse;
+        }
+
+        try {
+            UserInfoResponse userInfo = userProvisioningClient.getUserInfo(staffResponse.getUserId());
+            if (userInfo == null) {
+                return staffResponse;
+            }
+
+            if (userInfo.getEmail() != null && !userInfo.getEmail().isBlank()) {
+                staffResponse.setEmail(userInfo.getEmail());
+            }
+
+            if ((staffResponse.getFirstName() == null || staffResponse.getFirstName().isBlank())
+                    && userInfo.getFirstName() != null && !userInfo.getFirstName().isBlank()) {
+                staffResponse.setFirstName(userInfo.getFirstName());
+            }
+
+            if ((staffResponse.getLastName() == null || staffResponse.getLastName().isBlank())
+                    && userInfo.getLastName() != null && !userInfo.getLastName().isBlank()) {
+                staffResponse.setLastName(userInfo.getLastName());
+            }
+        } catch (Exception ignored) {
+            // Keep staff response even when user-service enrichment is unavailable.
+        }
+
+        return staffResponse;
     }
 }

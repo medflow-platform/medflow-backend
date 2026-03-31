@@ -64,4 +64,22 @@ public class HospitalProvisioningClient {
             return null;
         }
     }
+
+    public UUID getHospitalIdByUserId(UUID userId) {
+        String url = hospitalServiceBaseUrl + "/api/hospitals/internal/by-user/" + userId;
+
+        try {
+            ResponseEntity<UUID> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    HttpEntity.EMPTY,
+                    UUID.class);
+            return response.getBody();
+        } catch (HttpClientErrorException.NotFound ex) {
+            return null;
+        } catch (RestClientException ex) {
+            log.debug("Unable to fetch hospital ID for userId={}: {}", userId, ex.getMessage());
+            return null;
+        }
+    }
 }

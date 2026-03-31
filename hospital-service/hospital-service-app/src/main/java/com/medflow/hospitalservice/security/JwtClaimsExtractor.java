@@ -14,22 +14,39 @@ public class JwtClaimsExtractor {
 
     private final JwtUtil jwtUtil;
 
+    private static final String HOSPITAL_ROLE = "HOSPITAL";
+
     public UUID getHospitalId() {
         String token = getTokenFromRequest();
-        if (token == null) {
+        return extractHospitalId(token);
+    }
+
+    public UUID getRequiredHospitalId() {
+        UUID hospitalId = getHospitalId();
+        if (hospitalId == null) {
+            throw new SecurityException("HospitalId not found in token. Access denied.");
+        }
+        return hospitalId;
+    }
+
+    public UUID extractHospitalId(String token) {
+        if (token == null || token.isBlank()) {
             return null;
         }
 
-        String hospitalIdStr = jwtUtil.extractClaim(token, claims -> (String) claims.get("hospitalId"));
-        if (hospitalIdStr == null || hospitalIdStr.isBlank()) {
-            return null;
+        UUID claimHospitalId = parseUuid(jwtUtil.extractClaim(token, claims -> (String) claims.get("hospitalId")));
+        if (claimHospitalId != null) {
+            return claimHospitalId;
         }
 
-        try {
-            return UUID.fromString(hospitalIdStr);
-        } catch (IllegalArgumentException e) {
-            return null;
+        // Backward compatibility fallback:
+        // Some legacy HOSPITAL tokens used sub for tenant context.
+        String role = jwtUtil.extractRole(token);
+        if (HOSPITAL_ROLE.equalsIgnoreCase(role)) {
+            return parseUuid(jwtUtil.extractUserId(token));
         }
+
+        return null;
     }
 
     public UUID getUserId() {
@@ -89,6 +106,18 @@ public class JwtClaimsExtractor {
     public boolean hasSystemRole(String role) {
         String userRole = getSystemRole();
         return userRole != null && userRole.equals(role);
+    }
+
+    private UUID parseUuid(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+
+        try {
+            return UUID.fromString(value);
+        } catch (IllegalArgumentException e) {
+            return null;
+        }
     }
 
     private String getTokenFromRequest() {
