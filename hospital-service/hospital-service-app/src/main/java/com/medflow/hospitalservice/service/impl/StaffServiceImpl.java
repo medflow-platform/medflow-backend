@@ -13,8 +13,12 @@ import com.medflow.hospitalservice.repository.RoomRepository;
 import com.medflow.hospitalservice.repository.StaffRepository;
 import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import com.medflow.hospitalservice.service.StaffService;
+import com.medflow.hospitalservice.service.integration.UserProvisioningClient;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.client.RestClientException;
 
 import java.util.ArrayList;
 import java.util.LinkedHashSet;
@@ -23,6 +27,7 @@ import java.util.Optional;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class StaffServiceImpl implements StaffService {
@@ -30,6 +35,8 @@ public class StaffServiceImpl implements StaffService {
     private final StaffRepository repository;
     private final RoomRepository roomRepository;
     private final JwtClaimsExtractor jwtClaimsExtractor;
+    private final UserProvisioningClient userProvisioningClient;
+    private final TransactionTemplate transactionTemplate;
 
     @Override
     public Staff create(Staff staff) {
@@ -108,29 +115,28 @@ public class StaffServiceImpl implements StaffService {
             throw new SecurityException("HospitalId not found in token. Access denied.");
         }
 
-        Staff staff = repository.findByIdAndHospitalId(id, hospitalId)
-                .orElseThrow(() -> new ResourceNotFoundException("Staff not found with id: " + id));
+        UUID userId = transactionTemplate.execute(status -> {
+            Staff staff = repository.findByIdAndHospitalId(id, hospitalId)
+                    .orElseThrow(() -> new ResourceNotFoundException("Staff not found with id: " + id));
+            return deleteStaffWithCleanup(staff);
+        });
 
-        List<Room> assignedRooms = roomRepository.findByResponsibleStaff(staff);
-        if (!assignedRooms.isEmpty()) {
-            assignedRooms.forEach(room -> room.setResponsibleStaff(null));
-            roomRepository.saveAll(assignedRooms);
-        }
-
-        repository.delete(staff);
+        deleteUserAfterStaffCommit(userId, null);
     }
 
     @Override
     public void delete(UUID id, Hospital hospital) {
-        Staff staff = getByIdAndHospital(id, hospital);
+        delete(id, hospital, null);
+    }
 
-        List<Room> assignedRooms = roomRepository.findByResponsibleStaff(staff);
-        if (!assignedRooms.isEmpty()) {
-            assignedRooms.forEach(room -> room.setResponsibleStaff(null));
-            roomRepository.saveAll(assignedRooms);
-        }
+    @Override
+    public void delete(UUID id, Hospital hospital, String authorizationHeader) {
+        UUID userId = transactionTemplate.execute(status -> {
+            Staff staff = getByIdAndHospital(id, hospital);
+            return deleteStaffWithCleanup(staff);
+        });
 
-        repository.delete(staff);
+        deleteUserAfterStaffCommit(userId, authorizationHeader);
     }
 
     @Override
@@ -208,5 +214,50 @@ public class StaffServiceImpl implements StaffService {
         return repository.findByUserId(userId)
                 .map(staff -> roomRepository.findByResponsibleStaff(staff))
                 .orElse(List.of());
+    }
+
+    /**
+     * Private helper method to delete staff with cleanup of room assignments and
+     * user account.
+     * Performs room reassignment within transaction, then attempts user-service
+     * deletion asynchronously.
+     */
+    private UUID deleteStaffWithCleanup(Staff staff) {
+        UUID staffId = staff.getId();
+        UUID userId = staff.getUserId();
+
+        log.info("Starting deletion of staff: {} (userId: {})", staffId, userId);
+
+        List<Room> assignedRooms = roomRepository.findByResponsibleStaff(staff);
+        if (!assignedRooms.isEmpty()) {
+            log.info("Removing staff {} from {} room(s)", staffId, assignedRooms.size());
+            assignedRooms.forEach(room -> room.setResponsibleStaff(null));
+            roomRepository.saveAll(assignedRooms);
+        }
+
+        repository.delete(staff);
+        log.info("Successfully deleted staff: {} and cleaned up room assignments", staffId);
+        return userId;
+    }
+
+    /**
+     * Attempt to delete user account from user-service.
+     * Errors are logged but do NOT rollback staff deletion (asymmetric tolerance).
+     */
+    private void deleteUserAfterStaffCommit(UUID userId, String authorizationHeader) {
+        if (userId == null) {
+            log.warn("UserId is null, skipping user-service deletion");
+            return;
+        }
+
+        try {
+            log.info("Deleting user {} from user-service", userId);
+            userProvisioningClient.deleteUser(authorizationHeader, userId);
+            log.info("User {} deleted successfully", userId);
+        } catch (RestClientException e) {
+            log.error("Failed to delete user {}", userId, e);
+        } catch (Exception e) {
+            log.error("Failed to delete user {}", userId, e);
+        }
     }
 }

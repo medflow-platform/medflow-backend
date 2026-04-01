@@ -33,6 +33,8 @@ public interface StaffService {
 
     void delete(UUID id, Hospital hospital);
 
+    void delete(UUID id, Hospital hospital, String authorizationHeader);
+
     StaffDetailResponse getDetail(UUID id, Hospital hospital);
 
     List<Room> assignRooms(UUID id, Hospital hospital, List<UUID> roomIds);

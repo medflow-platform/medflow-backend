@@ -172,9 +172,10 @@ public class StaffController {
 
     @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable UUID id) {
+    public ResponseEntity<Void> delete(@PathVariable UUID id, HttpServletRequest request) {
         Hospital hospital = getAuthenticatedHospital();
-        staffService.delete(id, hospital);
+        String authorizationHeader = request.getHeader("Authorization");
+        staffService.delete(id, hospital, authorizationHeader);
         return ResponseEntity.noContent().build();
     }
 

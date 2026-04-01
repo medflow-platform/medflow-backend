@@ -24,7 +24,7 @@ public class RoomRequest {
     private String roomNumber;
 
     @NotNull(message = "Capacity is required")
-    @Min(value = 1, message = "Capacity must be at least 1")
+    @Min(value = 0, message = "Capacity must be at least 0")
     private Integer capacity;
 
     @NotNull(message = "Room type is required")
