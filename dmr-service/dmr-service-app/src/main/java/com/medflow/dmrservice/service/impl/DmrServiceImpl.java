@@ -29,8 +29,8 @@ public class DmrServiceImpl implements DmrService {
     private final MedicalCaseRepository medicalCaseRepository;
     private final CaseMemberRepository caseMemberRepository;
     private final ConsultationRepository consultationRepository;
-    private final ImagingRequestRepository imagingRequestRepository;
-    private final ImagingResultRepository imagingResultRepository;
+    private final LabRequestRepository labRequestRepository;
+    private final LabResultRepository labResultRepository;
     private final PrescriptionRepository prescriptionRepository;
     private final DosageRepository dosageRepository;
     private final MedicineRepository medicineRepository;
@@ -155,8 +155,8 @@ public class DmrServiceImpl implements DmrService {
         }
 
         consultationRepository.deleteByMedicalCaseId(medicalCaseId);
-        imagingResultRepository.deleteByMedicalCaseId(medicalCaseId);
-        imagingRequestRepository.deleteByMedicalCaseId(medicalCaseId);
+        labResultRepository.deleteByMedicalCaseId(medicalCaseId);
+        labRequestRepository.deleteByMedicalCaseId(medicalCaseId);
         prescriptionRepository.deleteByMedicalCaseId(medicalCaseId);
         caseMemberRepository.deleteByMedicalCaseId(medicalCaseId);
         medicalCaseRepository.delete(medicalCase);
@@ -199,26 +199,32 @@ public class DmrServiceImpl implements DmrService {
                     .build())
             );
 
-            imagingRequestRepository.findByMedicalCaseIdOrderByCreatedAtAsc(medicalCaseId).forEach(request ->
+            labRequestRepository.findByMedicalCaseIdOrderByCreatedAtAsc(medicalCaseId).forEach(request ->
                 details.add(MedicalCaseDetailItemResponse.builder()
                     .id(request.getId())
-                    .doctorId(request.getDoctorId())
-                    .type("imaging_request")
-                    .name(request.getImagingType())
-                    .involvedPersonnel("Doctor " + request.getDoctorId())
+                    .doctorId(request.getMedicalCase().getDoctorId())
+                    .laboId(request.getLaboId())
+                    .type("lab_request")
+                    .status(request.getStatus() != null ? request.getStatus().name() : LabRequestStatus.CREATED.name())
+                    .name(request.getTestType())
+                    .involvedPersonnel(request.getLaboId() != null ? "Laboratory " + request.getLaboId() : "Awaiting laboratory assignment")
                     .additionalInfo(request.getNotes())
                     .date(request.getCreatedAt())
                     .build())
             );
 
-            imagingResultRepository.findByMedicalCaseIdOrderByResultDateAsc(medicalCaseId).forEach(result ->
+            labResultRepository.findByMedicalCaseIdOrderByResultDateAsc(medicalCaseId).forEach(result ->
                 details.add(MedicalCaseDetailItemResponse.builder()
                     .id(result.getId())
-                    .doctorId(result.getDoctorId())
-                    .type("imaging_results")
-                    .name("Imaging Result")
-                    .involvedPersonnel("Doctor " + result.getDoctorId())
+                    .doctorId(result.getLaboId())
+                    .laboId(result.getLaboId())
+                    .labRequestId(result.getLabRequest().getId())
+                    .type("lab_results")
+                    .status(LabRequestStatus.COMPLETED.name())
+                    .name("Lab Result")
+                    .involvedPersonnel("Laboratory " + result.getLaboId())
                     .additionalInfo(result.getResultText())
+                    .fileUrl(result.getResultFileUrl())
                     .date(result.getResultDate())
                     .build())
             );
@@ -281,58 +287,129 @@ public class DmrServiceImpl implements DmrService {
 
     @Override
     @Transactional
-    public UUID createImagingRequest(UUID medicalCaseId, CreateImagingRequestRequest request) {
+    public UUID createLabRequest(UUID medicalCaseId, CreateLabRequestRequest request) {
         MedicalCase medicalCase = getMedicalCase(medicalCaseId);
-        ImagingRequest imagingRequest = ImagingRequest.builder()
+        LabRequest labRequest = LabRequest.builder()
                 .medicalCase(medicalCase)
-                .doctorId(request.getDoctorId())
-                .imagingType(request.getImagingType())
+                .status(LabRequestStatus.CREATED)
+                .testType(request.getTestType())
                 .notes(request.getNotes())
                 .build();
-        return imagingRequestRepository.save(imagingRequest).getId();
+        return labRequestRepository.save(labRequest).getId();
     }
 
     @Override
     @Transactional
-    public UUID updateImagingRequest(UUID imagingRequestId, UpdateImagingRequestRequest request) {
-        ImagingRequest imagingRequest = imagingRequestRepository.findById(imagingRequestId)
-                .orElseThrow(() -> new ResourceNotFoundException("Imaging request not found: " + imagingRequestId));
+    public UUID updateLabRequest(UUID labRequestId, UpdateLabRequestRequest request) {
+        LabRequest labRequest = labRequestRepository.findById(labRequestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Lab request not found: " + labRequestId));
 
-        ensureDoctorOwnership(imagingRequest.getDoctorId(), request.getDoctorId());
-        imagingRequest.setImagingType(request.getImagingType());
-        imagingRequest.setNotes(request.getNotes());
-        return imagingRequestRepository.save(imagingRequest).getId();
-    }
-
-    @Override
-    @Transactional
-    public void deleteImagingRequest(UUID imagingRequestId, UUID doctorId) {
-        ImagingRequest imagingRequest = imagingRequestRepository.findById(imagingRequestId)
-                .orElseThrow(() -> new ResourceNotFoundException("Imaging request not found: " + imagingRequestId));
-
-        ensureDoctorOwnership(imagingRequest.getDoctorId(), doctorId);
-        imagingRequestRepository.delete(imagingRequest);
-    }
-
-    @Override
-    @Transactional
-    public UUID createImagingResult(UUID medicalCaseId, CreateImagingResultRequest request) {
-        MedicalCase medicalCase = getMedicalCase(medicalCaseId);
-        ImagingRequest imagingRequest = imagingRequestRepository.findById(request.getImagingRequestId())
-                .orElseThrow(() -> new ResourceNotFoundException("Imaging request not found: " + request.getImagingRequestId()));
-
-        if (!imagingRequest.getMedicalCase().getId().equals(medicalCaseId)) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "imagingRequestId does not belong to this medical case");
+        if (labRequest.getStatus() == LabRequestStatus.COMPLETED) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Completed lab requests cannot be edited");
         }
 
-        ImagingResult result = ImagingResult.builder()
+        labRequest.setTestType(request.getTestType());
+        labRequest.setNotes(request.getNotes());
+        return labRequestRepository.save(labRequest).getId();
+    }
+
+    @Override
+    @Transactional
+    public UUID assignLabToRequest(UUID labRequestId, AssignLabRequestRequest request) {
+        LabRequest labRequest = labRequestRepository.findById(labRequestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Lab request not found: " + labRequestId));
+
+        UUID expectedPatientId = labRequest.getMedicalCase().getPatientId();
+        if (!expectedPatientId.equals(request.getPatientId())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only the patient linked to this case can assign the laboratory");
+        }
+
+        if (labRequest.getStatus() == LabRequestStatus.COMPLETED) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "This lab request is already completed");
+        }
+
+        UserProfileLookupResponse selectedLab = userServiceClient.getInternalLaboratoryById(request.getLaboId());
+        if (!supportsTestType(selectedLab.getSupportedTests(), labRequest.getTestType())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selected laboratory does not support this requested service type");
+        }
+
+        labRequest.setLaboId(request.getLaboId());
+        labRequest.setStatus(LabRequestStatus.PENDING);
+        return labRequestRepository.save(labRequest).getId();
+    }
+
+    @Override
+    @Transactional
+    public void deleteLabRequest(UUID labRequestId, UUID doctorId) {
+        LabRequest labRequest = labRequestRepository.findById(labRequestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Lab request not found: " + labRequestId));
+
+        ensureDoctorOwnership(labRequest.getMedicalCase().getDoctorId(), doctorId);
+        labRequestRepository.delete(labRequest);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<LabQueueItemResponse> getLabReports(UUID laboId) {
+        return labRequestRepository.findByLaboIdOrderByCreatedAtDesc(laboId)
+                .stream()
+                .map(this::toLabQueueItem)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<LabQueueItemResponse> getPendingLabRequests(UUID laboId) {
+        return labRequestRepository.findByLaboIdAndStatusOrderByCreatedAtDesc(laboId, LabRequestStatus.PENDING)
+                .stream()
+                .map(this::toLabQueueItem)
+                .toList();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public LabQueueItemResponse getLabRequestSummary(UUID labRequestId) {
+        LabRequest request = labRequestRepository.findById(labRequestId)
+                .orElseThrow(() -> new ResourceNotFoundException("Lab request not found: " + labRequestId));
+        return toLabQueueItem(request);
+    }
+
+    @Override
+    @Transactional
+    public UUID createLabResult(UUID medicalCaseId, CreateLabResultRequest request) {
+        MedicalCase medicalCase = getMedicalCase(medicalCaseId);
+        LabRequest labRequest = labRequestRepository.findById(request.getLabRequestId())
+                .orElseThrow(() -> new ResourceNotFoundException("Lab request not found: " + request.getLabRequestId()));
+
+        if (!labRequest.getMedicalCase().getId().equals(medicalCaseId)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "labRequestId does not belong to this medical case");
+        }
+
+        if (labRequest.getLaboId() == null) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lab request is not assigned to any laboratory yet");
+        }
+
+        if (!labRequest.getLaboId().equals(request.getLaboId())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "This laboratory is not assigned to the selected lab request");
+        }
+
+        if (labRequest.getStatus() == LabRequestStatus.COMPLETED) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Lab request is already completed");
+        }
+
+        LabResult result = LabResult.builder()
                 .medicalCase(medicalCase)
-                .imagingRequest(imagingRequest)
-                .doctorId(request.getDoctorId())
+                .labRequest(labRequest)
+                .laboId(request.getLaboId())
                 .resultText(request.getResultText())
+                .resultFileUrl(request.getResultFileUrl())
                 .resultDate(request.getResultDate())
                 .build();
-        return imagingResultRepository.save(result).getId();
+
+        LabResult saved = labResultRepository.save(result);
+        labRequest.setStatus(LabRequestStatus.COMPLETED);
+        labRequestRepository.save(labRequest);
+        return saved.getId();
     }
 
     @Override
@@ -537,6 +614,91 @@ public class DmrServiceImpl implements DmrService {
                 .createdAt(medicalCase.getCreatedAt())
                 .members(members)
                 .build();
+    }
+
+    private LabQueueItemResponse toLabQueueItem(LabRequest request) {
+        MedicalCase medicalCase = request.getMedicalCase();
+        UUID patientId = medicalCase.getPatientId();
+        UUID requestedByDoctorId = medicalCase.getDoctorId();
+
+        UserProfileLookupResponse patientProfile = userServiceClient.getInternalUserById(patientId);
+        UserProfileLookupResponse doctorProfile = userServiceClient.getInternalUserById(requestedByDoctorId);
+        UserProfileLookupResponse laboratoryProfile = request.getLaboId() != null
+                ? userServiceClient.getInternalLaboratoryById(request.getLaboId())
+                : null;
+
+        return LabQueueItemResponse.builder()
+                .requestId(request.getId())
+                .medicalCaseId(medicalCase.getId())
+                .patientId(patientId)
+                .patientName(formatDisplayName(patientProfile, "Patient"))
+                .requestedByDoctorId(requestedByDoctorId)
+                .requestedByName(formatDisplayName(doctorProfile, "Doctor"))
+                .laboId(request.getLaboId())
+                .laboName(formatDisplayName(laboratoryProfile, "Laboratory"))
+                .testType(request.getTestType())
+                .notes(request.getNotes())
+                .status(request.getStatus() != null ? request.getStatus().name() : LabRequestStatus.CREATED.name())
+                .requestedAt(request.getCreatedAt())
+                .build();
+    }
+
+    private String formatDisplayName(UserProfileLookupResponse profile, String fallback) {
+        if (profile == null) {
+            return fallback;
+        }
+
+        String firstName = profile.getFirstName() == null ? "" : profile.getFirstName().trim();
+        String lastName = profile.getLastName() == null ? "" : profile.getLastName().trim();
+        if (!firstName.isEmpty() || !lastName.isEmpty()) {
+            return (firstName + " " + lastName).trim();
+        }
+
+        if (profile.getName() != null && !profile.getName().trim().isEmpty()) {
+            return profile.getName().trim();
+        }
+        if (profile.getLabName() != null && !profile.getLabName().trim().isEmpty()) {
+            return profile.getLabName().trim();
+        }
+        if (profile.getCompanyName() != null && !profile.getCompanyName().trim().isEmpty()) {
+            return profile.getCompanyName().trim();
+        }
+
+        if (profile.getEmail() != null && profile.getEmail().contains("@")) {
+            return profile.getEmail().split("@")[0];
+        }
+
+        return fallback;
+    }
+
+    private boolean supportsTestType(String supportedTests, String requestedTestType) {
+        if (requestedTestType == null || requestedTestType.isBlank()) {
+            return false;
+        }
+        if (supportedTests == null || supportedTests.isBlank()) {
+            return false;
+        }
+
+        String requested = normalizeToken(requestedTestType);
+        String[] tokens = supportedTests.split("[,;|\\n]");
+
+        for (String token : tokens) {
+            String normalizedToken = normalizeToken(token);
+            if (normalizedToken.isEmpty()) {
+                continue;
+            }
+            if (normalizedToken.equals(requested)
+                    || normalizedToken.contains(requested)
+                    || requested.contains(normalizedToken)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private String normalizeToken(String value) {
+        return value == null ? "" : value.toLowerCase().replaceAll("[^a-z0-9]+", " ").trim();
     }
 
     @Override

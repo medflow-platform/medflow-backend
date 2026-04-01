@@ -20,10 +20,14 @@ public interface DmrService {
     UUID createConsultation(UUID medicalCaseId, CreateConsultationRequest request);
     UUID updateConsultation(UUID consultationId, UpdateConsultationRequest request);
     void deleteConsultation(UUID consultationId, UUID doctorId);
-    UUID createImagingRequest(UUID medicalCaseId, CreateImagingRequestRequest request);
-    UUID updateImagingRequest(UUID imagingRequestId, UpdateImagingRequestRequest request);
-    void deleteImagingRequest(UUID imagingRequestId, UUID doctorId);
-    UUID createImagingResult(UUID medicalCaseId, CreateImagingResultRequest request);
+    UUID createLabRequest(UUID medicalCaseId, CreateLabRequestRequest request);
+    UUID updateLabRequest(UUID labRequestId, UpdateLabRequestRequest request);
+    UUID assignLabToRequest(UUID labRequestId, AssignLabRequestRequest request);
+    void deleteLabRequest(UUID labRequestId, UUID doctorId);
+    List<LabQueueItemResponse> getLabReports(UUID laboId);
+    List<LabQueueItemResponse> getPendingLabRequests(UUID laboId);
+    LabQueueItemResponse getLabRequestSummary(UUID labRequestId);
+    UUID createLabResult(UUID medicalCaseId, CreateLabResultRequest request);
     UUID createPrescription(UUID medicalCaseId, CreatePrescriptionRequest request);
     UUID updatePrescription(UUID prescriptionId, UpdatePrescriptionRequest request);
     void deletePrescription(UUID prescriptionId, UUID doctorId);

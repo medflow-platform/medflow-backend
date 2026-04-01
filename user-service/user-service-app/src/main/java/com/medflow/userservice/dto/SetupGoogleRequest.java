@@ -33,7 +33,7 @@ public class SetupGoogleRequest {
     private String labName;
     private String registrationNumber;
     private String address;
-    private String servicesOffered;
+    private String supportedTests;
 
     // Hospital fields
     private String name;

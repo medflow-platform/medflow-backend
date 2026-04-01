@@ -118,6 +118,13 @@ public class UserService {
                 .toList();
     }
 
+    public List<LaboratoryUserResponse> getAllLaboratoryProfiles() {
+        return userRepository.findAllByRole(Role.LABO)
+                .stream()
+                .map(this::toLaboratoryUserResponse)
+                .toList();
+    }
+
     private DoctorUserResponse toDoctorUserResponse(User user) {
         if (user.getRole() != Role.DOCTOR) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor profile not found for user ID: " + user.getId());
@@ -155,28 +162,7 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Laboratory profile not found for user ID: " + id);
         }
 
-        LaboratoryProfile profile = user.getLaboratoryProfile();
-        return LaboratoryUserResponse.builder()
-                .id(user.getId())
-                .email(user.getEmail())
-                .phoneNumber(user.getPhoneNumber())
-                .role(user.getRole())
-                .status(user.getStatus())
-                .verified(user.isVerified())
-                .profilePictureUrl(user.getProfilePictureUrl())
-                .setupCompleted(user.isSetupCompleted())
-                .createdAt(user.getCreatedAt())
-                .updatedAt(user.getUpdatedAt())
-                .lastLoginAt(user.getLastLoginAt())
-                .labName(profile != null ? profile.getLabName() : null)
-                .registrationNumber(profile != null ? profile.getRegistrationNumber() : null)
-                .address(profile != null ? profile.getAddress() : null)
-                .accreditation(profile != null ? profile.getAccreditation() : null)
-                .openingHours(profile != null ? profile.getOpeningHours() : null)
-                .servicesOffered(profile != null ? profile.getServicesOffered() : null)
-                .supportedTests(profile != null ? profile.getSupportedTests() : null)
-                .isverifiedByAdmin(profile != null ? profile.getIsverifiedByAdmin() : null)
-                .build();
+        return toLaboratoryUserResponse(user);
     }
 
     public BaseUserResponse getHospitalProfile(UUID id) {
@@ -407,5 +393,33 @@ public class UserService {
     private User findUserById(UUID id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with ID: " + id));
+    }
+
+    private LaboratoryUserResponse toLaboratoryUserResponse(User user) {
+        if (user.getRole() != Role.LABO) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Laboratory profile not found for user ID: " + user.getId());
+        }
+
+        LaboratoryProfile profile = user.getLaboratoryProfile();
+        return LaboratoryUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .labName(profile != null ? profile.getLabName() : null)
+                .registrationNumber(profile != null ? profile.getRegistrationNumber() : null)
+                .address(profile != null ? profile.getAddress() : null)
+                .accreditation(profile != null ? profile.getAccreditation() : null)
+                .openingHours(profile != null ? profile.getOpeningHours() : null)
+                .supportedTests(profile != null ? profile.getSupportedTests() : null)
+                .isverifiedByAdmin(profile != null ? profile.getIsverifiedByAdmin() : null)
+                .build();
     }
 }

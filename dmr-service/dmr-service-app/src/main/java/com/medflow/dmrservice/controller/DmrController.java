@@ -1,13 +1,17 @@
 package com.medflow.dmrservice.controller;
 
 import com.medflow.dmrservice.dto.*;
+import com.medflow.dmrservice.service.FileStorageService;
 import com.medflow.dmrservice.service.DmrService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Map;
 import java.util.UUID;
@@ -18,6 +22,7 @@ import java.util.UUID;
 public class DmrController {
 
     private final DmrService dmrService;
+    private final FileStorageService fileStorageService;
 
     @PostMapping("/medicines")
     public ResponseEntity<Map<String, UUID>> createMedicine(@Valid @RequestBody CreateMedicineRequest request) {
@@ -106,37 +111,90 @@ public class DmrController {
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/medical-cases/{medicalCaseId}/imaging-requests")
-    public ResponseEntity<Map<String, UUID>> createImagingRequest(
+    @PostMapping("/medical-cases/{medicalCaseId}/lab-requests")
+    public ResponseEntity<Map<String, UUID>> createLabRequest(
             @PathVariable UUID medicalCaseId,
-            @Valid @RequestBody CreateImagingRequestRequest request
+            @Valid @RequestBody CreateLabRequestRequest request
     ) {
-        return new ResponseEntity<>(Map.of("id", dmrService.createImagingRequest(medicalCaseId, request)), HttpStatus.CREATED);
+        return new ResponseEntity<>(Map.of("id", dmrService.createLabRequest(medicalCaseId, request)), HttpStatus.CREATED);
     }
 
-    @PutMapping("/imaging-requests/{imagingRequestId}")
-    public ResponseEntity<Map<String, UUID>> updateImagingRequest(
-            @PathVariable UUID imagingRequestId,
-            @Valid @RequestBody UpdateImagingRequestRequest request
+    @PutMapping("/lab-requests/{labRequestId}")
+    public ResponseEntity<Map<String, UUID>> updateLabRequest(
+            @PathVariable UUID labRequestId,
+            @Valid @RequestBody UpdateLabRequestRequest request
     ) {
-        return ResponseEntity.ok(Map.of("id", dmrService.updateImagingRequest(imagingRequestId, request)));
+        return ResponseEntity.ok(Map.of("id", dmrService.updateLabRequest(labRequestId, request)));
     }
 
-    @DeleteMapping("/imaging-requests/{imagingRequestId}")
-    public ResponseEntity<Void> deleteImagingRequest(
-            @PathVariable UUID imagingRequestId,
+    @PatchMapping("/lab-requests/{labRequestId}/assign-lab")
+    public ResponseEntity<Map<String, UUID>> assignLabToRequest(
+            @PathVariable UUID labRequestId,
+            @Valid @RequestBody AssignLabRequestRequest request
+    ) {
+        return ResponseEntity.ok(Map.of("id", dmrService.assignLabToRequest(labRequestId, request)));
+    }
+
+    @DeleteMapping("/lab-requests/{labRequestId}")
+    public ResponseEntity<Void> deleteLabRequest(
+            @PathVariable UUID labRequestId,
             @RequestParam UUID doctorId
     ) {
-        dmrService.deleteImagingRequest(imagingRequestId, doctorId);
+        dmrService.deleteLabRequest(labRequestId, doctorId);
         return ResponseEntity.noContent().build();
     }
 
-    @PostMapping("/medical-cases/{medicalCaseId}/imaging-results")
-    public ResponseEntity<Map<String, UUID>> createImagingResult(
+    @GetMapping("/labs/{laboId}/lab-requests")
+    public ResponseEntity<List<LabQueueItemResponse>> getLabReports(@PathVariable UUID laboId) {
+        return ResponseEntity.ok(dmrService.getLabReports(laboId));
+    }
+
+    @GetMapping("/labs/{laboId}/lab-requests/pending")
+    public ResponseEntity<List<LabQueueItemResponse>> getPendingLabRequests(@PathVariable UUID laboId) {
+        return ResponseEntity.ok(dmrService.getPendingLabRequests(laboId));
+    }
+
+    @GetMapping("/lab-requests/{labRequestId}/summary")
+    public ResponseEntity<LabQueueItemResponse> getLabRequestSummary(@PathVariable UUID labRequestId) {
+        return ResponseEntity.ok(dmrService.getLabRequestSummary(labRequestId));
+    }
+
+    @PostMapping("/medical-cases/{medicalCaseId}/lab-results")
+    public ResponseEntity<Map<String, UUID>> createLabResult(
             @PathVariable UUID medicalCaseId,
-            @Valid @RequestBody CreateImagingResultRequest request
+            @Valid @RequestBody CreateLabResultRequest request
     ) {
-        return new ResponseEntity<>(Map.of("id", dmrService.createImagingResult(medicalCaseId, request)), HttpStatus.CREATED);
+        return new ResponseEntity<>(Map.of("id", dmrService.createLabResult(medicalCaseId, request)), HttpStatus.CREATED);
+    }
+
+    @PostMapping("/medical-cases/{medicalCaseId}/lab-results/upload")
+    public ResponseEntity<Map<String, UUID>> createLabResultWithFile(
+            @PathVariable UUID medicalCaseId,
+            @RequestParam UUID labRequestId,
+            @RequestParam UUID laboId,
+            @RequestParam String resultText,
+            @RequestParam(required = false) String resultDate,
+            @RequestParam("file") MultipartFile file
+    ) {
+        if (file == null || file.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Result file is required");
+        }
+
+        CreateLabResultRequest request = new CreateLabResultRequest();
+        request.setLabRequestId(labRequestId);
+        request.setLaboId(laboId);
+        request.setResultText(resultText);
+        request.setResultDate(
+                resultDate == null || resultDate.isBlank()
+                        ? LocalDateTime.now()
+                        : LocalDateTime.parse(resultDate)
+        );
+
+        // Reuse DMR upload behavior similar to profile image uploads, but scoped to DMR resources.
+        String uploadedPath = fileStorageService.storeFile(file);
+        request.setResultFileUrl(uploadedPath);
+
+        return new ResponseEntity<>(Map.of("id", dmrService.createLabResult(medicalCaseId, request)), HttpStatus.CREATED);
     }
 
     @PostMapping("/medical-cases/{medicalCaseId}/prescriptions")

@@ -23,7 +23,6 @@ public class LaboratoryRequest extends BaseUserRequest {
     private String accreditation;
     private String openingHours;
 
-    @NotBlank(message = "Services offered is required", groups = {OnCreate.class, OnUpdate.class})
-    private String servicesOffered;
+    @NotBlank(message = "Supported tests is required", groups = {OnCreate.class, OnUpdate.class})
     private String supportedTests;
 }

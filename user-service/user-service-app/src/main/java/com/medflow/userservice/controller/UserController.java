@@ -4,6 +4,7 @@ import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.dto.BaseUserResponse;
 import com.medflow.userservice.dto.AccessCodeResponse;
 import com.medflow.userservice.dto.DoctorUserResponse;
+import com.medflow.userservice.dto.LaboratoryUserResponse;
 import com.medflow.userservice.dto.CreateStaffAccountRequest;
 import com.medflow.userservice.dto.CreateStaffAccountResponse;
 import com.medflow.userservice.dto.OnUpdate;
@@ -86,6 +87,12 @@ public class UserController {
     public ResponseEntity<List<DoctorUserResponse>> getDoctors() {
         log.debug("Received request to list all doctors");
         return ResponseEntity.ok(userService.getAllDoctorProfiles());
+    }
+
+    @GetMapping("/laboratories")
+    public ResponseEntity<List<LaboratoryUserResponse>> getLaboratories() {
+        log.debug("Received request to list all laboratories");
+        return ResponseEntity.ok(userService.getAllLaboratoryProfiles());
     }
 
     @GetMapping("/doctors/{id}")

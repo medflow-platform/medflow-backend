@@ -19,7 +19,6 @@ public class LaboratoryProfileStrategy implements ProfileStrategy {
                 .address(labRequest.getAddress())
                 .accreditation(labRequest.getAccreditation())
                 .openingHours(labRequest.getOpeningHours())
-                .servicesOffered(labRequest.getServicesOffered())
                 .supportedTests(labRequest.getSupportedTests())
                 .isverifiedByAdmin(false)
                 .build();
