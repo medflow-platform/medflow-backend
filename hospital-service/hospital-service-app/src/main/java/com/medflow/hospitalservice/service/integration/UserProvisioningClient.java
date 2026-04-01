@@ -72,6 +72,10 @@ public class UserProvisioningClient {
                 Void.class);
     }
 
+    public void deleteUser(UUID userId) {
+        deleteUser(null, userId);
+    }
+
     public com.medflow.hospitalservice.dto.integration.UserInfoResponse getUserInfo(UUID userId) {
         try {
             ResponseEntity<com.medflow.hospitalservice.dto.integration.UserInfoResponse> response = restTemplate
