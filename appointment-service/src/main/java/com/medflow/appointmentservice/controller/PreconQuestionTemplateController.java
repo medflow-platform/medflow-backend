@@ -9,7 +9,6 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/question-templates")
@@ -36,7 +35,7 @@ public class PreconQuestionTemplateController {
      * Returns a list of templates with HTTP 200.
      */
     @GetMapping("/doctor/{doctorId}")
-    public ResponseEntity<List<PreconQuestionTemplate>> getTemplatesByDoctor(@PathVariable UUID doctorId) {
+    public ResponseEntity<List<PreconQuestionTemplate>> getTemplatesByDoctor(@PathVariable Long doctorId) {
         List<PreconQuestionTemplate> templates = templateRepository.findByDoctorId(doctorId);
         return ResponseEntity.ok(templates);
     }
@@ -64,12 +63,13 @@ public class PreconQuestionTemplateController {
         Optional<PreconQuestionTemplate> existing = templateRepository.findById(templateId);
         if (existing.isPresent()) {
             PreconQuestionTemplate template = existing.get();
-            if (updatedTemplate.getQuestion() != null) {
-                template.setQuestion(updatedTemplate.getQuestion());
-            }
             if (updatedTemplate.getDoctorId() != null) {
                 template.setDoctorId(updatedTemplate.getDoctorId());
             }
+            if (updatedTemplate.getIsActive() != null) {
+                template.setIsActive(updatedTemplate.getIsActive());
+            }
+            template.setUpdatedAt(java.time.LocalDateTime.now());
             templateRepository.save(template);
             return ResponseEntity.ok(template);
         }

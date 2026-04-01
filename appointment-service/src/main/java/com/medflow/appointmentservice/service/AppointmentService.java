@@ -1,11 +1,7 @@
 package com.medflow.appointmentservice.service;
 
 import com.medflow.appointmentservice.entity.Appointment;
-import com.medflow.appointmentservice.entity.PreconQuestion;
-import com.medflow.appointmentservice.entity.PreconQuestionTemplate;
-import com.medflow.appointmentservice.entity.Preconsultation;
 import com.medflow.appointmentservice.repository.AppointmentRepository;
-import com.medflow.appointmentservice.repository.PreconQuestionTemplateRepository;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,22 +14,20 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Optional;
 import java.util.UUID;
-import java.util.stream.Collectors;
 
 @Service
 public class AppointmentService {
 
     private static final String STATUS_PENDING_DOCTOR_CONFIRMATION = "PENDING_DOCTOR_CONFIRMATION";
+    private static final String STATUS_PENDING_PATIENT_CONFIRMATION = "PENDING_PATIENT_CONFIRMATION";
     private static final String STATUS_SCHEDULED = "SCHEDULED";
     private static final String STATUS_REJECTED_BY_DOCTOR = "REJECTED_BY_DOCTOR";
+    private static final String STATUS_REJECTED_BY_PATIENT = "REJECTED_BY_PATIENT";
     private static final DateTimeFormatter APPOINTMENT_TIME_FORMATTER =
             DateTimeFormatter.ofPattern("MMM d, yyyy 'at' h:mm a", Locale.ENGLISH);
 
     @Autowired
     private AppointmentRepository appointmentRepository;
-
-    @Autowired
-    private PreconQuestionTemplateRepository preconQuestionTemplateRepository;
 
     @Autowired
     private AppointmentNotificationService appointmentNotificationService;
@@ -43,48 +37,81 @@ public class AppointmentService {
 
     @Transactional
     public Appointment createAppointment(Appointment appointment) {
+        return createAppointment(appointment, "PATIENT");
+    }
+
+    @Transactional
+    public Appointment createAppointment(Appointment appointment, String createdByRole) {
         appointment.setCreatedAt(LocalDateTime.now());
-        appointment.setStatus(STATUS_PENDING_DOCTOR_CONFIRMATION);
-        appointment.setAwaitingDoctorConfirmation(true);
-        appointment.setAwaitingPatientConfirmation(false);
+        boolean isDoctor = "DOCTOR".equalsIgnoreCase(createdByRole);
+        if (isDoctor) {
+            appointment.setStatus(STATUS_PENDING_PATIENT_CONFIRMATION);
+            appointment.setAwaitingPatientConfirmation(true);
+            appointment.setAwaitingDoctorConfirmation(false);
+        } else {
+            appointment.setStatus(STATUS_PENDING_DOCTOR_CONFIRMATION);
+            appointment.setAwaitingDoctorConfirmation(true);
+            appointment.setAwaitingPatientConfirmation(false);
+        }
         appointment.setPendingScheduledAt(null);
         appointment.setPendingStatus(null);
 
-        boolean isFirstAppointment = !appointmentRepository.existsByIdPatientAndIdDoctor(
-                appointment.getIdPatient(),
-                appointment.getIdDoctor()
-        );
+        Appointment saved = appointmentRepository.save(appointment);
 
-        if (isFirstAppointment) {
-            List<PreconQuestionTemplate> templates = preconQuestionTemplateRepository.findByDoctorId(appointment.getIdDoctor());
+        if (isDoctor) {
+            notifyPatient(
+                    saved,
+                    "APPOINTMENT_CREATED_BY_DOCTOR",
+                    buildAppointmentConfirmationMessage(saved)
+            );
+        } else {
+            notifyDoctor(
+                    saved,
+                    "APPOINTMENT_REQUESTED_BY_PATIENT",
+                    buildInitialAppointmentRequestMessage(saved)
+            );
+        }
+        return saved;
+    }
 
-            if (templates != null && !templates.isEmpty()) {
-                Preconsultation preconsultation = new Preconsultation();
-                preconsultation.setNotes("");
-
-                List<PreconQuestion> questions = templates.stream()
-                        .map(template -> {
-                            PreconQuestion question = new PreconQuestion();
-                            question.setQuestion(template.getQuestion());
-                            question.setResponse("");
-                            question.setPatientId(appointment.getIdPatient());
-                            question.setPreconsultation(preconsultation);
-                            return question;
-                        })
-                        .collect(Collectors.toList());
-
-                preconsultation.setQuestions(questions);
-                appointment.setPreconsultation(preconsultation);
-            }
+    @Transactional
+    public Optional<Appointment> respondToPatientRequest(Long appointmentId, boolean accept) {
+        if (appointmentId == null) {
+            return Optional.empty();
         }
 
-        Appointment saved = appointmentRepository.save(appointment);
-        notifyDoctor(
-                saved,
-                "APPOINTMENT_REQUESTED_BY_PATIENT",
-                buildInitialAppointmentRequestMessage(saved)
-        );
-        return saved;
+        Optional<Appointment> optionalAppointment = appointmentRepository.findById(appointmentId);
+        if (optionalAppointment.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Appointment appointment = optionalAppointment.get();
+        if (!STATUS_PENDING_PATIENT_CONFIRMATION.equalsIgnoreCase(appointment.getStatus())) {
+            return Optional.empty();
+        }
+
+        appointment.setAwaitingPatientConfirmation(false);
+        appointment.setAwaitingDoctorConfirmation(false);
+        appointment.setPendingScheduledAt(null);
+        appointment.setPendingStatus(null);
+
+        if (accept) {
+            appointment.setStatus(STATUS_SCHEDULED);
+            notifyDoctor(
+                    appointment,
+                    "APPOINTMENT_CONFIRMED_BY_PATIENT",
+                    "Patient confirmed your appointment scheduled for " + formatDateTime(appointment.getScheduledAt()) + "."
+            );
+        } else {
+            appointment.setStatus(STATUS_REJECTED_BY_PATIENT);
+            notifyDoctor(
+                    appointment,
+                    "APPOINTMENT_DECLINED_BY_PATIENT",
+                    "Patient declined your appointment request."
+            );
+        }
+
+        return Optional.of(appointmentRepository.save(appointment));
     }
 
     @Transactional
@@ -435,5 +462,24 @@ public class AppointmentService {
                 : appointment.getScheduledAt().format(APPOINTMENT_TIME_FORMATTER);
 
         return "Patient requested a " + appointmentType + " appointment for " + scheduledAt + ". Please accept or refuse.";
+    }
+
+    private String buildAppointmentConfirmationMessage(Appointment appointment) {
+        String appointmentType = appointment.getType() == null || appointment.getType().isBlank()
+                ? "appointment"
+                : appointment.getType().trim().replace('_', ' ').toLowerCase(Locale.ENGLISH);
+
+        String scheduledAt = appointment.getScheduledAt() == null
+                ? "an unspecified time"
+                : appointment.getScheduledAt().format(APPOINTMENT_TIME_FORMATTER);
+
+        return "Doctor has created a " + appointmentType + " appointment for " + scheduledAt + ". Please confirm or decline.";
+    }
+
+    private String formatDateTime(LocalDateTime dateTime) {
+        if (dateTime == null) {
+            return "an unspecified time";
+        }
+        return dateTime.format(APPOINTMENT_TIME_FORMATTER);
     }
 }

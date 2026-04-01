@@ -16,20 +16,32 @@ import java.util.UUID;
 public class UserProfileLookupService {
 
     public static class UserProfile {
+        private final String rawId;
         private final UUID id;
+        private final Long numericId;
         private final String role;
         private final String displayName;
         private final String specialization;
 
-        public UserProfile(UUID id, String role, String displayName, String specialization) {
+        public UserProfile(String rawId, UUID id, Long numericId, String role, String displayName, String specialization) {
+            this.rawId = rawId;
             this.id = id;
+            this.numericId = numericId;
             this.role = role;
             this.displayName = displayName;
             this.specialization = specialization;
         }
 
+        public String getRawId() {
+            return rawId;
+        }
+
         public UUID getId() {
             return id;
+        }
+
+        public Long getNumericId() {
+            return numericId;
         }
 
         public String getRole() {
@@ -72,9 +84,11 @@ public class UserProfileLookupService {
 
                 JsonNode body = response.getBody();
                 if (body != null && !body.isNull()) {
-                    UUID id = parseUuid(textValue(body, "id"));
+                    String rawId = textValue(body, "id");
                     return new UserProfile(
-                            id,
+                        rawId,
+                        parseUuid(rawId),
+                        parseLong(rawId),
                             textValue(body, "role"),
                             extractDisplayName(body),
                             textValue(body, "specialization")
@@ -94,23 +108,30 @@ public class UserProfileLookupService {
 
     public UserProfile getProfile(UUID userId) {
         if (userId == null) {
-            return new UserProfile(null, null, null, null);
+            return new UserProfile(null, null, null, null, null, null);
         }
 
         try {
             JsonNode body = restTemplate.getForObject(userServiceBaseUrl + "/api/v1/users/" + userId, JsonNode.class);
             if (body == null || body.isNull()) {
-                return new UserProfile(userId, null, null, null);
+                return new UserProfile(userId.toString(), userId, null, null, null, null);
+            }
+
+            String rawId = textValue(body, "id");
+            if (rawId == null) {
+                rawId = userId.toString();
             }
 
             return new UserProfile(
-                    userId,
+                    rawId,
+                    parseUuid(rawId) == null ? userId : parseUuid(rawId),
+                    parseLong(rawId),
                     textValue(body, "role"),
                     extractDisplayName(body),
                     textValue(body, "specialization")
             );
         } catch (Exception ignored) {
-            return new UserProfile(userId, null, null, null);
+            return new UserProfile(userId.toString(), userId, null, null, null, null);
         }
     }
 
@@ -166,6 +187,17 @@ public class UserProfileLookupService {
         try {
             return UUID.fromString(value);
         } catch (IllegalArgumentException ignored) {
+            return null;
+        }
+    }
+
+    private Long parseLong(String value) {
+        if (value == null || value.isBlank()) {
+            return null;
+        }
+        try {
+            return Long.parseLong(value);
+        } catch (NumberFormatException ignored) {
             return null;
         }
     }

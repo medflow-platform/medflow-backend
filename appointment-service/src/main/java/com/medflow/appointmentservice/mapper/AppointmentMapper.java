@@ -68,9 +68,11 @@ public class AppointmentMapper {
         }
         PreconQuestionDTO dto = new PreconQuestionDTO();
         dto.setId(preconQuestion.getId());
-        dto.setQuestion(preconQuestion.getQuestion());
-        dto.setResponse(preconQuestion.getResponse());
-        dto.setPatientId(preconQuestion.getPatientId());
+        dto.setOrderIndex(preconQuestion.getOrderIndex());
+        dto.setText(preconQuestion.getText());
+        dto.setType(preconQuestion.getType() == null ? null : preconQuestion.getType().name());
+        dto.setRequired(preconQuestion.getRequired());
+        dto.setOptions(preconQuestion.getOptions());
         return dto;
     }
 

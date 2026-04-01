@@ -6,6 +6,7 @@ import com.medflow.appointmentservice.dto.AppointmentDTO;
 import com.medflow.appointmentservice.entity.Appointment;
 import com.medflow.appointmentservice.mapper.AppointmentMapper;
 import com.medflow.appointmentservice.service.AppointmentService;
+import com.medflow.appointmentservice.service.UserProfileLookupService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -15,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
+import java.util.UUID;
 
 @RestController
 @RequestMapping({"/appointments", "/api/v1/appointments"})
@@ -25,6 +27,9 @@ public class AppointmentController {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Autowired
+    private UserProfileLookupService userProfileLookupService;
 
     // DTO classes for request bodies
     public static class CreateAppointmentRequest {
@@ -58,21 +63,86 @@ public class AppointmentController {
 
     /**
      * Create a new appointment.
+     * Supports both patient-initiated and doctor-initiated flows:
+     * - If createdByRole is "DOCTOR", appointment awaits patient confirmation (PENDING_PATIENT_CONFIRMATION)
+     * - Otherwise (default "PATIENT"), appointment awaits doctor confirmation (PENDING_DOCTOR_CONFIRMATION)
      * For the patient's first appointment with a doctor, preconsultation questions are automatically added
      * from the doctor's question templates.
      * Returns the created appointment with HTTP 201.
      */
     @PostMapping
-    public ResponseEntity<AppointmentDTO> createAppointment(@RequestBody JsonNode payload) {
+    public ResponseEntity<AppointmentDTO> createAppointment(
+            @RequestBody JsonNode payload,
+            @RequestHeader(value = "Authorization", required = false) String authHeader,
+            @RequestHeader(value = "X-User-Id", required = false) String userIdHeader) {
         JsonNode appointmentNode = payload != null && payload.has("appointment") ? payload.get("appointment") : payload;
         Appointment appointment = objectMapper.convertValue(appointmentNode, Appointment.class);
         if (appointment == null || appointment.getIdPatient() == null || appointment.getIdDoctor() == null) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid appointment payload: idPatient and idDoctor are required");
         }
 
-        Appointment created = appointmentService.createAppointment(appointment);
+        // Determine createdByRole with deterministic checks before remote lookup.
+        String createdByRole = null;
+        if (payload != null && payload.has("createdByRole")) {
+            String explicitRole = payload.get("createdByRole").asText();
+            if ("DOCTOR".equalsIgnoreCase(explicitRole) || "PATIENT".equalsIgnoreCase(explicitRole)) {
+                createdByRole = explicitRole.toUpperCase();
+            } else {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "createdByRole must be DOCTOR or PATIENT");
+            }
+        }
+
+        if (createdByRole == null) {
+            UUID requesterId = parseUuid(userIdHeader);
+            if (requesterId != null) {
+                if (requesterId.equals(appointment.getIdDoctor())) {
+                    createdByRole = "DOCTOR";
+                } else if (requesterId.equals(appointment.getIdPatient())) {
+                    createdByRole = "PATIENT";
+                }
+            }
+        }
+
+        if (createdByRole == null) {
+            try {
+                var userProfile = userProfileLookupService.getCurrentUserProfile(authHeader, userIdHeader);
+                if (userProfile != null) {
+                    if (appointment.getIdDoctor() != null && appointment.getIdDoctor().equals(userProfile.getId())) {
+                        createdByRole = "DOCTOR";
+                    } else if (appointment.getIdPatient() != null && appointment.getIdPatient().equals(userProfile.getId())) {
+                        createdByRole = "PATIENT";
+                    } else if ("DOCTOR".equalsIgnoreCase(userProfile.getRole())) {
+                        createdByRole = "DOCTOR";
+                    } else if ("PATIENT".equalsIgnoreCase(userProfile.getRole())) {
+                        createdByRole = "PATIENT";
+                    }
+                }
+            } catch (Exception ignored) {
+                // Handled below with explicit error instead of silent misrouting.
+            }
+        }
+
+        if (createdByRole == null) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Unable to resolve appointment creator role. Provide createdByRole as DOCTOR or PATIENT."
+            );
+        }
+
+        Appointment created = appointmentService.createAppointment(appointment, createdByRole);
         AppointmentDTO dto = AppointmentMapper.toDTO(created);
         return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+    }
+
+    private UUID parseUuid(String raw) {
+        if (raw == null || raw.isBlank()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(raw);
+        } catch (IllegalArgumentException ignored) {
+            return null;
+        }
     }
 
     /**
@@ -271,5 +341,35 @@ public class AppointmentController {
         } else {
             return ResponseEntity.notFound().build();
         }
+    }
+
+    /**
+     * Patient confirms a doctor-created appointment.
+     * Appointment status changes from PENDING_PATIENT_CONFIRMATION to SCHEDULED.
+     * Doctor receives a confirmation notification.
+     */
+    @PostMapping("/{appointmentId}/patient-confirm")
+    public ResponseEntity<AppointmentDTO> confirmAppointmentByPatient(@PathVariable Long appointmentId) {
+        Optional<Appointment> updated = appointmentService.respondToPatientRequest(appointmentId, true);
+        if (updated.isPresent()) {
+            AppointmentDTO dto = AppointmentMapper.toDTO(updated.get());
+            return ResponseEntity.ok(dto);
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No pending doctor-created appointment found for this ID");
+    }
+
+    /**
+     * Patient declines a doctor-created appointment.
+     * Appointment status changes from PENDING_PATIENT_CONFIRMATION to REJECTED_BY_PATIENT.
+     * Doctor receives a declination notification.
+     */
+    @PostMapping("/{appointmentId}/patient-decline")
+    public ResponseEntity<AppointmentDTO> declineAppointmentByPatient(@PathVariable Long appointmentId) {
+        Optional<Appointment> updated = appointmentService.respondToPatientRequest(appointmentId, false);
+        if (updated.isPresent()) {
+            AppointmentDTO dto = AppointmentMapper.toDTO(updated.get());
+            return ResponseEntity.ok(dto);
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No pending doctor-created appointment found for this ID");
     }
 }
