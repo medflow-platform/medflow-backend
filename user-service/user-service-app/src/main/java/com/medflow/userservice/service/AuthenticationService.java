@@ -38,12 +38,11 @@ public class AuthenticationService {
     private final com.medflow.userservice.security.GoogleTokenService googleTokenService;
     private final HospitalProvisioningClient hospitalProvisioningClient;
     private final HospitalProfileRepository hospitalProfileRepository;
-        private final PatientAccessCodeService patientAccessCodeService;
+    private final PatientAccessCodeService patientAccessCodeService;
 
     @Transactional
     public AuthenticationResponse register(BaseUserRequest request) {
-        try {
-            validationService.validate(request);
+        validationService.validate(request);
 
         String normalizedEmail = request.getEmail().trim().toLowerCase();
         if (userRepository.existsByEmail(normalizedEmail)) {
@@ -62,7 +61,7 @@ public class AuthenticationService {
                 .verified(false)
                 .build();
 
-            profileStrategyFactory.getStrategy(role).createProfile(user, request);
+        profileStrategyFactory.getStrategy(role).createProfile(user, request);
 
         var savedUser = userRepository.save(user);
         patientAccessCodeService.ensureCodeExistsForPatient(savedUser);
