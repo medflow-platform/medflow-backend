@@ -342,7 +342,7 @@ public class UserService {
                     .build();
         }
         return switch (user.getRole()) {
-            case USER -> InitialUserResponse.builder()
+            case USER, ADMIN -> InitialUserResponse.builder()
                     .id(user.getId())
                     .email(user.getEmail())
                     .phoneNumber(user.getPhoneNumber())
@@ -375,7 +375,7 @@ public class UserService {
         }
 
         return switch (role) {
-            case USER -> InitialUserResponse.builder()
+            case USER, ADMIN -> InitialUserResponse.builder()
                     .id(user.getId())
                     .email(user.getEmail())
                     .phoneNumber(user.getPhoneNumber())
