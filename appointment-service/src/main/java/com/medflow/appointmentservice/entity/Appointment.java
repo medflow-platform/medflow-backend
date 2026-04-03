@@ -28,8 +28,7 @@ public class Appointment {
     private boolean awaitingPatientConfirmation = false;
     private boolean awaitingDoctorConfirmation = false;
 
-    // One appointment → one preconsultation
-    @OneToOne(cascade = CascadeType.ALL)
-    @JoinColumn(name = "preconsultation_id", referencedColumnName = "idP")
+    // One appointment -> one preconsultation response
+    @OneToOne(mappedBy = "appointment", cascade = CascadeType.ALL)
     private Preconsultation preconsultation;
 }
