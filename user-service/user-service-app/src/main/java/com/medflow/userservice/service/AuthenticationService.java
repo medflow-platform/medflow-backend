@@ -11,6 +11,8 @@ import com.medflow.userservice.service.integration.dto.StaffJwtInfoResponse;
 import com.medflow.userservice.service.strategy.ProfileStrategyFactory;
 import com.medflow.userservice.service.validation.ValidationService;
 import lombok.RequiredArgsConstructor;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -25,6 +27,8 @@ import java.util.UUID;
 @RequiredArgsConstructor
 public class AuthenticationService {
 
+    private static final Logger log = LoggerFactory.getLogger(AuthenticationService.class);
+
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
     private final JwtService jwtService;
@@ -38,8 +42,8 @@ public class AuthenticationService {
 
     @Transactional
     public AuthenticationResponse register(BaseUserRequest request) {
-        // ... (existing code)
-        validationService.validate(request);
+        try {
+            validationService.validate(request);
 
         String normalizedEmail = request.getEmail().trim().toLowerCase();
         if (userRepository.existsByEmail(normalizedEmail)) {
@@ -58,7 +62,7 @@ public class AuthenticationService {
                 .verified(false)
                 .build();
 
-        profileStrategyFactory.getStrategy(role).createProfile(user, request);
+            profileStrategyFactory.getStrategy(role).createProfile(user, request);
 
         var savedUser = userRepository.save(user);
         patientAccessCodeService.ensureCodeExistsForPatient(savedUser);
@@ -180,9 +184,6 @@ public class AuthenticationService {
         user.setRole(request.getRole());
         user.setPhoneNumber(request.getPhoneNumber());
 
-        // We need to map SetupGoogleRequest to the format the strategies expect
-        // The strategies currently expect BaseUserRequest subclasses.
-        // I'll create a helper to map to the appropriate request type.
         BaseUserRequest mappedRequest = mapToRoleRequest(user.getEmail(), request);
 
         profileStrategyFactory.getStrategy(user.getRole()).createProfile(user, mappedRequest);
