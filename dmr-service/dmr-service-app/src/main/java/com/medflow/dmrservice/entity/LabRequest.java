@@ -24,6 +24,9 @@ public class LabRequest {
     @JoinColumn(name = "medical_case_id", nullable = false)
     private MedicalCase medicalCase;
 
+    @Column(name = "doctor_id")
+    private UUID doctorId;
+
     @Column(name = "labo_id")
     private UUID laboId;
 

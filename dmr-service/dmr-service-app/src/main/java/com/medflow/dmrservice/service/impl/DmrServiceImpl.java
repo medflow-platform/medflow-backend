@@ -202,7 +202,7 @@ public class DmrServiceImpl implements DmrService {
             labRequestRepository.findByMedicalCaseIdOrderByCreatedAtAsc(medicalCaseId).forEach(request ->
                 details.add(MedicalCaseDetailItemResponse.builder()
                     .id(request.getId())
-                    .doctorId(request.getMedicalCase().getDoctorId())
+                    .doctorId(resolveLabRequestDoctorId(request))
                     .laboId(request.getLaboId())
                     .type("lab_request")
                     .status(request.getStatus() != null ? request.getStatus().name() : LabRequestStatus.CREATED.name())
@@ -289,8 +289,11 @@ public class DmrServiceImpl implements DmrService {
     @Transactional
     public UUID createLabRequest(UUID medicalCaseId, CreateLabRequestRequest request) {
         MedicalCase medicalCase = getMedicalCase(medicalCaseId);
+        ensureDoctorCaseMembership(medicalCaseId, request.getDoctorId());
+
         LabRequest labRequest = LabRequest.builder()
                 .medicalCase(medicalCase)
+            .doctorId(request.getDoctorId())
                 .status(LabRequestStatus.CREATED)
                 .testType(request.getTestType())
                 .notes(request.getNotes())
@@ -303,6 +306,8 @@ public class DmrServiceImpl implements DmrService {
     public UUID updateLabRequest(UUID labRequestId, UpdateLabRequestRequest request) {
         LabRequest labRequest = labRequestRepository.findById(labRequestId)
                 .orElseThrow(() -> new ResourceNotFoundException("Lab request not found: " + labRequestId));
+
+        ensureDoctorOwnership(resolveLabRequestDoctorId(labRequest), request.getDoctorId());
 
         if (labRequest.getStatus() == LabRequestStatus.COMPLETED) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Completed lab requests cannot be edited");
@@ -344,7 +349,7 @@ public class DmrServiceImpl implements DmrService {
         LabRequest labRequest = labRequestRepository.findById(labRequestId)
                 .orElseThrow(() -> new ResourceNotFoundException("Lab request not found: " + labRequestId));
 
-        ensureDoctorOwnership(labRequest.getMedicalCase().getDoctorId(), doctorId);
+        ensureDoctorOwnership(resolveLabRequestDoctorId(labRequest), doctorId);
         labRequestRepository.delete(labRequest);
     }
 
@@ -619,7 +624,7 @@ public class DmrServiceImpl implements DmrService {
     private LabQueueItemResponse toLabQueueItem(LabRequest request) {
         MedicalCase medicalCase = request.getMedicalCase();
         UUID patientId = medicalCase.getPatientId();
-        UUID requestedByDoctorId = medicalCase.getDoctorId();
+        UUID requestedByDoctorId = resolveLabRequestDoctorId(request);
 
         UserProfileLookupResponse patientProfile = userServiceClient.getInternalUserById(patientId);
         UserProfileLookupResponse doctorProfile = userServiceClient.getInternalUserById(requestedByDoctorId);
@@ -641,6 +646,14 @@ public class DmrServiceImpl implements DmrService {
                 .status(request.getStatus() != null ? request.getStatus().name() : LabRequestStatus.CREATED.name())
                 .requestedAt(request.getCreatedAt())
                 .build();
+    }
+
+    private UUID resolveLabRequestDoctorId(LabRequest request) {
+        if (request.getDoctorId() != null) {
+            return request.getDoctorId();
+        }
+
+        return request.getMedicalCase().getDoctorId();
     }
 
     private String formatDisplayName(UserProfileLookupResponse profile, String fallback) {
