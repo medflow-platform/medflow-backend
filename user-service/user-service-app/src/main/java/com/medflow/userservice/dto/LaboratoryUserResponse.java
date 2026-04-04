@@ -16,7 +16,6 @@ public class LaboratoryUserResponse extends BaseUserResponse {
     private String address;
     private String accreditation;
     private String openingHours;
-    private String servicesOffered;
     private String supportedTests;
     private Boolean isverifiedByAdmin;
 }

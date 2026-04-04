@@ -13,8 +13,8 @@ import java.util.UUID;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
-@Table(name = "imaging_request")
-public class ImagingRequest {
+@Table(name = "lab_request")
+public class LabRequest {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -24,11 +24,18 @@ public class ImagingRequest {
     @JoinColumn(name = "medical_case_id", nullable = false)
     private MedicalCase medicalCase;
 
-    @Column(nullable = false)
+    @Column(name = "doctor_id")
     private UUID doctorId;
 
+    @Column(name = "labo_id")
+    private UUID laboId;
+
+    @Enumerated(EnumType.STRING)
+    @Column(nullable = false, length = 20)
+    private LabRequestStatus status;
+
     @Column(nullable = false, length = 100)
-    private String imagingType;
+    private String testType;
 
     @Column(columnDefinition = "TEXT")
     private String notes;

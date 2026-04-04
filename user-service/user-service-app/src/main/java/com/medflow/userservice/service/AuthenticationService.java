@@ -277,7 +277,7 @@ public class AuthenticationService {
                         .labName(request.getLabName())
                         .registrationNumber(request.getRegistrationNumber())
                         .address(request.getAddress())
-                        .servicesOffered(request.getServicesOffered())
+                        .supportedTests(request.getSupportedTests())
                         .build();
             case HOSPITAL:
                 return HospitalRequest.builder()

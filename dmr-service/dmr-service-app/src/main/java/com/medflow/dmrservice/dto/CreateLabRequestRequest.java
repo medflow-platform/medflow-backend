@@ -7,13 +7,13 @@ import lombok.Data;
 import java.util.UUID;
 
 @Data
-public class CreateImagingRequestRequest {
+public class CreateLabRequestRequest {
 
     @NotNull
     private UUID doctorId;
 
     @NotBlank
-    private String imagingType;
+    private String testType;
 
     private String notes;
 }

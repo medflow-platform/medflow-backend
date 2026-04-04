@@ -11,9 +11,13 @@ import java.util.UUID;
 public class MedicalCaseDetailItemResponse {
     UUID id;
     UUID doctorId;
+    UUID laboId;
+    UUID labRequestId;
     String type;
+    String status;
     String name;
     String involvedPersonnel;
     String additionalInfo;
+    String fileUrl;
     LocalDateTime date;
 }

@@ -8,16 +8,18 @@ import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
-public class CreateImagingResultRequest {
+public class CreateLabResultRequest {
 
     @NotNull
-    private UUID imagingRequestId;
+    private UUID labRequestId;
 
     @NotNull
-    private UUID doctorId;
+    private UUID laboId;
 
     @NotBlank
     private String resultText;
+
+    private String resultFileUrl;
 
     @NotNull
     private LocalDateTime resultDate;
