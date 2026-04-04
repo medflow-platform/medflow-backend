@@ -19,20 +19,23 @@ import java.util.UUID;
 @NoArgsConstructor
 @JsonInclude(JsonInclude.Include.ALWAYS)
 @JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    include = JsonTypeInfo.As.EXISTING_PROPERTY,
-    property = "role",
-    visible = true
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.EXISTING_PROPERTY,
+        property = "role",
+        visible = true
 )
 @JsonSubTypes({
-    @JsonSubTypes.Type(value = PatientUserResponse.class, name = "PATIENT"),
-    @JsonSubTypes.Type(value = DoctorUserResponse.class, name = "DOCTOR"),
-    @JsonSubTypes.Type(value = LaboratoryUserResponse.class, name = "LABO"),
-    @JsonSubTypes.Type(value = HospitalUserResponse.class, name = "HOSPITAL"),
-    @JsonSubTypes.Type(value = InsuranceUserResponse.class, name = "INSURANCE"),
-    @JsonSubTypes.Type(value = InitialUserResponse.class, name = "INITIAL"),
+        @JsonSubTypes.Type(value = PatientUserResponse.class, name = "PATIENT"),
+        @JsonSubTypes.Type(value = DoctorUserResponse.class, name = "DOCTOR"),
+        @JsonSubTypes.Type(value = LaboratoryUserResponse.class, name = "LABO"),
+        @JsonSubTypes.Type(value = HospitalUserResponse.class, name = "HOSPITAL"),
+        @JsonSubTypes.Type(value = InsuranceUserResponse.class, name = "INSURANCE"),
+        @JsonSubTypes.Type(value = InitialUserResponse.class, name = "INITIAL"),
         @JsonSubTypes.Type(value = PharmacistUserResponse.class, name = "PHARMACIST"),
-        @JsonSubTypes.Type(value = DeliveryAgentUserResponse.class, name = "DELIVERY_AGENT")
+        @JsonSubTypes.Type(value = DeliveryAgentUserResponse.class, name = "DELIVERY_AGENT"),
+        @JsonSubTypes.Type(value = DeliveryAgentUserResponse.class, name = "CENTRAL_PHARMACY")
+
+
 })
 public abstract class BaseUserResponse {
     private UUID id;

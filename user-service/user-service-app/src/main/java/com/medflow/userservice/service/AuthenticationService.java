@@ -90,7 +90,7 @@ public class AuthenticationService {
                         .profilePictureUrl(pictureUrl)
                         .setupCompleted(false)
                         .build();
-                
+
                 return userRepository.save(newUser);
             });
 
@@ -122,9 +122,9 @@ public class AuthenticationService {
         // The strategies currently expect BaseUserRequest subclasses.
         // I'll create a helper to map to the appropriate request type.
         BaseUserRequest mappedRequest = mapToRoleRequest(user.getEmail(), request);
-        
+
         profileStrategyFactory.getStrategy(user.getRole()).createProfile(user, mappedRequest);
-        
+
         user.setSetupCompleted(true);
         var savedUser = userRepository.save(user);
 
@@ -178,7 +178,7 @@ public class AuthenticationService {
                         .phoneNumber(request.getPhoneNumber())
                         .name(request.getName())
                         .registrationNumber(request.getRegistrationNumber())
-                        .hospitalType(request.getHospitalType() != null && !request.getHospitalType().isEmpty() ? 
+                        .hospitalType(request.getHospitalType() != null && !request.getHospitalType().isEmpty() ?
                                 HospitalProfile.HospitalType.valueOf(request.getHospitalType().toUpperCase()) : null)
                         .capacity(request.getCapacity() != null ? request.getCapacity() : null)
                         .build();
@@ -190,6 +190,13 @@ public class AuthenticationService {
                         .companyName(request.getCompanyName())
                         .registrationNumber(request.getRegistrationNumber())
                         .coverageTypes(request.getCoverageTypes())
+                        .build();
+
+            case CENTRAL_PHARMACY:
+                return CentralPharmacyRequest.builder()
+                        .email(email)
+                        .role(Role.CENTRAL_PHARMACY)
+                        .phoneNumber(request.getPhoneNumber())
                         .build();
             default:
                 throw new RuntimeException("Unsupported role for Google setup");
