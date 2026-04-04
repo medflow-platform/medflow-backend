@@ -29,14 +29,14 @@ public class StockRequest {
 
     private Long pharmacistId;
 
-    // 🔥 NOUVEAU
+
     private String requestComment;
 
-    // 🔗 relation avec RequestItem
+
     @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<RequestItem> items;
 
-    // 🔗 relation avec Delivery
+
     @OneToOne(mappedBy = "request", cascade = CascadeType.ALL)
     private Delivery delivery;
 }
