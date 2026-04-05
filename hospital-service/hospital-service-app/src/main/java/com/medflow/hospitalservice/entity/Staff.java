@@ -4,6 +4,8 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.util.UUID;
+import java.util.List;
+import java.util.ArrayList;
 
 import com.medflow.hospitalservice.entity.enums.EmploymentType;
 import com.medflow.hospitalservice.entity.enums.StaffRole;
@@ -45,4 +47,8 @@ public class Staff extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private StaffStatus status;
+
+    @ManyToMany(mappedBy = "assignedStaff")
+    @Builder.Default
+    private List<Room> assignedRooms = new ArrayList<>();
 }

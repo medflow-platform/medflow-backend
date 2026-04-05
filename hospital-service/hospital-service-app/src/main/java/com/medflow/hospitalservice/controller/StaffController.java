@@ -21,6 +21,7 @@ import com.medflow.hospitalservice.security.AdminAuthorization;
 import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -32,6 +33,7 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 import jakarta.servlet.http.HttpServletRequest;
 
+@Slf4j
 @RestController
 @RequestMapping("/api/staff")
 @RequiredArgsConstructor
@@ -183,6 +185,7 @@ public class StaffController {
     @GetMapping("/me/rooms")
     public ResponseEntity<List<com.medflow.hospitalservice.dto.NurseRoomResponse>> getMyRooms() {
         UUID userId = getAuthenticatedUserId();
+        log.info("Assigned Rooms Trace: Fetching rooms for userId={}", userId);
         List<com.medflow.hospitalservice.entity.Room> rooms = staffService.getRoomsForCurrentStaff(userId);
 
         List<com.medflow.hospitalservice.dto.NurseRoomResponse> response = rooms.stream()
