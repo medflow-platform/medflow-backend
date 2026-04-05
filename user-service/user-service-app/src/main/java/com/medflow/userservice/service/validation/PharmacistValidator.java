@@ -15,6 +15,10 @@ public class PharmacistValidator implements RegistrationValidator {
         if (req.getLicenseNumber() == null) {
             throw new IllegalArgumentException("License number is required for pharmacist");
         }
+
+        if (req.getRegion() == null) {
+            throw new IllegalArgumentException("Region is required for pharmacist");
+        }
     }
 
     @Override

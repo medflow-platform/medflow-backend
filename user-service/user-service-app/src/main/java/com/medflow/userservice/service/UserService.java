@@ -194,6 +194,7 @@ public class UserService {
                 .lastLoginAt(user.getLastLoginAt())
                 .pharmacyName(profile.getPharmacyName())
                 .licenseNumber(profile.getLicenseNumber())
+                .region(profile.getRegion())
                 .build();
     }
     public BaseUserResponse getDeliveryAgentProfile(UUID id) {

@@ -1,12 +1,14 @@
 package com.medflow.stockservice.entity;
 
 import com.medflow.stockservice.entity.enums.PriorityLevel;
+import com.medflow.stockservice.entity.enums.Region;
 import com.medflow.stockservice.entity.enums.RequestStatus;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Entity
 @Data
@@ -27,10 +29,15 @@ public class StockRequest {
     @Enumerated(EnumType.STRING)
     private PriorityLevel requestPriority;
 
-    private Long pharmacistId;
+    private UUID pharmacistId;
 
 
     private String requestComment;
+
+    @Enumerated(EnumType.STRING)
+    private Region region;
+
+
 
 
     @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true)

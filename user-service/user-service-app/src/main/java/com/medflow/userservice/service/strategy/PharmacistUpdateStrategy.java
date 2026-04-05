@@ -24,6 +24,7 @@ public class PharmacistUpdateStrategy implements UpdateProfileStrategy {
 
         Optional.ofNullable(req.getPharmacyName()).ifPresent(profile::setPharmacyName);
         Optional.ofNullable(req.getLicenseNumber()).ifPresent(profile::setLicenseNumber);
+        Optional.ofNullable(req.getRegion()).ifPresent(profile::setRegion);
     }
 
     @Override
