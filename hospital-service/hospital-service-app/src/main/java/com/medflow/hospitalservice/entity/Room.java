@@ -50,9 +50,14 @@ public class Room extends BaseEntity {
     @JoinColumn(name = "hospital_id")
     private Hospital hospital;
 
-    @ManyToOne
-    @JoinColumn(name = "responsible_staff_id")
-    private Staff responsibleStaff;
+    @ManyToMany
+    @JoinTable(
+        name = "room_staff",
+        joinColumns = @JoinColumn(name = "room_id"),
+        inverseJoinColumns = @JoinColumn(name = "staff_id")
+    )
+    @Builder.Default
+    private List<Staff> assignedStaff = new ArrayList<>();
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

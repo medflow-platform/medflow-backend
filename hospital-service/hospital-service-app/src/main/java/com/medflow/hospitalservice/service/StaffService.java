@@ -40,4 +40,10 @@ public interface StaffService {
     List<Room> assignRooms(UUID id, Hospital hospital, List<UUID> roomIds);
 
     List<Room> getRoomsForCurrentStaff(UUID userId);
+
+    void assignStaffToRoom(UUID staffId, UUID roomId);
+
+    List<Room> getRoomsNeedingStaff(com.medflow.hospitalservice.entity.enums.StaffRole role, Hospital hospital);
+
+    void autoAssignStaff(Staff staff);
 }
