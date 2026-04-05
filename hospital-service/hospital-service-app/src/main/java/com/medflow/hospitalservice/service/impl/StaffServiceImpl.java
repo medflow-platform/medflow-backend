@@ -13,6 +13,7 @@ import com.medflow.hospitalservice.repository.RoomRepository;
 import com.medflow.hospitalservice.repository.StaffRepository;
 import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import com.medflow.hospitalservice.service.StaffService;
+import com.medflow.hospitalservice.service.TaskService;
 import com.medflow.hospitalservice.service.integration.UserProvisioningClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,6 +38,7 @@ public class StaffServiceImpl implements StaffService {
     private final JwtClaimsExtractor jwtClaimsExtractor;
     private final UserProvisioningClient userProvisioningClient;
     private final TransactionTemplate transactionTemplate;
+    private final TaskService taskService;
 
     @Override
     public Staff create(Staff staff) {
@@ -205,15 +207,35 @@ public class StaffServiceImpl implements StaffService {
             }
         }
 
-        targetRooms.forEach(room -> room.setResponsibleStaff(staff));
+        targetRooms.forEach(room -> {
+            room.setResponsibleStaff(staff);
+            // System-generated task for room assignment
+            taskService.createSystemTask(
+                "Initial Room Assessment - Room #" + room.getRoomNumber(),
+                "Perform initial patient and room safety check for the newly assigned room.",
+                staff,
+                room.getId(),
+                null
+            );
+        });
         return roomRepository.saveAll(targetRooms);
     }
 
     @Override
     public List<Room> getRoomsForCurrentStaff(UUID userId) {
-        return repository.findByUserId(userId)
-                .map(staff -> roomRepository.findByResponsibleStaff(staff))
-                .orElse(List.of());
+        log.info("Assigned Rooms Trace: Looking for staff with userId={}", userId);
+        Optional<Staff> staffOpt = repository.findByUserId(userId);
+        
+        if (staffOpt.isEmpty()) {
+            log.warn("Assigned Rooms Trace: No staff record found for userId={}", userId);
+            return List.of();
+        }
+
+        Staff staff = staffOpt.get();
+        List<Room> rooms = roomRepository.findByResponsibleStaff(staff);
+        log.info("Assigned Rooms Trace: Found staffId={}, returning {} room(s)", staff.getId(), rooms.size());
+        
+        return rooms;
     }
 
     /**
