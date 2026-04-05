@@ -1,8 +1,0 @@
-com\medflow\insuranceservice\exception\GlobalExceptionHandler.class
-com\medflow\insuranceservice\entity\Claim$ClaimBuilder.class
-com\medflow\insuranceservice\entity\enums\ClaimStatus.class
-com\medflow\insuranceservice\InsuranceServiceApplication.class
-com\medflow\insuranceservice\controller\InsuranceController.class
-com\medflow\insuranceservice\entity\Claim.class
-com\medflow\insuranceservice\repository\ClaimRepository.class
-com\medflow\insuranceservice\service\impl\InsuranceServiceImpl.class
