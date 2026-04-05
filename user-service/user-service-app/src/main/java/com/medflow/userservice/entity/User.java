@@ -41,7 +41,7 @@ public class User implements UserDetails {
     private UserStatus status = UserStatus.ACTIVE;
 
     @Enumerated(EnumType.STRING)
-    @Column(nullable = true)
+    @Column(nullable = true, length = 20)
     @Builder.Default
     private Role role = null;
 
@@ -51,7 +51,7 @@ public class User implements UserDetails {
     private AuthProvider provider = AuthProvider.LOCAL;
 
     @Builder.Default
-    private boolean setupCompleted = true;
+    private boolean setupCompleted = false;
 
     private String profilePictureUrl;
 

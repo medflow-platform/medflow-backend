@@ -14,8 +14,7 @@ import lombok.experimental.SuperBuilder;
 public class HospitalUserResponse extends BaseUserResponse {
     private String name;
     private String registrationNumber;
-    private String address;    private Boolean isverifiedByAdmin;
+    private String address;
+    private Boolean isverifiedByAdmin;
     private HospitalType type;
-    private Integer capacity;
 }
-

@@ -18,7 +18,6 @@ public class HospitalProfileStrategy implements ProfileStrategy {
                 .registrationNumber(hospitalRequest.getRegistrationNumber())
                 .address(hospitalRequest.getAddress())
                 .type(hospitalRequest.getHospitalType())
-                .capacity(hospitalRequest.getCapacity())
                 .isverifiedByAdmin(false)
                 .build();
         user.setHospitalProfile(profile);
@@ -29,4 +28,3 @@ public class HospitalProfileStrategy implements ProfileStrategy {
         return Role.HOSPITAL;
     }
 }
-

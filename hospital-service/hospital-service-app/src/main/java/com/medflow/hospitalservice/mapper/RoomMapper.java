@@ -39,6 +39,17 @@ public class RoomMapper {
                 .departmentId(entity.getDepartment() != null ? entity.getDepartment().getId() : null)
                 .floorId(entity.getFloor() != null ? entity.getFloor().getId() : null)
                 .hospitalId(entity.getHospital() != null ? entity.getHospital().getId() : null)
+                .responsibleStaffId(entity.getResponsibleStaff() != null ? entity.getResponsibleStaff().getId() : null)
+                .responsibleStaffName(entity.getResponsibleStaff() != null
+                        ? ((entity.getResponsibleStaff().getFirstName() != null
+                                ? entity.getResponsibleStaff().getFirstName()
+                                : "")
+                                + " "
+                                + (entity.getResponsibleStaff().getLastName() != null
+                                        ? entity.getResponsibleStaff().getLastName()
+                                        : ""))
+                                .trim()
+                        : null)
                 .build();
     }
 }
