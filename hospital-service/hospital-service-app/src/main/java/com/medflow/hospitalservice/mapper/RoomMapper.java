@@ -39,6 +39,13 @@ public class RoomMapper {
                 .departmentId(entity.getDepartment() != null ? entity.getDepartment().getId() : null)
                 .floorId(entity.getFloor() != null ? entity.getFloor().getId() : null)
                 .hospitalId(entity.getHospital() != null ? entity.getHospital().getId() : null)
+                .assignedStaff(entity.getAssignedStaff() != null 
+                    ? entity.getAssignedStaff().stream()
+                        .map(StaffMapper::toResponse)
+                        .collect(java.util.stream.Collectors.toList())
+                    : java.util.Collections.emptyList())
+                .createdAt(entity.getCreatedAt())
+                .updatedAt(entity.getUpdatedAt())
                 .build();
     }
 }

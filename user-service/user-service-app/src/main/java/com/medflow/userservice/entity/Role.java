@@ -1,6 +1,8 @@
 package com.medflow.userservice.entity;
 
 public enum Role {
+    USER,
+    ADMIN,
     PATIENT,
     DOCTOR,
     LABO,

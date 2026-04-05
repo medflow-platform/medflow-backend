@@ -26,7 +26,6 @@ public class LaboratoryUpdateStrategy implements UpdateProfileStrategy {
         Optional.ofNullable(labRequest.getAddress()).ifPresent(profile::setAddress);
         Optional.ofNullable(labRequest.getAccreditation()).ifPresent(profile::setAccreditation);
         Optional.ofNullable(labRequest.getOpeningHours()).ifPresent(profile::setOpeningHours);
-        Optional.ofNullable(labRequest.getServicesOffered()).ifPresent(profile::setServicesOffered);
         Optional.ofNullable(labRequest.getSupportedTests()).ifPresent(profile::setSupportedTests);
     }
 

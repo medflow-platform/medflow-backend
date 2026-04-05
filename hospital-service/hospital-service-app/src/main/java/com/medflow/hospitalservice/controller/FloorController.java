@@ -4,13 +4,13 @@ import com.medflow.hospitalservice.dto.FloorRequest;
 import com.medflow.hospitalservice.dto.FloorResponse;
 import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.mapper.FloorMapper;
+import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import com.medflow.hospitalservice.service.FloorService;
 import com.medflow.hospitalservice.service.HospitalService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -24,24 +24,25 @@ public class FloorController {
 
     private final FloorService floorService;
     private final HospitalService hospitalService;
+    private final JwtClaimsExtractor jwtClaimsExtractor;
 
-    private UUID getAuthenticatedUserId() {
-        String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        return UUID.fromString(userIdStr);
+    private Hospital getAuthenticatedHospital() {
+        UUID hospitalId = jwtClaimsExtractor.getRequiredHospitalId();
+        return hospitalService.getById(hospitalId);
     }
 
     @PostMapping
     public ResponseEntity<FloorResponse> create(@Valid @RequestBody FloorRequest request) {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Hospital hospital = getAuthenticatedHospital();
         FloorResponse response = FloorMapper.toResponse(
-                floorService.create(FloorMapper.toEntity(request, hospital))
-        );
+                floorService.create(FloorMapper.toEntity(request, hospital)));
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
     @GetMapping
     public ResponseEntity<List<FloorResponse>> getAll() {
-        List<FloorResponse> response = floorService.getAll().stream()
+        Hospital hospital = getAuthenticatedHospital();
+        List<FloorResponse> response = floorService.getByHospital(hospital).stream()
                 .map(FloorMapper::toResponse)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);
@@ -55,7 +56,7 @@ public class FloorController {
 
     @GetMapping("/me")
     public ResponseEntity<List<FloorResponse>> getMyFloors() {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Hospital hospital = getAuthenticatedHospital();
         List<FloorResponse> response = floorService.getByHospital(hospital).stream()
                 .map(FloorMapper::toResponse)
                 .collect(Collectors.toList());
@@ -64,10 +65,9 @@ public class FloorController {
 
     @PutMapping("/{id}")
     public ResponseEntity<FloorResponse> update(@PathVariable UUID id, @Valid @RequestBody FloorRequest request) {
-        Hospital hospital = hospitalService.findByUserId(getAuthenticatedUserId());
+        Hospital hospital = getAuthenticatedHospital();
         FloorResponse response = FloorMapper.toResponse(
-                floorService.update(id, FloorMapper.toEntity(request, hospital))
-        );
+                floorService.update(id, FloorMapper.toEntity(request, hospital)));
         return ResponseEntity.ok(response);
     }
 

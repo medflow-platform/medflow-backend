@@ -2,6 +2,7 @@ package com.medflow.userservice.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import java.util.List;
 import java.util.UUID;
 
 @Data
@@ -23,10 +24,12 @@ public class InsuranceProfile {
     private String companyName;
     private String registrationNumber;
     private String address;
-    @Column(columnDefinition = "TEXT")
-    private String coverageTypes;
+
+    @ElementCollection
+    @CollectionTable(name = "insurance_coverage_types", joinColumns = @JoinColumn(name = "user_id"))
+    @Column(name = "coverage_type")
+    private List<String> coverageTypes;
 
     @Column(columnDefinition = "TEXT")
     private String claimProcessDescription;
 }
-

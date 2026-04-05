@@ -15,6 +15,7 @@ public class DepartmentMapper {
         return Department.builder()
                 .name(dto.getName())
                 .description(dto.getDescription())
+                .color(dto.getColor())
                 .status(dto.getStatus())
                 .hospital(hospital)
                 .build();
@@ -29,10 +30,29 @@ public class DepartmentMapper {
                 .id(entity.getId())
                 .name(entity.getName())
                 .description(entity.getDescription())
+                .color(entity.getColor())
                 .status(entity.getStatus())
                 .hospitalId(entity.getHospital() != null ? entity.getHospital().getId() : null)
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();
+    }
+
+    public static DepartmentResponse toResponseWithStats(
+            Department entity,
+            int roomCount,
+            int bedCount,
+            int occupiedBedCount,
+            double occupancyRate) {
+        DepartmentResponse base = toResponse(entity);
+        if (base == null) {
+            return null;
+        }
+
+        base.setRoomCount(roomCount);
+        base.setBedCount(bedCount);
+        base.setOccupiedBedCount(occupiedBedCount);
+        base.setOccupancyRate(occupancyRate);
+        return base;
     }
 }
