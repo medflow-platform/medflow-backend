@@ -185,6 +185,7 @@ public class AuthenticationService {
         user.setPhoneNumber(request.getPhoneNumber());
 
         BaseUserRequest mappedRequest = mapToRoleRequest(user.getEmail(), request);
+        validationService.validate(mappedRequest);
 
         profileStrategyFactory.getStrategy(user.getRole()).createProfile(user, mappedRequest);
 
@@ -306,6 +307,23 @@ public class AuthenticationService {
                         .email(email)
                         .role(Role.CENTRAL_PHARMACY)
                         .phoneNumber(request.getPhoneNumber())
+                        .build();
+            case PHARMACIST:
+                return PharmacistRequest.builder()
+                        .email(email)
+                        .role(Role.PHARMACIST)
+                        .phoneNumber(request.getPhoneNumber())
+                        .pharmacyName(request.getPharmacyName())
+                        .licenseNumber(request.getLicenseNumber())
+                        .region(request.getRegion())
+                        .build();
+            case DELIVERY_AGENT:
+                return DeliveryAgentRequest.builder()
+                        .email(email)
+                        .role(Role.DELIVERY_AGENT)
+                        .phoneNumber(request.getPhoneNumber())
+                        .deliveryName(request.getDeliveryName())
+                        .vehicleType(request.getVehicleType())
                         .build();
             default:
                 throw new RuntimeException("Unsupported role for Google setup");

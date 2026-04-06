@@ -1,5 +1,6 @@
 package com.medflow.userservice.dto;
 
+import com.medflow.userservice.entity.Region;
 import com.medflow.userservice.entity.Role;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -43,7 +44,12 @@ public class SetupGoogleRequest {
     private String companyName;
     private List<String> coverageTypes;
 
-    //Delivery
+    // Pharmacist fields
+    private String pharmacyName;
+    private Region region;
+
+    // Delivery
+    private String deliveryName;
     private String deliveryZone;
     private String vehicleType;
 }
