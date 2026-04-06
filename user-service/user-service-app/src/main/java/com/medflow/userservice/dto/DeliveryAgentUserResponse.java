@@ -1,6 +1,9 @@
 package com.medflow.userservice.dto;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
 import lombok.experimental.SuperBuilder;
 
 @Data
@@ -10,6 +13,6 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 public class DeliveryAgentUserResponse extends BaseUserResponse {
 
-    private String name;
-    private String phone;
+    private String deliveryName;
+    private String vehicleType;
 }

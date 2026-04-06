@@ -1,0 +1,39 @@
+package com.medflow.stockservice.entity;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.medflow.stockservice.entity.enums.DrugForm;
+import com.medflow.stockservice.entity.enums.DrugType;
+import com.medflow.stockservice.entity.enums.PrescriptionType;
+import jakarta.persistence.*;
+import lombok.*;
+@Entity
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
+public class PharmacyProduct {
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
+
+    private String productName;
+
+    @Enumerated(EnumType.STRING)
+    private DrugType type;
+
+    @Enumerated(EnumType.STRING)
+    private DrugForm form;
+
+    private String dosage;
+
+    private String manufacturer;
+
+    @Enumerated(EnumType.STRING)
+    private PrescriptionType prescriptionType;
+
+
+    @OneToOne(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
+    @JsonIgnore
+    private PharmacyStock stock;
+}

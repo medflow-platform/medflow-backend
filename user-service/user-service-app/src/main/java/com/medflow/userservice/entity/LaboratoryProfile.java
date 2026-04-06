@@ -27,9 +27,6 @@ public class LaboratoryProfile {
     private String openingHours;
 
     @Column(columnDefinition = "TEXT")
-    private String servicesOffered;
-
-    @Column(columnDefinition = "TEXT")
     private String supportedTests;
 
     private Boolean isverifiedByAdmin;

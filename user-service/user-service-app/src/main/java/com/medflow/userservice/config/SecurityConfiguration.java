@@ -27,6 +27,9 @@ public class SecurityConfiguration {
             .authorizeHttpRequests(auth -> auth
                 .requestMatchers("/api/v1/auth/google/setup").authenticated()
                 .requestMatchers("/api/v1/auth/**").permitAll()
+                .requestMatchers("/api/v1/internal/**").permitAll()
+                .requestMatchers("/api/v1/users/doctors/**").permitAll()
+                .requestMatchers("/api/v1/users", "/api/v1/users/**").permitAll()
                 .requestMatchers("/error").permitAll()
                 .requestMatchers("/uploads/**").permitAll()
                 .anyRequest().authenticated()

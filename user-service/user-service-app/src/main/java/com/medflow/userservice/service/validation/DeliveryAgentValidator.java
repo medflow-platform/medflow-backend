@@ -3,7 +3,6 @@ package com.medflow.userservice.service.validation;
 import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.dto.DeliveryAgentRequest;
 import com.medflow.userservice.entity.Role;
-import com.medflow.userservice.service.validation.RegistrationValidator;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -13,8 +12,8 @@ public class DeliveryAgentValidator implements RegistrationValidator {
     public void validate(BaseUserRequest request) {
         DeliveryAgentRequest req = (DeliveryAgentRequest) request;
 
-        if (req.getPhone() == null) {
-            throw new IllegalArgumentException("Phone is required for delivery agent");
+        if (req.getVehicleType() == null) {
+            throw new IllegalArgumentException("VehicleType is required for delivery agent");
         }
     }
 

@@ -9,6 +9,8 @@ public interface HospitalService {
 
     Hospital create(UUID userId);
 
+    Hospital create(UUID userId, String name);
+
     List<Hospital> getAll();
 
     Hospital getById(UUID id);

@@ -18,17 +18,20 @@ import lombok.experimental.SuperBuilder;
 @AllArgsConstructor
 @NoArgsConstructor
 @JsonTypeInfo(
-    use = JsonTypeInfo.Id.NAME,
-    include = JsonTypeInfo.As.EXISTING_PROPERTY,
-    property = "role",
-    visible = true
+        use = JsonTypeInfo.Id.NAME,
+        include = JsonTypeInfo.As.EXISTING_PROPERTY,
+        property = "role",
+        visible = true
 )
 @JsonSubTypes({
-    @JsonSubTypes.Type(value = PatientRequest.class, name = "PATIENT"),
-    @JsonSubTypes.Type(value = DoctorRequest.class, name = "DOCTOR"),
-    @JsonSubTypes.Type(value = LaboratoryRequest.class, name = "LABO"),
-    @JsonSubTypes.Type(value = HospitalRequest.class, name = "HOSPITAL"),
-    @JsonSubTypes.Type(value = InsuranceRequest.class, name = "INSURANCE")
+        @JsonSubTypes.Type(value = PatientRequest.class, name = "PATIENT"),
+        @JsonSubTypes.Type(value = DoctorRequest.class, name = "DOCTOR"),
+        @JsonSubTypes.Type(value = LaboratoryRequest.class, name = "LABO"),
+        @JsonSubTypes.Type(value = HospitalRequest.class, name = "HOSPITAL"),
+        @JsonSubTypes.Type(value = InsuranceRequest.class, name = "INSURANCE"),
+        @JsonSubTypes.Type(value = PharmacistRequest.class, name = "PHARMACIST"),
+        @JsonSubTypes.Type(value = DeliveryAgentRequest.class, name = "DELIVERY_AGENT"),
+        @JsonSubTypes.Type(value = CentralPharmacyRequest.class, name = "CENTRAL_PHARMACY")
 })
 public abstract class BaseUserRequest {
     @NotBlank(message = "Email is required", groups = {OnCreate.class, OnUpdate.class})

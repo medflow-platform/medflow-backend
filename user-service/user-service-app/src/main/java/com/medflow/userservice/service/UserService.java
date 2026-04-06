@@ -6,10 +6,13 @@ import com.medflow.userservice.repository.UserRepository;
 import com.medflow.userservice.service.strategy.UpdateProfileStrategyFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.util.List;
+import java.security.SecureRandom;
 import java.util.UUID;
 
 @Service
@@ -19,10 +22,86 @@ public class UserService {
     private final UserRepository userRepository;
     private final UpdateProfileStrategyFactory updateProfileStrategyFactory;
     private final FileStorageService fileStorageService;
+    private final PasswordEncoder passwordEncoder;
+
+    private static final String STAFF_PASSWORD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$%";
+    private static final int GENERATED_PASSWORD_LENGTH = 12;
+    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
+    @Transactional
+    public CreateStaffAccountResponse createStaffAccount(CreateStaffAccountRequest request) {
+        String normalizedEmail = request.getEmail().trim().toLowerCase();
+        if (userRepository.existsByEmail(normalizedEmail)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
+        }
+
+        boolean passwordGenerated = request.getPassword() == null || request.getPassword().isBlank();
+        String rawPassword;
+        if (passwordGenerated) {
+            rawPassword = "changeme123";
+        } else {
+            rawPassword = request.getPassword();
+        }
+
+        User savedUser = userRepository.save(User.builder()
+                .email(normalizedEmail)
+                .password(passwordEncoder.encode(rawPassword))
+                .role(Role.USER)
+                .status(UserStatus.ACTIVE)
+                .setupCompleted(true) // Mark as setup-completed for staff created by admin
+                .provider(AuthProvider.LOCAL)
+                .verified(false)
+                .build());
+
+        return CreateStaffAccountResponse.builder()
+                .userId(savedUser.getId())
+                .email(savedUser.getEmail())
+                .passwordGenerated(passwordGenerated)
+                .generatedPassword(passwordGenerated ? rawPassword : null)
+                .build();
+    }
+
+    @Transactional
+    public void deleteInternalUser(UUID id) {
+        User user = findUserById(id);
+        userRepository.delete(user);
+    }
+
+    @Transactional
+    public String updateInternalUserEmail(UUID id, String email) {
+        User user = findUserById(id);
+
+        String normalizedEmail = email == null ? "" : email.trim().toLowerCase();
+        if (normalizedEmail.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email is required.");
+        }
+
+        if (!normalizedEmail.equals(user.getEmail()) && userRepository.existsByEmail(normalizedEmail)) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
+        }
+
+        user.setEmail(normalizedEmail);
+        return userRepository.save(user).getEmail();
+    }
+
+    public List<DoctorUserResponse> getDoctors(Role role, UserStatus status) {
+        if (role != Role.DOCTOR) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only role=DOCTOR is supported for listing");
+        }
+
+        List<User> users = status == null
+                ? userRepository.findByRole(role)
+                : userRepository.findByRoleAndStatus(role, status);
+
+        return users.stream()
+                .filter(user -> user.getDoctorProfile() != null)
+            .map(this::toDoctorUserResponse)
+                .toList();
+    }
 
     public BaseUserResponse getPatientProfile(UUID id) {
         User user = findUserById(id);
-        if (user.getRole() != Role.PATIENT || user.getPatientProfile() == null) {
+        if (user.getRole() != Role.PATIENT) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Patient profile not found for user ID: " + id);
         }
 
@@ -39,26 +118,48 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
-                .firstName(profile.getFirstName())
-                .lastName(profile.getLastName())
-                .dateOfBirth(profile.getDateOfBirth())
-                .gender(profile.getGender())
-                .bloodType(profile.getBloodType())
-                .allergies(profile.getAllergies())
-                .chronicDiseases(profile.getChronicDiseases())
-                .height(profile.getHeight())
-                .weight(profile.getWeight())
-                .emergencyContactName(profile.getEmergencyContactName())
-                .emergencyContactPhone(profile.getEmergencyContactPhone())
-                .insuranceId(profile.getInsuranceId())
-                .primaryDoctorId(profile.getPrimaryDoctorId())
+                .firstName(profile != null ? profile.getFirstName() : null)
+                .lastName(profile != null ? profile.getLastName() : null)
+                .dateOfBirth(profile != null ? profile.getDateOfBirth() : null)
+                .gender(profile != null ? profile.getGender() : null)
+                .bloodType(profile != null ? profile.getBloodType() : null)
+                .allergies(profile != null ? profile.getAllergies() : null)
+                .chronicDiseases(profile != null ? profile.getChronicDiseases() : null)
+                .height(profile != null ? profile.getHeight() : null)
+                .weight(profile != null ? profile.getWeight() : null)
+                .emergencyContactName(profile != null ? profile.getEmergencyContactName() : null)
+                .emergencyContactPhone(profile != null ? profile.getEmergencyContactPhone() : null)
+                .insuranceId(profile != null ? profile.getInsuranceId() : null)
+                .primaryDoctorId(profile != null ? profile.getPrimaryDoctorId() : null)
                 .build();
     }
 
-    public BaseUserResponse getDoctorProfile(UUID id) {
+    public DoctorUserResponse getDoctorProfile(UUID id) {
         User user = findUserById(id);
-        if (user.getRole() != Role.DOCTOR || user.getDoctorProfile() == null) {
+        if (user.getRole() != Role.DOCTOR) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor profile not found for user ID: " + id);
+        }
+
+        return toDoctorUserResponse(user);
+    }
+
+    public List<DoctorUserResponse> getAllDoctorProfiles() {
+        return userRepository.findAllByRole(Role.DOCTOR)
+                .stream()
+                .map(this::toDoctorUserResponse)
+                .toList();
+    }
+
+    public List<LaboratoryUserResponse> getAllLaboratoryProfiles() {
+        return userRepository.findAllByRole(Role.LABO)
+                .stream()
+                .map(this::toLaboratoryUserResponse)
+                .toList();
+    }
+
+    private DoctorUserResponse toDoctorUserResponse(User user) {
+        if (user.getRole() != Role.DOCTOR) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor profile not found for user ID: " + user.getId());
         }
 
         DoctorProfile profile = user.getDoctorProfile();
@@ -74,52 +175,31 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
-                .firstName(profile.getFirstName())
-                .lastName(profile.getLastName())
-                .specialization(profile.getSpecialization())
-                .licenseNumber(profile.getLicenseNumber())
-                .yearsOfExperience(profile.getYearsOfExperience())
-                .consultationFee(profile.getConsultationFee())
-                .biography(profile.getBiography())
-                .hospitalId(profile.getHospitalId())
-                .availabilitySchedule(profile.getAvailabilitySchedule())
-                .isverifiedByAdmin(profile.getIsverifiedByAdmin())
+                .firstName(profile != null ? profile.getFirstName() : null)
+                .lastName(profile != null ? profile.getLastName() : null)
+                .specialization(profile != null ? profile.getSpecialization() : null)
+                .licenseNumber(profile != null ? profile.getLicenseNumber() : null)
+                .yearsOfExperience(profile != null ? profile.getYearsOfExperience() : null)
+                .consultationFee(profile != null ? profile.getConsultationFee() : null)
+                .biography(profile != null ? profile.getBiography() : null)
+                .hospitalId(profile != null ? profile.getHospitalId() : null)
+                .availabilitySchedule(profile != null ? profile.getAvailabilitySchedule() : null)
+                .isverifiedByAdmin(profile != null ? profile.getIsverifiedByAdmin() : null)
                 .build();
     }
 
     public BaseUserResponse getLaboratoryProfile(UUID id) {
         User user = findUserById(id);
-        if (user.getRole() != Role.LABO || user.getLaboratoryProfile() == null) {
+        if (user.getRole() != Role.LABO) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Laboratory profile not found for user ID: " + id);
         }
 
-        LaboratoryProfile profile = user.getLaboratoryProfile();
-        return LaboratoryUserResponse.builder()
-                .id(user.getId())
-                .email(user.getEmail())
-                .phoneNumber(user.getPhoneNumber())
-                .role(user.getRole())
-                .status(user.getStatus())
-                .verified(user.isVerified())
-                .profilePictureUrl(user.getProfilePictureUrl())
-                .setupCompleted(user.isSetupCompleted())
-                .createdAt(user.getCreatedAt())
-                .updatedAt(user.getUpdatedAt())
-                .lastLoginAt(user.getLastLoginAt())
-                .labName(profile.getLabName())
-                .registrationNumber(profile.getRegistrationNumber())
-                .address(profile.getAddress())
-                .accreditation(profile.getAccreditation())
-                .openingHours(profile.getOpeningHours())
-                .servicesOffered(profile.getServicesOffered())
-                .supportedTests(profile.getSupportedTests())
-                .isverifiedByAdmin(profile.getIsverifiedByAdmin())
-                .build();
+        return toLaboratoryUserResponse(user);
     }
 
     public BaseUserResponse getHospitalProfile(UUID id) {
         User user = findUserById(id);
-        if (user.getRole() != Role.HOSPITAL || user.getHospitalProfile() == null) {
+        if (user.getRole() != Role.HOSPITAL) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Hospital profile not found for user ID: " + id);
         }
 
@@ -141,13 +221,12 @@ public class UserService {
                 .address(profile.getAddress())
                 .isverifiedByAdmin(profile.getIsverifiedByAdmin())
                 .type(profile.getType())
-                .capacity(profile.getCapacity())
                 .build();
     }
 
     public BaseUserResponse getInsuranceProfile(UUID id) {
         User user = findUserById(id);
-        if (user.getRole() != Role.INSURANCE || user.getInsuranceProfile() == null) {
+        if (user.getRole() != Role.INSURANCE) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Insurance profile not found for user ID: " + id);
         }
 
@@ -164,11 +243,11 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
-                .companyName(profile.getCompanyName())
-                .registrationNumber(profile.getRegistrationNumber())
-                .address(profile.getAddress())
-                .coverageTypes(profile.getCoverageTypes())
-                .claimProcessDescription(profile.getClaimProcessDescription())
+                .companyName(profile != null ? profile.getCompanyName() : null)
+                .registrationNumber(profile != null ? profile.getRegistrationNumber() : null)
+                .address(profile != null ? profile.getAddress() : null)
+                .coverageTypes(profile != null ? profile.getCoverageTypes() : null)
+                .claimProcessDescription(profile != null ? profile.getClaimProcessDescription() : null)
                 .build();
     }
 
@@ -194,12 +273,15 @@ public class UserService {
                 .lastLoginAt(user.getLastLoginAt())
                 .pharmacyName(profile.getPharmacyName())
                 .licenseNumber(profile.getLicenseNumber())
+                .region(profile.getRegion())
                 .build();
     }
+
     public BaseUserResponse getDeliveryAgentProfile(UUID id) {
         User user = findUserById(id);
         if (user.getRole() != Role.DELIVERY_AGENT || user.getDeliveryAgentProfile() == null) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Delivery agent profile not found for user ID: " + id);
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Delivery agent profile not found for user ID: " + id);
         }
 
         DeliveryAgentProfile profile = user.getDeliveryAgentProfile();
@@ -216,14 +298,41 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
-                .name(profile.getName())
-                .phone(profile.getPhone())
+                .deliveryName(profile.getDeliveryName())
+                .vehicleType(profile.getVehicleType())
+                .build();
+    }
+
+    public BaseUserResponse getCentralPharmacyProfile(UUID id) {
+        User user = findUserById(id);
+
+        if (user.getRole() != Role.CENTRAL_PHARMACY || user.getCentralPharmacyProfile() == null) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Central Pharmacy profile not found");
+        }
+
+        CentralPharmacyProfile profile = user.getCentralPharmacyProfile();
+
+        return CentralPharmacyUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .institutionName(profile.getInstitutionName())
+                .headquarters(profile.getHeadquarters())
                 .build();
     }
 
     @Transactional
     public BaseUserResponse updateCurrentUserProfile(User currentUser, BaseUserRequest request) {
-        // Always work on a managed entity to ensure nested profile updates are persisted.
+        // Always work on a managed entity to ensure nested profile updates are
+        // persisted.
         User managedUser = findUserById(currentUser.getId());
 
         // 1. Update common User fields
@@ -263,20 +372,33 @@ public class UserService {
         User user = findUserById(id);
         if (user.getRole() == null) {
             return InitialUserResponse.builder()
-                .id(user.getId())
-                .email(user.getEmail())
-                .phoneNumber(user.getPhoneNumber())
-                .role(null)
-                .status(user.getStatus())
-                .verified(user.isVerified())
-                .setupCompleted(user.isSetupCompleted())
-                .profilePictureUrl(user.getProfilePictureUrl())
-                .createdAt(user.getCreatedAt())
-                .updatedAt(user.getUpdatedAt())
-                .lastLoginAt(user.getLastLoginAt())
-                .build();
+                    .id(user.getId())
+                    .email(user.getEmail())
+                    .phoneNumber(user.getPhoneNumber())
+                    .role(null)
+                    .status(user.getStatus())
+                    .verified(user.isVerified())
+                    .setupCompleted(user.isSetupCompleted())
+                    .profilePictureUrl(user.getProfilePictureUrl())
+                    .createdAt(user.getCreatedAt())
+                    .updatedAt(user.getUpdatedAt())
+                    .lastLoginAt(user.getLastLoginAt())
+                    .build();
         }
         return switch (user.getRole()) {
+            case USER, ADMIN -> InitialUserResponse.builder()
+                    .id(user.getId())
+                    .email(user.getEmail())
+                    .phoneNumber(user.getPhoneNumber())
+                    .role(user.getRole())
+                    .status(user.getStatus())
+                    .verified(user.isVerified())
+                    .setupCompleted(user.isSetupCompleted())
+                    .profilePictureUrl(user.getProfilePictureUrl())
+                    .createdAt(user.getCreatedAt())
+                    .updatedAt(user.getUpdatedAt())
+                    .lastLoginAt(user.getLastLoginAt())
+                    .build();
             case PATIENT -> getPatientProfile(id);
             case DOCTOR -> getDoctorProfile(id);
             case LABO -> getLaboratoryProfile(id);
@@ -284,10 +406,12 @@ public class UserService {
             case INSURANCE -> getInsuranceProfile(id);
             case PHARMACIST -> getPharmacistProfile(id);
             case DELIVERY_AGENT -> getDeliveryAgentProfile(id);
+            case CENTRAL_PHARMACY -> getCentralPharmacyProfile(id);
         };
     }
 
     public BaseUserResponse getUserProfileByRoleAndId(String roleStr, UUID id) {
+        User user = findUserById(id);
         Role role;
         try {
             role = Role.valueOf(roleStr.toUpperCase());
@@ -296,6 +420,19 @@ public class UserService {
         }
 
         return switch (role) {
+            case USER, ADMIN -> InitialUserResponse.builder()
+                    .id(user.getId())
+                    .email(user.getEmail())
+                    .phoneNumber(user.getPhoneNumber())
+                    .role(user.getRole())
+                    .status(user.getStatus())
+                    .verified(user.isVerified())
+                    .setupCompleted(user.isSetupCompleted())
+                    .profilePictureUrl(user.getProfilePictureUrl())
+                    .createdAt(user.getCreatedAt())
+                    .updatedAt(user.getUpdatedAt())
+                    .lastLoginAt(user.getLastLoginAt())
+                    .build();
             case PATIENT -> getPatientProfile(id);
             case DOCTOR -> getDoctorProfile(id);
             case LABO -> getLaboratoryProfile(id);
@@ -303,12 +440,49 @@ public class UserService {
             case INSURANCE -> getInsuranceProfile(id);
             case PHARMACIST -> getPharmacistProfile(id);
             case DELIVERY_AGENT -> getDeliveryAgentProfile(id);
+            case CENTRAL_PHARMACY -> getCentralPharmacyProfile(id);
         };
+    }
+
+    private String generateSecurePassword() {
+        StringBuilder passwordBuilder = new StringBuilder();
+        for (int i = 0; i < GENERATED_PASSWORD_LENGTH; i++) {
+            int index = SECURE_RANDOM.nextInt(STAFF_PASSWORD_CHARS.length());
+            passwordBuilder.append(STAFF_PASSWORD_CHARS.charAt(index));
+        }
+        return passwordBuilder.toString();
     }
 
     private User findUserById(UUID id) {
         return userRepository.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found with ID: " + id));
     }
-}
 
+    private LaboratoryUserResponse toLaboratoryUserResponse(User user) {
+        if (user.getRole() != Role.LABO) {
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Laboratory profile not found for user ID: " + user.getId());
+        }
+
+        LaboratoryProfile profile = user.getLaboratoryProfile();
+        return LaboratoryUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .phoneNumber(user.getPhoneNumber())
+                .role(user.getRole())
+                .status(user.getStatus())
+                .verified(user.isVerified())
+                .profilePictureUrl(user.getProfilePictureUrl())
+                .setupCompleted(user.isSetupCompleted())
+                .createdAt(user.getCreatedAt())
+                .updatedAt(user.getUpdatedAt())
+                .lastLoginAt(user.getLastLoginAt())
+                .labName(profile != null ? profile.getLabName() : null)
+                .registrationNumber(profile != null ? profile.getRegistrationNumber() : null)
+                .address(profile != null ? profile.getAddress() : null)
+                .accreditation(profile != null ? profile.getAccreditation() : null)
+                .openingHours(profile != null ? profile.getOpeningHours() : null)
+                .supportedTests(profile != null ? profile.getSupportedTests() : null)
+                .isverifiedByAdmin(profile != null ? profile.getIsverifiedByAdmin() : null)
+                .build();
+    }
+}

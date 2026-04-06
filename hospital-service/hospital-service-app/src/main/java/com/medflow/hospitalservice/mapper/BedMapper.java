@@ -13,8 +13,14 @@ public class BedMapper {
         }
 
         return Bed.builder()
-                .bedNumber(dto.getBedNumber())
+                .label(dto.getLabel())
                 .status(dto.getStatus())
+                .x(dto.getX())
+                .y(dto.getY())
+                .width(dto.getWidth())
+                .height(dto.getHeight())
+                .type(dto.getType())
+                .notes(dto.getNotes())
                 .room(room)
                 .build();
     }
@@ -26,8 +32,14 @@ public class BedMapper {
 
         return BedResponse.builder()
                 .id(entity.getId())
-                .bedNumber(entity.getBedNumber())
+                .label(entity.getLabel())
                 .status(entity.getStatus())
+                .x(entity.getX())
+                .y(entity.getY())
+                .width(entity.getWidth())
+                .height(entity.getHeight())
+                .type(entity.getType())
+                .notes(entity.getNotes())
                 .roomId(entity.getRoom() != null ? entity.getRoom().getId() : null)
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())

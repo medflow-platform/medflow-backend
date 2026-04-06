@@ -28,10 +28,7 @@ public class HospitalProfile {
     @Enumerated(EnumType.STRING)
     private HospitalType type;
 
-    private Integer capacity;
-
     public enum HospitalType {
         PUBLIC, PRIVATE, CLINIC, SPECIALIZED
     }
 }
-

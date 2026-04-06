@@ -5,7 +5,6 @@ import com.medflow.userservice.dto.DeliveryAgentRequest;
 import com.medflow.userservice.entity.DeliveryAgentProfile;
 import com.medflow.userservice.entity.Role;
 import com.medflow.userservice.entity.User;
-import com.medflow.userservice.service.strategy.UpdateProfileStrategy;
 import org.springframework.stereotype.Component;
 
 import java.util.Optional;
@@ -23,8 +22,8 @@ public class DeliveryAgentUpdateStrategy implements UpdateProfileStrategy {
             user.setDeliveryAgentProfile(profile);
         }
 
-        Optional.ofNullable(req.getName()).ifPresent(profile::setName);
-        Optional.ofNullable(req.getPhone()).ifPresent(profile::setPhone);
+        Optional.ofNullable(req.getDeliveryName()).ifPresent(profile::setDeliveryName);
+        Optional.ofNullable(req.getVehicleType()).ifPresent(profile::setVehicleType);
     }
 
     @Override

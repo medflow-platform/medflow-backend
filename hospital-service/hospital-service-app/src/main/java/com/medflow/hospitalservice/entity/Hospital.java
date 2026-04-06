@@ -2,6 +2,8 @@ package com.medflow.hospitalservice.entity;
 import jakarta.persistence.*;
 import lombok.*;
 import java.util.UUID;
+import java.util.List;
+import java.util.ArrayList;
 import com.medflow.hospitalservice.entity.enums.HospitalStatus;
 
 @Entity
@@ -24,4 +26,16 @@ public class Hospital extends BaseEntity {
 
     @Enumerated(EnumType.STRING)
     private HospitalStatus status;
+
+    @OneToMany(mappedBy = "hospital", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Floor> floors = new ArrayList<>();
+
+    @OneToMany(mappedBy = "hospital", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Department> departments = new ArrayList<>();
+
+    @OneToMany(mappedBy = "hospital", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<Room> rooms = new ArrayList<>();
 }

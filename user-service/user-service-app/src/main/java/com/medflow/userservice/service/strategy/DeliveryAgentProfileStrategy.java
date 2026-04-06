@@ -5,7 +5,6 @@ import com.medflow.userservice.dto.DeliveryAgentRequest;
 import com.medflow.userservice.entity.DeliveryAgentProfile;
 import com.medflow.userservice.entity.Role;
 import com.medflow.userservice.entity.User;
-import com.medflow.userservice.service.strategy.ProfileStrategy;
 import org.springframework.stereotype.Component;
 
 @Component
@@ -17,8 +16,8 @@ public class DeliveryAgentProfileStrategy implements ProfileStrategy {
 
         var profile = DeliveryAgentProfile.builder()
                 .user(user)
-                .name(req.getName())
-                .phone(req.getPhone())
+                .deliveryName(req.getDeliveryName())
+                .vehicleType(req.getVehicleType())
                 .build();
 
         user.setDeliveryAgentProfile(profile);

@@ -31,7 +31,7 @@ public class AuthenticationController {
 
     @PostMapping("/google")
     public ResponseEntity<AuthenticationResponse> googleLogin(
-            @RequestBody com.medflow.userservice.dto.GoogleLoginRequest request
+            @RequestBody GoogleLoginRequest request
     ) {
         return ResponseEntity.ok(service.googleLogin(request.getToken()));
     }
