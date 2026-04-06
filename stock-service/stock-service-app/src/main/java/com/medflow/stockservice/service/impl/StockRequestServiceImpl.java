@@ -23,9 +23,13 @@ public class StockRequestServiceImpl implements StockRequestService {
     @Override
     public StockRequest create(StockRequest request, UUID userId) {
 
-        request.setPharmacistId(userId); // ✅ IMPORTANT
+        request.setPharmacistId(userId);
         request.setRequestDate(LocalDateTime.now());
         request.setRequestStatus(RequestStatus.PENDING);
+
+        if (request.getRegion() == null) {
+            throw new RuntimeException("Region is required");
+        }
 
         return repository.save(request);
     }
@@ -71,6 +75,11 @@ public class StockRequestServiceImpl implements StockRequestService {
     }
 
     @Override
+    public List<StockRequest> getMyRequests(UUID userId) {
+        return repository.findByPharmacistId(userId);
+    }
+
+    @Override
     public StockRequest approveRequest(Long requestId, Long deliveryAgentId) {
 
         StockRequest request = getById(requestId);
@@ -99,6 +108,4 @@ public class StockRequestServiceImpl implements StockRequestService {
 
         return repository.save(request);
     }
-
-
 }

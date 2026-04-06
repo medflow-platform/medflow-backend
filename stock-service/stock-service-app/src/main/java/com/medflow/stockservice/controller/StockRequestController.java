@@ -16,39 +16,54 @@ public class StockRequestController {
 
     private final StockRequestService service;
 
+    // ✅ CREATE
     @PostMapping
     public StockRequest create(
             @RequestBody StockRequest request,
-            @RequestHeader("userId") UUID userId // ✅ IMPORTANT
+            @RequestHeader("userId") UUID userId
     ) {
         return service.create(request, userId);
     }
 
-    @GetMapping
-    public List<StockRequest> getAll() {
+    // ✅ PHARMACIST → MES REQUESTS
+    @GetMapping("/my")
+    public List<StockRequest> getMyRequests(
+            @RequestHeader("userId") UUID userId
+    ) {
+        return service.getMyRequests(userId);
+    }
+
+    // ✅ CENTRAL → TOUT VOIR
+    @GetMapping("/central")
+    public List<StockRequest> getAllForCentral() {
         return service.getAll();
     }
 
+    // ✅ GET ONE
     @GetMapping("/{id}")
     public StockRequest getById(@PathVariable Long id) {
         return service.getById(id);
     }
 
+    // ✅ UPDATE
     @PutMapping("/{id}")
     public StockRequest update(@PathVariable Long id, @RequestBody StockRequest request) {
         return service.update(id, request);
     }
 
+    // ✅ DELETE
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         service.delete(id);
     }
 
+    // ✅ OPTIONNEL (peut rester)
     @GetMapping("/region/{region}")
     public List<StockRequest> getByRegion(@PathVariable Region region) {
         return service.getByRegion(region);
     }
 
+    // ✅ APPROVE
     @PutMapping("/{id}/approve")
     public StockRequest approve(
             @PathVariable Long id,
@@ -57,6 +72,7 @@ public class StockRequestController {
         return service.approveRequest(id, deliveryAgentId);
     }
 
+    // ✅ REJECT
     @PutMapping("/{id}/reject")
     public StockRequest reject(@PathVariable Long id) {
         return service.rejectRequest(id);

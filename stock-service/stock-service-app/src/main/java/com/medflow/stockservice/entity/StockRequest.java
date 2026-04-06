@@ -1,5 +1,6 @@
 package com.medflow.stockservice.entity;
 
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.medflow.stockservice.entity.enums.PriorityLevel;
 import com.medflow.stockservice.entity.enums.Region;
 import com.medflow.stockservice.entity.enums.RequestStatus;
@@ -31,18 +32,15 @@ public class StockRequest {
 
     private UUID pharmacistId;
 
-
     private String requestComment;
 
     @Enumerated(EnumType.STRING)
     private Region region;
 
-
-
-
-    @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true)
+    // ✅ FIX JSON LOOP
+    @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JsonManagedReference
     private List<RequestItem> items;
-
 
     @OneToOne(mappedBy = "request", cascade = CascadeType.ALL)
     private Delivery delivery;

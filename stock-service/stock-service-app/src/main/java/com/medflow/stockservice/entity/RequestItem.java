@@ -1,6 +1,6 @@
 package com.medflow.stockservice.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 import lombok.*;
 
@@ -17,13 +17,12 @@ public class RequestItem {
 
     private Integer requestedQuantity;
 
-
     private String itemNote;
+
     @ManyToOne
     @JoinColumn(name = "request_id")
-    @JsonIgnore
+    @JsonBackReference // ✅ FIX LOOP
     private StockRequest request;
-
 
     @ManyToOne
     @JoinColumn(name = "product_id")
