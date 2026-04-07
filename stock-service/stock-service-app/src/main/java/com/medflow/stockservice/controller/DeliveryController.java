@@ -4,6 +4,7 @@ import com.medflow.stockservice.entity.Delivery;
 import com.medflow.stockservice.service.DeliveryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.client.RestTemplate;
 
 import java.util.List;
 
@@ -38,5 +39,17 @@ public class DeliveryController {
     @DeleteMapping("/{id}")
     public void delete(@PathVariable Long id) {
         service.delete(id);
+    }
+
+    @GetMapping("/agents")
+    public List<Object> getAgents() {
+
+        RestTemplate restTemplate = new RestTemplate();
+
+        String url = "http://localhost:8081/api/delivery-agents";
+
+        List<?> agents = restTemplate.getForObject(url, List.class);
+
+        return (List<Object>) agents;
     }
 }

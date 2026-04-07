@@ -1,9 +1,11 @@
 package com.medflow.stockservice.controller;
 
+import com.medflow.stockservice.dto.AssignDeliveryRequestDTO;
 import com.medflow.stockservice.entity.StockRequest;
 import com.medflow.stockservice.entity.enums.Region;
 import com.medflow.stockservice.service.StockRequestService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -63,18 +65,28 @@ public class StockRequestController {
         return service.getByRegion(region);
     }
 
-    // ✅ APPROVE
+    // ✅ APPROVE SANS deliveryAgentId
     @PutMapping("/{id}/approve")
-    public StockRequest approve(
-            @PathVariable Long id,
-            @RequestParam Long deliveryAgentId
-    ) {
-        return service.approveRequest(id, deliveryAgentId);
+    public StockRequest approve(@PathVariable Long id) {
+        return service.approveRequest(id);
     }
-
     // ✅ REJECT
     @PutMapping("/{id}/reject")
     public StockRequest reject(@PathVariable Long id) {
         return service.rejectRequest(id);
+    }
+
+    @PutMapping("/{id}/assign-delivery")
+    public ResponseEntity<StockRequest> assignDelivery(
+            @PathVariable Long id,
+            @RequestBody AssignDeliveryRequestDTO dto
+    ) {
+        return ResponseEntity.ok(
+                service.assignDeliveryAgent(
+                        id,
+                        dto.getDeliveryAgentId(),
+                        dto.getDeliveryAgentName()
+                )
+        );
     }
 }

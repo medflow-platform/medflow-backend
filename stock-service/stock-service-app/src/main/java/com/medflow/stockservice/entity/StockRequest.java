@@ -37,6 +37,8 @@ public class StockRequest {
     @Enumerated(EnumType.STRING)
     private Region region;
 
+    private Long stockId;
+
     // ✅ FIX JSON LOOP
     @OneToMany(mappedBy = "request", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
     @JsonManagedReference

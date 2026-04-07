@@ -1,13 +1,18 @@
 package com.medflow.stockservice.service.impl;
 
 import com.medflow.stockservice.entity.Delivery;
+import com.medflow.stockservice.entity.PharmacyStock;
+import com.medflow.stockservice.entity.RequestItem;
 import com.medflow.stockservice.entity.StockRequest;
 import com.medflow.stockservice.entity.enums.DeliveryStatus;
+import com.medflow.stockservice.entity.enums.PriorityLevel;
 import com.medflow.stockservice.entity.enums.Region;
 import com.medflow.stockservice.entity.enums.RequestStatus;
+import com.medflow.stockservice.repository.PharmacyStockRepository;
 import com.medflow.stockservice.repository.StockRequestRepository;
 import com.medflow.stockservice.service.StockRequestService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
@@ -19,6 +24,7 @@ import java.util.UUID;
 public class StockRequestServiceImpl implements StockRequestService {
 
     private final StockRequestRepository repository;
+    private final PharmacyStockRepository stockRepository;
 
     @Override
     public StockRequest create(StockRequest request, UUID userId) {
@@ -76,25 +82,15 @@ public class StockRequestServiceImpl implements StockRequestService {
 
     @Override
     public List<StockRequest> getMyRequests(UUID userId) {
-        return repository.findByPharmacistId(userId);
+        return repository.findByPharmacistIdWithItems(userId); // ✅ FIX
     }
 
     @Override
-    public StockRequest approveRequest(Long requestId, Long deliveryAgentId) {
+    public StockRequest approveRequest(Long requestId) {
 
         StockRequest request = getById(requestId);
 
         request.setRequestStatus(RequestStatus.APPROVED);
-
-        Delivery delivery = Delivery.builder()
-                .deliveryAgentId(deliveryAgentId)
-                .deliveryStatus(DeliveryStatus.PENDING)
-                .deliveryDate(LocalDateTime.now())
-                .trackingNumber("TRK-" + requestId)
-                .request(request)
-                .build();
-
-        request.setDelivery(delivery);
 
         return repository.save(request);
     }
@@ -107,5 +103,98 @@ public class StockRequestServiceImpl implements StockRequestService {
         request.setRequestStatus(RequestStatus.REJECTED);
 
         return repository.save(request);
+    }
+
+    @Override
+    public StockRequest assignDeliveryAgent(Long requestId, UUID deliveryAgentId, String deliveryAgentName) {
+
+        StockRequest request = getById(requestId);
+
+        if (request.getRequestStatus() != RequestStatus.APPROVED) {
+            throw new RuntimeException("Request must be APPROVED first");
+        }
+
+        Delivery delivery = request.getDelivery();
+
+        if (delivery == null) {
+            delivery = Delivery.builder()
+                    .deliveryStatus(DeliveryStatus.PENDING)
+                    .deliveryDate(LocalDateTime.now())
+                    .trackingNumber("TRK-" + requestId)
+                    .request(request)
+                    .build();
+        }
+
+        // 🔥 IMPORTANT
+        delivery.setDeliveryAgentId(deliveryAgentId);
+        delivery.setDeliveryAgentName(deliveryAgentName);
+
+        request.setDelivery(delivery);
+
+        return repository.save(request);
+    }
+
+
+
+
+
+    public void checkAndAutoRequest(PharmacyStock stock) {
+
+        if (stock.getAvailableQuantity() <= stock.getMinThreshold()) {
+
+            boolean exists = repository.existsByStockIdAndRequestStatusIn(
+                    stock.getId(),
+                    List.of(RequestStatus.PENDING, RequestStatus.APPROVED)
+            );
+
+            if (!exists) {
+                createAutoRequest(stock);
+            }
+        }
+    }
+
+    private void createAutoRequest(PharmacyStock stock) {
+
+        StockRequest request = new StockRequest();
+
+        request.setRequestDate(LocalDateTime.now());
+        request.setRequestStatus(RequestStatus.PENDING);
+        request.setRequestPriority(PriorityLevel.HIGH);
+
+        request.setStockId(stock.getId());
+        request.setRequestComment("AUTO: Low stock");
+
+        // ⚠️ IMPORTANT : tu n’as pas region ici → mets une valeur fixe pour test
+        request.setRegion(Region.TUNIS);
+
+        // ⚠️ pareil pour pharmacistId
+        request.setPharmacistId(stock.getPharmacistId()); // ✅
+
+        // 🔥 créer item
+        RequestItem item = new RequestItem();
+        item.setRequestedQuantity(stock.getMinThreshold() * 2);
+        item.setRequest(request);
+        item.setProduct(stock.getProduct()); // 🔥 IMPORTANT
+
+        request.setItems(List.of(item));
+
+        repository.save(request);
+
+        System.out.println("✅ AUTO REQUEST CREATED for stock: " + stock.getId());
+    }
+
+
+
+
+    @Scheduled(fixedRate = 60000) // chaque 1 min
+    public void autoCheckStocks() {
+
+        List<PharmacyStock> stocks = stockRepository.findAll();
+
+        for (PharmacyStock stock : stocks) {
+            checkAndAutoRequest(stock);
+        }
+
+        System.out.println("🔄 Checking stocks...");
     }
 }

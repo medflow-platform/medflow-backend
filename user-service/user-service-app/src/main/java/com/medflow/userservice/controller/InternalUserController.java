@@ -29,4 +29,5 @@ public class InternalUserController {
     public ResponseEntity<List<LaboratoryUserResponse>> getLaboratories() {
         return ResponseEntity.ok(userService.getAllLaboratoryProfiles());
     }
+
 }

@@ -24,7 +24,7 @@ public class RequestItem {
     @JsonBackReference // ✅ FIX LOOP
     private StockRequest request;
 
-    @ManyToOne
+    @ManyToOne(fetch = FetchType.EAGER) // ✅ IMPORTANT
     @JoinColumn(name = "product_id")
     private PharmacyProduct product;
 }

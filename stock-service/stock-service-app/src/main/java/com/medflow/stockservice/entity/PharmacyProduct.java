@@ -1,6 +1,7 @@
 package com.medflow.stockservice.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.medflow.stockservice.entity.enums.DrugForm;
 import com.medflow.stockservice.entity.enums.DrugType;
 import com.medflow.stockservice.entity.enums.PrescriptionType;
@@ -10,6 +11,7 @@ import lombok.*;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@JsonIgnoreProperties({"stock"})
 @Builder
 public class PharmacyProduct {
 

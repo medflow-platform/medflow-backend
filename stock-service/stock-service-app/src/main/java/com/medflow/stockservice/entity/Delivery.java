@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Data
@@ -18,7 +19,6 @@ public class Delivery {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private DeliveryStatus deliveryStatus;
@@ -26,13 +26,14 @@ public class Delivery {
     private LocalDateTime deliveryDate;
     private String trackingNumber;
 
-    // 🔗 relation avec StockRequest
     @OneToOne
     @JoinColumn(name = "request_id")
     @JsonIgnore
     private StockRequest request;
 
-    // 🔗 microservice user
-    private Long deliveryAgentId;
+    // 🔥 UUID au lieu de Long
+    private UUID deliveryAgentId;
+    private String deliveryAgentName;
+
     private Long supplierId;
 }
