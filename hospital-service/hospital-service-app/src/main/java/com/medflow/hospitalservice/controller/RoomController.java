@@ -92,4 +92,15 @@ public class RoomController {
         roomService.delete(id);
         return ResponseEntity.noContent().build();
     }
+
+    @GetMapping("/department/{departmentId}/occupied")
+    public ResponseEntity<List<RoomResponse>> getOccupiedRoomsByDepartment(@PathVariable UUID departmentId) {
+        Hospital hospital = getAuthenticatedHospital();
+        departmentService.getByIdAndHospital(departmentId, hospital);
+        List<RoomResponse> response = roomService
+                .getOccupiedRoomsByDepartmentAndHospital(departmentId, hospital.getId()).stream()
+                .map(RoomMapper::toResponse)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(response);
+    }
 }

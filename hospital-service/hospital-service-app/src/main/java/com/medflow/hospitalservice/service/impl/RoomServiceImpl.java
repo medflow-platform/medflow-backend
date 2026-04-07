@@ -102,6 +102,11 @@ public class RoomServiceImpl implements RoomService {
         repository.delete(room);
     }
 
+    @Override
+    public List<Room> getOccupiedRoomsByDepartmentAndHospital(UUID departmentId, UUID hospitalId) {
+        return repository.findOccupiedRoomsByDepartmentAndHospital(departmentId, hospitalId);
+    }
+
     private void validateRoomTypeCapacity(Room room) {
         RoomType type = room.getType();
         Integer capacity = room.getCapacity();

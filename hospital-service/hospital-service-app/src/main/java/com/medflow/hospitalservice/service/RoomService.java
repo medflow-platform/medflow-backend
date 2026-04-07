@@ -10,11 +10,21 @@ import java.util.UUID;
 
 public interface RoomService {
     Room create(Room room);
+
     List<Room> getAll();
+
     List<Room> getByHospital(Hospital hospital);
+
     List<Room> getByDepartment(Department department);
+
     List<Room> getByFloor(Floor floor);
+
     Room getById(UUID id);
+
     Room update(UUID id, Room room);
+
     void delete(UUID id);
+
+    // Department + Occupancy filtering for assignment workflows
+    List<Room> getOccupiedRoomsByDepartmentAndHospital(UUID departmentId, UUID hospitalId);
 }

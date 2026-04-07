@@ -16,6 +16,7 @@ import com.medflow.hospitalservice.service.TaskService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
@@ -101,5 +102,15 @@ public class TaskServiceImpl implements TaskService {
         return repository.findById(id)
                 .map(TaskMapper::toResponse)
                 .orElseThrow(() -> new ResourceNotFoundException("Task not found with id: " + id));
+    }
+
+    @Override
+    @Transactional
+    public void deleteAllMyTasks(UUID userId) {
+        Staff staff = staffRepository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Staff profile not found for user: " + userId));
+
+        repository.deleteByAssignedStaff(staff);
+        log.info("Permanently cleaned all tasks for staff: {}", staff.getId());
     }
 }

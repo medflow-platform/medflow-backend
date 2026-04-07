@@ -4,13 +4,22 @@ import com.medflow.hospitalservice.dto.AdminCreateStaffRequest;
 import com.medflow.hospitalservice.dto.AdminCreateStaffResponse;
 import com.medflow.hospitalservice.dto.StaffDetailResponse;
 import com.medflow.hospitalservice.dto.StaffJwtInfoResponse;
+import com.medflow.hospitalservice.dto.StaffReassignmentRequest;
+import com.medflow.hospitalservice.dto.StaffReassignmentResponse;
 import com.medflow.hospitalservice.dto.StaffRoomAssignmentRequest;
+import com.medflow.hospitalservice.dto.StaffWorkloadValidationResponse;
 import com.medflow.hospitalservice.dto.StaffRequest;
 import com.medflow.hospitalservice.dto.StaffResponse;
+import com.medflow.hospitalservice.dto.AssignmentRecommendationResponse;
 import com.medflow.hospitalservice.entity.Department;
 import com.medflow.hospitalservice.entity.Hospital;
+import com.medflow.hospitalservice.entity.Room;
+import com.medflow.hospitalservice.entity.enums.BedStatus;
+import com.medflow.hospitalservice.entity.enums.StaffRole;
 import com.medflow.hospitalservice.mapper.StaffMapper;
 import com.medflow.hospitalservice.mapper.RoomMapper;
+import com.medflow.hospitalservice.repository.BedRepository;
+import com.medflow.hospitalservice.repository.RoomRepository;
 import com.medflow.hospitalservice.service.DepartmentService;
 import com.medflow.hospitalservice.service.HospitalService;
 import com.medflow.hospitalservice.service.AdminStaffProvisioningService;
@@ -45,6 +54,8 @@ public class StaffController {
     private final AdminStaffProvisioningService adminStaffProvisioningService;
     private final UserProvisioningClient userProvisioningClient;
     private final JwtClaimsExtractor jwtClaimsExtractor;
+    private final RoomRepository roomRepository;
+    private final BedRepository bedRepository;
 
     private UUID getAuthenticatedUserId() {
         String userIdStr = (String) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
@@ -173,6 +184,42 @@ public class StaffController {
     }
 
     @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
+    @PostMapping("/{id}/assignments/rooms/validate")
+    public ResponseEntity<StaffWorkloadValidationResponse> validateRoomAssignments(
+            @PathVariable UUID id,
+            @Valid @RequestBody StaffRoomAssignmentRequest request) {
+        Hospital hospital = getAuthenticatedHospital();
+        return ResponseEntity.ok(staffService.validateRoomAssignmentWorkload(id, hospital, request.getRoomIds()));
+    }
+
+    @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
+    @GetMapping("/recommendations")
+    public ResponseEntity<List<AssignmentRecommendationResponse>> getRecommendations(
+            @RequestParam UUID sourceStaffId,
+            @RequestParam(required = false) UUID departmentId,
+            @RequestParam(required = false) StaffRole role) {
+        Hospital hospital = getAuthenticatedHospital();
+        return ResponseEntity.ok(staffService.getRecommendations(hospital, sourceStaffId, departmentId, role));
+    }
+
+    @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
+    @PostMapping("/assignments/reassign")
+    public ResponseEntity<StaffReassignmentResponse> reassignResources(
+            @Valid @RequestBody StaffReassignmentRequest request) {
+        Hospital hospital = getAuthenticatedHospital();
+        StaffReassignmentResponse response = staffService.reassignResources(hospital, request);
+
+        if (response.getSource() != null && response.getSource().getStaff() != null) {
+            response.getSource().setStaff(enrichStaffResponseWithUserInfo(response.getSource().getStaff()));
+        }
+        if (response.getTarget() != null && response.getTarget().getStaff() != null) {
+            response.getTarget().setStaff(enrichStaffResponseWithUserInfo(response.getTarget().getStaff()));
+        }
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable UUID id, HttpServletRequest request) {
         Hospital hospital = getAuthenticatedHospital();
@@ -228,6 +275,29 @@ public class StaffController {
             }
         } catch (Exception ignored) {
             // Keep staff response even when user-service enrichment is unavailable.
+        }
+
+        try {
+            if (staffResponse.getId() != null) {
+                List<Room> assignedRooms = roomRepository.findByAssignedStaff_Id(staffResponse.getId());
+                int assignedRoomCount = assignedRooms == null ? 0 : assignedRooms.size();
+                int assignedPatientCount = (assignedRooms == null || assignedRooms.isEmpty())
+                        ? 0
+                        : (int) bedRepository.countByRoomInAndStatus(assignedRooms, BedStatus.OCCUPIED);
+
+                staffResponse.setAssignedRoomCount(assignedRoomCount);
+                staffResponse.setAssignedPatientCount(assignedPatientCount);
+
+                if (staffResponse.getRole() == StaffRole.DOCTOR) {
+                    staffResponse.setWorkloadBasis("ROOM_ASSIGNMENT_PATIENT_LOAD");
+                } else if (staffResponse.getRole() == StaffRole.NURSE) {
+                    staffResponse.setWorkloadBasis("PATIENT_LOAD");
+                } else {
+                    staffResponse.setWorkloadBasis("NOT_APPLICABLE");
+                }
+            }
+        } catch (Exception ignored) {
+            // Keep base staff response when workload enrichment is unavailable.
         }
 
         return staffResponse;

@@ -34,6 +34,9 @@ public class User implements UserDetails {
 
     private String phoneNumber;
 
+    private String firstName;
+    private String lastName;
+
     @Builder.Default
     private boolean verified = false;
 

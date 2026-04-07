@@ -40,6 +40,8 @@ import java.util.UUID;
 public abstract class BaseUserResponse {
     private UUID id;
     private String email;
+    private String firstName;
+    private String lastName;
     private String phoneNumber;
     private Role role;
     private UserStatus status;

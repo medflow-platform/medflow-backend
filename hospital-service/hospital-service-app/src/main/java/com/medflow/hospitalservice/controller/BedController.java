@@ -3,6 +3,7 @@ package com.medflow.hospitalservice.controller;
 import com.medflow.hospitalservice.dto.BedRequest;
 import com.medflow.hospitalservice.dto.BedResponse;
 import com.medflow.hospitalservice.entity.Room;
+import com.medflow.hospitalservice.entity.enums.BedStatus;
 import com.medflow.hospitalservice.mapper.BedMapper;
 import com.medflow.hospitalservice.security.AdminAuthorization;
 import com.medflow.hospitalservice.service.BedService;
@@ -56,6 +57,17 @@ public class BedController {
     public ResponseEntity<List<BedResponse>> getByRoom(@PathVariable UUID roomId) {
         Room room = roomService.getById(roomId);
         List<BedResponse> response = bedService.getByRoom(room).stream()
+                .map(BedMapper::toResponse)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(response);
+    }
+
+    @PreAuthorize("hasAnyRole('STAFF_ADMIN','HOSPITAL','DOCTOR','NURSE')")
+    @GetMapping("/room/{roomId}/occupied")
+    public ResponseEntity<List<BedResponse>> getOccupiedByRoom(@PathVariable UUID roomId) {
+        Room room = roomService.getById(roomId);
+        List<BedResponse> response = bedService.getByRoom(room).stream()
+                .filter(bed -> bed.getStatus() == BedStatus.OCCUPIED)
                 .map(BedMapper::toResponse)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(response);

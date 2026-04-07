@@ -27,6 +27,9 @@ public class StaffResponse {
     private StaffRole role;
     private EmploymentType employmentType;
     private StaffStatus status;
+    private Integer assignedRoomCount;
+    private Integer assignedPatientCount;
+    private String workloadBasis;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

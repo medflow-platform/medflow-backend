@@ -46,14 +46,16 @@ public class AdminStaffProvisioningService {
         UUID createdUserId = createdUser.getUserId();
 
         try {
+            boolean isStaffAdmin = request.getRole() == com.medflow.hospitalservice.entity.enums.StaffRole.STAFF_ADMIN;
+            
             Staff staff = staffService.create(Staff.builder()
                     .userId(createdUserId)
                     .firstName(request.getFirstName().trim())
                     .lastName(request.getLastName().trim())
                     .hospital(hospital)
-                    .department(department)
+                    .department(isStaffAdmin ? null : department)
                     .role(request.getRole())
-                    .employmentType(request.getEmploymentType())
+                    .employmentType(isStaffAdmin ? null : request.getEmploymentType())
                     .status(request.getStatus())
                     .build());
 

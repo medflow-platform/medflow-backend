@@ -23,6 +23,8 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
 
     List<Room> findByAssignedStaff(Staff staff);
 
+    List<Room> findByAssignedStaff_Id(UUID staffId);
+
     long countByAssignedStaffAndStatusIn(Staff staff, List<RoomStatus> statuses);
 
     @org.springframework.data.jpa.repository.Query("SELECT COUNT(s) FROM Room r JOIN r.assignedStaff s WHERE r.id = :roomId AND s.role = :role")
@@ -38,4 +40,15 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
     List<Room> findByDepartmentIdAndHospitalId(UUID departmentId, UUID hospitalId);
 
     long countByHospitalId(UUID hospitalId);
+
+    // Occupancy + Department filtering for assignment workflows
+    @org.springframework.data.jpa.repository.Query("SELECT DISTINCT r FROM Room r " +
+            "JOIN r.department d " +
+            "JOIN r.hospital h " +
+            "JOIN r.beds b " +
+            "WHERE d.id = :departmentId " +
+            "AND h.id = :hospitalId " +
+            "AND b.status = 'OCCUPIED' " +
+            "ORDER BY r.roomNumber ASC")
+    List<Room> findOccupiedRoomsByDepartmentAndHospital(UUID departmentId, UUID hospitalId);
 }

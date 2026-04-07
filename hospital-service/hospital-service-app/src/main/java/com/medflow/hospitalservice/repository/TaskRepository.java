@@ -15,4 +15,5 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
     List<Task> findByAssignedStaffOrderByCreatedAtDesc(Staff assignedStaff);
     List<Task> findByAssignedStaffAndStatusOrderByCreatedAtDesc(Staff assignedStaff, TaskStatus status);
     List<Task> findByAssignedStaffIdOrderByCreatedAtDesc(UUID staffId);
+    void deleteByAssignedStaff(Staff staff);
 }

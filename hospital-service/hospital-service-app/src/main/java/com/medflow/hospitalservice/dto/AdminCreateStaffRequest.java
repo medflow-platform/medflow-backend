@@ -39,9 +39,17 @@ public class AdminCreateStaffRequest {
     @NotNull(message = "Staff role is required")
     private StaffRole role;
 
-    @NotNull(message = "Employment type is required")
     private EmploymentType employmentType;
 
     @Builder.Default
     private StaffStatus status = StaffStatus.ACTIVE;
+
+    @com.fasterxml.jackson.annotation.JsonIgnore
+    @jakarta.validation.constraints.AssertTrue(message = "Employment type is required")
+    public boolean isEmploymentTypeValid() {
+        if (role == StaffRole.STAFF_ADMIN) {
+            return true;
+        }
+        return employmentType != null;
+    }
 }
