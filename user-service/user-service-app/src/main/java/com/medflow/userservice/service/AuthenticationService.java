@@ -337,6 +337,7 @@ public class AuthenticationService {
                 .role(user.getRole() != null ? user.getRole().name() : null)
                 .provider(user.getProvider())
                 .setupCompleted(user.isSetupCompleted())
+                .isUsingDefaultPassword(user.isUsingDefaultPassword())
                 .build();
     }
 

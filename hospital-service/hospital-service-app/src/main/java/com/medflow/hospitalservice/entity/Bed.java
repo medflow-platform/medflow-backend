@@ -1,11 +1,16 @@
 package com.medflow.hospitalservice.entity;
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.UUID;
 
 import com.medflow.hospitalservice.entity.enums.BedStatus;
 import com.medflow.hospitalservice.entity.enums.BedType;
+
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "beds")
@@ -39,5 +44,10 @@ public class Bed extends BaseEntity {
 
     @ManyToOne
     @JoinColumn(name = "room_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Room room;
+
+    @OneToMany(mappedBy = "bed", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<BedStaff> assignedStaff = new ArrayList<>();
 }

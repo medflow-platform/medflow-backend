@@ -3,6 +3,7 @@ package com.medflow.userservice.controller;
 import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.dto.BaseUserResponse;
 import com.medflow.userservice.dto.AccessCodeResponse;
+import com.medflow.userservice.dto.ChangePasswordRequest;
 import com.medflow.userservice.dto.DoctorUserResponse;
 import com.medflow.userservice.dto.LaboratoryUserResponse;
 import com.medflow.userservice.dto.CreateStaffAccountRequest;
@@ -72,6 +73,16 @@ public class UserController {
         return ResponseEntity.ok(userService.updateProfileImage(user, file));
     }
 
+    @PostMapping("/change-password")
+    public ResponseEntity<?> changePassword(
+            @AuthenticationPrincipal User user,
+            @Validated @RequestBody ChangePasswordRequest request) {
+        if (user == null) {
+            throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "Unauthorized");
+        }
+        return ResponseEntity.ok(userService.changePassword(user, request));
+    }
+
     @GetMapping("/me/access-code")
     public ResponseEntity<AccessCodeResponse> getMyAccessCode(@AuthenticationPrincipal User user) {
         return ResponseEntity.ok(patientAccessCodeService.getOrRotateCode(user));
@@ -134,6 +145,7 @@ public class UserController {
                         put("email", user.getEmail());
                         put("firstName", "");
                         put("lastName", "");
+                        put("isUsingDefaultPassword", user.isUsingDefaultPassword());
                     }
                 }))
                 .orElse(ResponseEntity.notFound().build());

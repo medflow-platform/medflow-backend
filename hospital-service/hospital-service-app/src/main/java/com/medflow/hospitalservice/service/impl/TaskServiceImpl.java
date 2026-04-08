@@ -110,7 +110,7 @@ public class TaskServiceImpl implements TaskService {
         Staff staff = staffRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff profile not found for user: " + userId));
 
-        repository.deleteByAssignedStaff(staff);
-        log.info("Permanently cleaned all tasks for staff: {}", staff.getId());
+        repository.deleteByAssignedStaffAndStatus(staff, TaskStatus.DONE);
+        log.info("Permanently cleaned all DONE tasks for staff: {}", staff.getId());
     }
 }

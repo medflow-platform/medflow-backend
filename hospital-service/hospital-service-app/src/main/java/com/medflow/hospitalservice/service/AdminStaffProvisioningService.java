@@ -47,7 +47,7 @@ public class AdminStaffProvisioningService {
 
         try {
             boolean isStaffAdmin = request.getRole() == com.medflow.hospitalservice.entity.enums.StaffRole.STAFF_ADMIN;
-            
+
             Staff staff = staffService.create(Staff.builder()
                     .userId(createdUserId)
                     .firstName(request.getFirstName().trim())
@@ -57,6 +57,7 @@ public class AdminStaffProvisioningService {
                     .role(request.getRole())
                     .employmentType(isStaffAdmin ? null : request.getEmploymentType())
                     .status(request.getStatus())
+                    .isUsingDefaultPassword(true)
                     .build());
 
             StaffResponse staffResponse = StaffMapper.toResponse(staff);

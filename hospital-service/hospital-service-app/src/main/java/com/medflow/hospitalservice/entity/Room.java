@@ -2,6 +2,8 @@ package com.medflow.hospitalservice.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.UUID;
 import java.util.List;
@@ -50,14 +52,9 @@ public class Room extends BaseEntity {
     @JoinColumn(name = "hospital_id")
     private Hospital hospital;
 
-    @ManyToMany
-    @JoinTable(
-        name = "room_staff",
-        joinColumns = @JoinColumn(name = "room_id"),
-        inverseJoinColumns = @JoinColumn(name = "staff_id")
-    )
+    @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default
-    private List<Staff> assignedStaff = new ArrayList<>();
+    private List<RoomStaff> assignedStaff = new ArrayList<>();
 
     @OneToMany(mappedBy = "room", cascade = CascadeType.ALL, orphanRemoval = true)
     @Builder.Default

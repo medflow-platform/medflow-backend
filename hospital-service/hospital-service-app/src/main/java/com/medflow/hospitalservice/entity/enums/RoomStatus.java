@@ -2,6 +2,7 @@ package com.medflow.hospitalservice.entity.enums;
 
 public enum RoomStatus {
     AVAILABLE,
-    OCCUPIED,
+    PARTIALLY_OCCUPIED,
+    FULL,
     MAINTENANCE
-}
+}

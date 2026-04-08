@@ -1,5 +1,5 @@
 package com.medflow.userservice.dto;
- 
+
 import com.medflow.userservice.entity.AuthProvider;
 
 import lombok.AllArgsConstructor;
@@ -19,4 +19,5 @@ public class UserProfileResponse {
     private String role;
     private AuthProvider provider;
     private boolean setupCompleted;
+    private boolean isUsingDefaultPassword;
 }

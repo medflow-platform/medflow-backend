@@ -23,8 +23,12 @@ public class RoomResponse {
     private RoomStatus status;
     private UUID departmentId;
     private UUID floorId;
+    private String floorName;
     private UUID hospitalId;
+    private Integer occupiedBedCount;
+    private Integer availableBeds;
     private java.util.List<StaffResponse> assignedStaff;
+
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

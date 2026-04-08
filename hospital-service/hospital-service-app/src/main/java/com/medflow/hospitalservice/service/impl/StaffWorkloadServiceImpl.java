@@ -7,6 +7,7 @@ import com.medflow.hospitalservice.entity.enums.BedStatus;
 import com.medflow.hospitalservice.entity.enums.StaffRole;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.BedRepository;
+import com.medflow.hospitalservice.repository.BedStaffRepository;
 import com.medflow.hospitalservice.repository.RoomRepository;
 import com.medflow.hospitalservice.repository.StaffRepository;
 import com.medflow.hospitalservice.service.StaffLoadConfigService;
@@ -26,11 +27,21 @@ public class StaffWorkloadServiceImpl implements StaffWorkloadService {
     private final BedRepository bedRepository;
     private final StaffLoadConfigService staffLoadConfigService;
 
+    private final BedStaffRepository bedStaffRepository;
+
     @Override
     public int countPatientsForNurse(UUID nurseId) {
         Staff nurse = staffRepository.findById(nurseId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff not found with id: " + nurseId));
-        List<Room> rooms = roomRepository.findByAssignedStaff(nurse);
+        
+        List<com.medflow.hospitalservice.entity.BedStaff> explicitBeds = bedStaffRepository.findByStaff(nurse);
+        if (!explicitBeds.isEmpty()) {
+            return (int) explicitBeds.stream()
+                .filter(bs -> bs.getBed().getStatus() == BedStatus.OCCUPIED)
+                .count();
+        }
+
+        List<Room> rooms = roomRepository.findByAssignedStaff_Staff(nurse);
         if (rooms.isEmpty()) {
             return 0;
         }
@@ -41,7 +52,7 @@ public class StaffWorkloadServiceImpl implements StaffWorkloadService {
     public int countPatientsForDoctor(UUID doctorId) {
         Staff doctor = staffRepository.findById(doctorId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff not found with id: " + doctorId));
-        List<Room> rooms = roomRepository.findByAssignedStaff(doctor);
+        List<Room> rooms = roomRepository.findByAssignedStaff_Staff(doctor);
         if (rooms.isEmpty()) {
             return 0;
         }
@@ -80,8 +91,8 @@ public class StaffWorkloadServiceImpl implements StaffWorkloadService {
 
         if (projectedLoad >= maxLoad) {
             return StaffWorkloadValidationResponse.builder()
-                    .status(StaffWorkloadValidationResponse.ValidationStatus.BLOCKED)
-                    .message("Projected " + basisText + " exceeds the maximum allowed load for " + role + ".")
+                    .status(StaffWorkloadValidationResponse.ValidationStatus.WARNING)
+                    .message("CRITICAL: Projected " + basisText + " exceeds the maximum limit (" + maxLoad + "). Reassignment is strongly recommended.")
                     .role(role)
                     .currentLoad(currentLoad)
                     .projectedLoad(projectedLoad)

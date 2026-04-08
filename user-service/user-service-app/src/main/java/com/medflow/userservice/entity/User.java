@@ -57,6 +57,9 @@ public class User implements UserDetails {
     @Builder.Default
     private boolean setupCompleted = false;
 
+    @Builder.Default
+    private boolean isUsingDefaultPassword = false;
+
     private String profilePictureUrl;
 
     @CreationTimestamp
@@ -91,7 +94,6 @@ public class User implements UserDetails {
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private CentralPharmacyProfile centralPharmacyProfile;
-
 
     @Override
     @NonNull

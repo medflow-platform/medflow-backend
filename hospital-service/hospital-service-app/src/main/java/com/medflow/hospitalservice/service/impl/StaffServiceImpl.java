@@ -1,6 +1,7 @@
 package com.medflow.hospitalservice.service.impl;
 
 import com.medflow.hospitalservice.dto.StaffAssignedRoomResponse;
+import com.medflow.hospitalservice.dto.StaffAssignedBedResponse;
 import com.medflow.hospitalservice.dto.AssignmentRecommendationResponse;
 import com.medflow.hospitalservice.dto.StaffDetailResponse;
 import com.medflow.hospitalservice.dto.StaffReassignmentRequest;
@@ -9,30 +10,40 @@ import com.medflow.hospitalservice.dto.StaffWorkloadValidationResponse;
 import com.medflow.hospitalservice.entity.Department;
 import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.entity.Room;
+import com.medflow.hospitalservice.entity.RoomStaff;
 import com.medflow.hospitalservice.entity.Staff;
+import com.medflow.hospitalservice.entity.BedStaff;
 import com.medflow.hospitalservice.entity.StaffLoadConfig;
 import com.medflow.hospitalservice.entity.enums.StaffRole;
 import com.medflow.hospitalservice.entity.enums.StaffStatus;
+import com.medflow.hospitalservice.entity.enums.TaskOrigin;
 import com.medflow.hospitalservice.exception.BadRequestException;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.mapper.StaffMapper;
 import com.medflow.hospitalservice.repository.RoomRepository;
 import com.medflow.hospitalservice.repository.StaffRepository;
+import com.medflow.hospitalservice.repository.BedRepository;
+import com.medflow.hospitalservice.repository.BedStaffRepository;
 import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import com.medflow.hospitalservice.service.StaffLoadConfigService;
 import com.medflow.hospitalservice.service.StaffWorkloadService;
 import com.medflow.hospitalservice.service.StaffService;
 import com.medflow.hospitalservice.service.TaskService;
+import com.medflow.hospitalservice.repository.TaskRepository;
+import com.medflow.hospitalservice.entity.Task;
 import com.medflow.hospitalservice.service.integration.UserProvisioningClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClientException;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 import java.util.Comparator;
@@ -43,12 +54,17 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class StaffServiceImpl implements StaffService {
 
+    private static final String INITIAL_ROOM_ASSESSMENT_TITLE_PREFIX = "Initial Room Assessment";
+
     private final StaffRepository repository;
     private final RoomRepository roomRepository;
+    private final BedRepository bedRepository;
+    private final BedStaffRepository bedStaffRepository;
     private final JwtClaimsExtractor jwtClaimsExtractor;
     private final UserProvisioningClient userProvisioningClient;
     private final TransactionTemplate transactionTemplate;
     private final TaskService taskService;
+    private final TaskRepository taskRepository;
     private final StaffWorkloadService staffWorkloadService;
     private final StaffLoadConfigService staffLoadConfigService;
 
@@ -91,6 +107,14 @@ public class StaffServiceImpl implements StaffService {
     @Override
     public Optional<Staff> getByUserId(UUID userId) {
         return repository.findByUserId(userId);
+    }
+
+    @Override
+    public void updateDefaultPasswordFlagByUserId(UUID userId, boolean isUsingDefaultPassword) {
+        Staff staff = repository.findByUserId(userId)
+                .orElseThrow(() -> new ResourceNotFoundException("Staff not found for userId: " + userId));
+        staff.setUsingDefaultPassword(isUsingDefaultPassword);
+        repository.save(staff);
     }
 
     @Override
@@ -161,9 +185,22 @@ public class StaffServiceImpl implements StaffService {
     @Override
     public StaffDetailResponse getDetail(UUID id, Hospital hospital) {
         Staff staff = getByIdAndHospital(id, hospital);
-        List<Room> assignedRooms = roomRepository.findByAssignedStaff(staff);
+        List<Room> assignedRooms = roomRepository.findByAssignedStaff_StaffId(staff.getId());
+        List<BedStaff> assignedBedLinks = bedStaffRepository.findByStaff(staff);
 
-        List<StaffAssignedRoomResponse> roomResponses = assignedRooms.stream()
+        // For nurses, room visibility should also include rooms reached via bed-level
+        // assignments.
+        Map<UUID, Room> assignedRoomMap = new LinkedHashMap<>();
+        assignedRooms.forEach(room -> assignedRoomMap.put(room.getId(), room));
+
+        if (staff.getRole() == StaffRole.NURSE) {
+            assignedBedLinks.stream()
+                    .map(link -> link.getBed() != null ? link.getBed().getRoom() : null)
+                    .filter(room -> room != null && room.getId() != null)
+                    .forEach(room -> assignedRoomMap.putIfAbsent(room.getId(), room));
+        }
+
+        List<StaffAssignedRoomResponse> roomResponses = assignedRoomMap.values().stream()
                 .map(room -> StaffAssignedRoomResponse.builder()
                         .roomId(room.getId())
                         .roomNumber(room.getRoomNumber())
@@ -173,6 +210,20 @@ public class StaffServiceImpl implements StaffService {
                         .departmentId(room.getDepartment() != null ? room.getDepartment().getId() : null)
                         .departmentName(room.getDepartment() != null ? room.getDepartment().getName() : null)
                         .build())
+                .sorted(Comparator.comparing(r -> r.getRoomNumber() == null ? "" : r.getRoomNumber()))
+                .collect(Collectors.toList());
+
+        List<StaffAssignedBedResponse> bedResponses = assignedBedLinks.stream()
+                .map(link -> StaffAssignedBedResponse.builder()
+                        .bedId(link.getBed().getId())
+                        .bedLabel(link.getBed().getLabel())
+                        .bedStatus(link.getBed().getStatus())
+                        .roomId(link.getBed().getRoom() != null ? link.getBed().getRoom().getId() : null)
+                        .roomNumber(link.getBed().getRoom() != null ? link.getBed().getRoom().getRoomNumber() : null)
+                        .build())
+                .sorted(Comparator
+                        .comparing((StaffAssignedBedResponse b) -> b.getRoomNumber() == null ? "" : b.getRoomNumber())
+                        .thenComparing(b -> b.getBedLabel() == null ? "" : b.getBedLabel()))
                 .collect(Collectors.toList());
 
         long distinctDepartments = roomResponses.stream()
@@ -190,12 +241,14 @@ public class StaffServiceImpl implements StaffService {
         return StaffDetailResponse.builder()
                 .staff(StaffMapper.toResponse(staff))
                 .assignedRooms(roomResponses)
+                .assignedBeds(bedResponses)
                 .assignedRoomCount(roomResponses.size())
                 .activitySummary(summary)
                 .build();
     }
 
     @Override
+    @Transactional
     public List<Room> assignRooms(UUID id, Hospital hospital, List<UUID> roomIds) {
         Staff staff = getByIdAndHospital(id, hospital);
 
@@ -210,9 +263,16 @@ public class StaffServiceImpl implements StaffService {
             throw new BadRequestException(validation.getMessage());
         }
 
-        List<Room> existingAssignedRooms = roomRepository.findByAssignedStaff(staff);
+        List<Room> existingAssignedRooms = roomRepository.findByAssignedStaff_Staff(staff);
         if (!existingAssignedRooms.isEmpty()) {
-            existingAssignedRooms.forEach(room -> room.getAssignedStaff().remove(staff));
+            existingAssignedRooms.forEach(room -> {
+                // If the room is being unassigned
+                if (targetRooms.stream().noneMatch(tr -> tr.getId().equals(room.getId()))) {
+                    bedStaffRepository.deleteByStaffAndBed_RoomId(staff, room.getId());
+                    clearInitialRoomAssessmentTask(staff, room.getId());
+                }
+                room.getAssignedStaff().removeIf(rs -> rs.getStaff().getId().equals(staff.getId()));
+            });
             roomRepository.saveAll(existingAssignedRooms);
         }
 
@@ -221,8 +281,11 @@ public class StaffServiceImpl implements StaffService {
         }
 
         targetRooms.forEach(room -> {
-            if (!room.getAssignedStaff().contains(staff)) {
-                room.getAssignedStaff().add(staff);
+            if (room.getAssignedStaff().stream().noneMatch(rs -> rs.getStaff().getId().equals(staff.getId()))) {
+                room.getAssignedStaff().add(RoomStaff.builder()
+                        .room(room)
+                        .staff(staff)
+                        .build());
             }
             // System-generated task for room assignment
             taskService.createSystemTask(
@@ -233,6 +296,53 @@ public class StaffServiceImpl implements StaffService {
                     null);
         });
         return roomRepository.saveAll(targetRooms);
+    }
+
+    @Override
+    @Transactional
+    public List<com.medflow.hospitalservice.entity.Bed> assignBeds(UUID id, Hospital hospital, List<UUID> bedIds) {
+        Staff staff = getByIdAndHospital(id, hospital);
+
+        if (staff.getRole() != StaffRole.NURSE) {
+            throw new BadRequestException("Bed-level assignments are only supported for Nurses.");
+        }
+
+        List<UUID> uniqueBedIds = bedIds == null
+                ? List.of()
+                : new ArrayList<>(new LinkedHashSet<>(bedIds));
+
+        // Clear existing bed assignments first and flush to avoid stale composite-key
+        // state
+        // when re-inserting links in the same transaction.
+        bedStaffRepository.deleteByStaffId(staff.getId());
+        bedStaffRepository.flush();
+
+        if (uniqueBedIds.isEmpty()) {
+            return List.of();
+        }
+
+        List<com.medflow.hospitalservice.entity.Bed> targetBeds = bedRepository.findAllById(uniqueBedIds);
+        if (targetBeds.size() != uniqueBedIds.size()) {
+            throw new BadRequestException("One or more beds were not found.");
+        }
+
+        // Verify beds belong to the hospital
+        for (com.medflow.hospitalservice.entity.Bed bed : targetBeds) {
+            if (bed.getRoom() == null || bed.getRoom().getHospital() == null ||
+                    !bed.getRoom().getHospital().getId().equals(hospital.getId())) {
+                throw new BadRequestException("One or more beds do not belong to your hospital.");
+            }
+        }
+
+        List<com.medflow.hospitalservice.entity.BedStaff> newBedStaffs = targetBeds.stream()
+                .map(bed -> com.medflow.hospitalservice.entity.BedStaff.builder()
+                        .bed(bed)
+                        .staff(staff)
+                        .build())
+                .collect(Collectors.toList());
+
+        bedStaffRepository.saveAllAndFlush(newBedStaffs);
+        return targetBeds;
     }
 
     @Override
@@ -264,11 +374,18 @@ public class StaffServiceImpl implements StaffService {
         }
 
         List<Room> roomsToMove = resolveTargetRooms(roomIdsToMove, hospital);
-        List<Room> sourceCurrentRooms = roomRepository.findByAssignedStaff(sourceStaff);
-        List<Room> targetCurrentRooms = roomRepository.findByAssignedStaff(targetStaff);
+        List<Room> sourceCurrentRooms = roomRepository.findByAssignedStaff_Staff(sourceStaff);
+        List<Room> targetCurrentRooms = roomRepository.findByAssignedStaff_Staff(targetStaff);
 
         for (Room room : roomsToMove) {
             boolean assignedToSource = sourceCurrentRooms.stream().anyMatch(r -> r.getId().equals(room.getId()));
+
+            // Nurses may hold beds in a room even when room_staff does not include the
+            // nurse.
+            if (!assignedToSource && sourceStaff.getRole() == StaffRole.NURSE) {
+                assignedToSource = bedStaffRepository.existsByStaffAndBed_RoomId(sourceStaff, room.getId());
+            }
+
             if (!assignedToSource) {
                 throw new BadRequestException("Room " + room.getRoomNumber() + " is not assigned to source staff.");
             }
@@ -289,9 +406,34 @@ public class StaffServiceImpl implements StaffService {
 
         transactionTemplate.executeWithoutResult(status -> {
             for (Room room : roomsToMove) {
-                room.getAssignedStaff().remove(sourceStaff);
-                if (room.getAssignedStaff().stream().noneMatch(s -> s.getId().equals(targetStaff.getId()))) {
-                    room.getAssignedStaff().add(targetStaff);
+                clearInitialRoomAssessmentTask(sourceStaff, room.getId());
+
+                if (sourceStaff.getRole() == StaffRole.NURSE) {
+                    List<BedStaff> sourceBedAssignments = bedStaffRepository.findByStaffAndBed_RoomId(sourceStaff,
+                            room.getId());
+
+                    for (BedStaff assignment : sourceBedAssignments) {
+                        if (!bedStaffRepository.existsByBedAndStaff(assignment.getBed(), targetStaff)) {
+                            bedStaffRepository.save(BedStaff.builder()
+                                    .bed(assignment.getBed())
+                                    .staff(targetStaff)
+                                    .build());
+                        }
+                    }
+
+                    if (!sourceBedAssignments.isEmpty()) {
+                        bedStaffRepository.deleteByStaffAndBed_RoomId(sourceStaff, room.getId());
+                        bedStaffRepository.flush();
+                    }
+                }
+
+                room.getAssignedStaff().removeIf(rs -> rs.getStaff().getId().equals(sourceStaff.getId()));
+                if (room.getAssignedStaff().stream()
+                        .noneMatch(rs -> rs.getStaff().getId().equals(targetStaff.getId()))) {
+                    room.getAssignedStaff().add(RoomStaff.builder()
+                            .room(room)
+                            .staff(targetStaff)
+                            .build());
                 }
 
                 taskService.createSystemTask(
@@ -390,7 +532,7 @@ public class StaffServiceImpl implements StaffService {
         }
 
         Staff staff = staffOpt.get();
-        List<Room> rooms = roomRepository.findByAssignedStaff(staff);
+        List<Room> rooms = roomRepository.findByAssignedStaff_Staff(staff);
         log.info("Assigned Rooms Trace: Found staffId={}, returning {} room(s)", staff.getId(), rooms.size());
 
         return rooms;
@@ -408,10 +550,17 @@ public class StaffServiceImpl implements StaffService {
 
         log.info("Starting deletion of staff: {} (userId: {})", staffId, userId);
 
-        List<Room> assignedRooms = roomRepository.findByAssignedStaff(staff);
+        List<BedStaff> assignedBeds = bedStaffRepository.findByStaff(staff);
+        if (!assignedBeds.isEmpty()) {
+            bedStaffRepository.deleteAllInBatch(assignedBeds);
+        }
+
+        List<Room> assignedRooms = roomRepository.findByAssignedStaff_Staff(staff);
         if (!assignedRooms.isEmpty()) {
             log.info("Removing staff {} from {} room(s)", staffId, assignedRooms.size());
-            assignedRooms.forEach(room -> room.getAssignedStaff().remove(staff));
+            assignedRooms.forEach(room -> {
+                room.getAssignedStaff().removeIf(rs -> rs.getStaff().getId().equals(staffId));
+            });
             roomRepository.saveAll(assignedRooms);
         }
 
@@ -427,7 +576,7 @@ public class StaffServiceImpl implements StaffService {
         Room room = roomRepository.findById(roomId)
                 .orElseThrow(() -> new ResourceNotFoundException("Room not found"));
 
-        List<Room> currentRooms = roomRepository.findByAssignedStaff(staff);
+        List<Room> currentRooms = roomRepository.findByAssignedStaff_Staff(staff);
         List<Room> projectedRooms = new ArrayList<>(currentRooms);
         if (projectedRooms.stream().noneMatch(r -> r.getId().equals(room.getId()))) {
             projectedRooms.add(room);
@@ -438,8 +587,11 @@ public class StaffServiceImpl implements StaffService {
             throw new BadRequestException(validation.getMessage());
         }
 
-        if (!room.getAssignedStaff().contains(staff)) {
-            room.getAssignedStaff().add(staff);
+        if (room.getAssignedStaff().stream().noneMatch(rs -> rs.getStaff().getId().equals(staff.getId()))) {
+            room.getAssignedStaff().add(RoomStaff.builder()
+                    .room(room)
+                    .staff(staff)
+                    .build());
             roomRepository.save(room);
 
             taskService.createSystemTask(
@@ -461,7 +613,7 @@ public class StaffServiceImpl implements StaffService {
 
     @Override
     public void autoAssignStaff(Staff staff) {
-        List<Room> currentRooms = roomRepository.findByAssignedStaff(staff);
+        List<Room> currentRooms = roomRepository.findByAssignedStaff_Staff(staff);
         List<Room> candidateRooms = getRoomsNeedingStaff(staff.getRole(), staff.getHospital());
 
         Room bestRoom = null;
@@ -522,7 +674,7 @@ public class StaffServiceImpl implements StaffService {
         if (staff.getRole() == StaffRole.DOCTOR) {
             return staffWorkloadService.countPatientsForDoctor(staff.getId());
         }
-        return roomRepository.findByAssignedStaff(staff).size();
+        return roomRepository.findByAssignedStaff_Staff(staff).size();
     }
 
     private String safeStaffName(Staff staff) {
@@ -530,6 +682,18 @@ public class StaffServiceImpl implements StaffService {
         String last = staff.getLastName() == null ? "" : staff.getLastName().trim();
         String full = (first + " " + last).trim();
         return full.isBlank() ? "Staff " + staff.getId() : full;
+    }
+
+    private void clearInitialRoomAssessmentTask(Staff staff, UUID roomId) {
+        if (staff == null || roomId == null) {
+            return;
+        }
+
+        taskRepository.deleteByAssignedStaffAndRoomIdAndOriginAndTitleStartingWith(
+                staff,
+                roomId,
+                TaskOrigin.SYSTEM,
+                INITIAL_ROOM_ASSESSMENT_TITLE_PREFIX);
     }
 
     /**

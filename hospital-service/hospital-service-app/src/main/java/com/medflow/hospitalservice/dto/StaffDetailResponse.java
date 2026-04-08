@@ -15,6 +15,7 @@ public class StaffDetailResponse {
 
     private StaffResponse staff;
     private List<StaffAssignedRoomResponse> assignedRooms;
+    private List<StaffAssignedBedResponse> assignedBeds;
     private int assignedRoomCount;
     private String activitySummary;
 }

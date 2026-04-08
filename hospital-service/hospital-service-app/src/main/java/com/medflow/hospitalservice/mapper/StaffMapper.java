@@ -42,6 +42,7 @@ public class StaffMapper {
                 .role(entity.getRole())
                 .employmentType(entity.getEmploymentType())
                 .status(entity.getStatus())
+                .isUsingDefaultPassword(entity.isUsingDefaultPassword())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();
