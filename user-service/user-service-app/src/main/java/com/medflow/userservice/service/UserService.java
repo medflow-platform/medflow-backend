@@ -182,6 +182,7 @@ public class UserService {
                 .yearsOfExperience(profile != null ? profile.getYearsOfExperience() : null)
                 .consultationFee(profile != null ? profile.getConsultationFee() : null)
                 .biography(profile != null ? profile.getBiography() : null)
+                .clinicAddress(profile != null ? profile.getClinicAddress() : null)
                 .hospitalId(profile != null ? profile.getHospitalId() : null)
                 .availabilitySchedule(profile != null ? profile.getAvailabilitySchedule() : null)
                 .isverifiedByAdmin(profile != null ? profile.getIsverifiedByAdmin() : null)

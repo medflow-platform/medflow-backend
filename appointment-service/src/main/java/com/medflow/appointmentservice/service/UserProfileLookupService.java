@@ -9,6 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.util.UUID;
 
@@ -22,14 +23,16 @@ public class UserProfileLookupService {
         private final String role;
         private final String displayName;
         private final String specialization;
+        private final String email;
 
-        public UserProfile(String rawId, UUID id, Long numericId, String role, String displayName, String specialization) {
+        public UserProfile(String rawId, UUID id, Long numericId, String role, String displayName, String specialization, String email) {
             this.rawId = rawId;
             this.id = id;
             this.numericId = numericId;
             this.role = role;
             this.displayName = displayName;
             this.specialization = specialization;
+            this.email = email;
         }
 
         public String getRawId() {
@@ -55,6 +58,10 @@ public class UserProfileLookupService {
         public String getSpecialization() {
             return specialization;
         }
+
+        public String getEmail() {
+            return email;
+        }
     }
 
     private final RestTemplate restTemplate;
@@ -68,6 +75,38 @@ public class UserProfileLookupService {
 
     public String getDisplayName(UUID userId) {
         return getProfile(userId).getDisplayName();
+    }
+
+    public String getDoctorSchedule(UUID userId) {
+        if (userId == null) {
+            return null;
+        }
+
+        try {
+            JsonNode body = restTemplate.getForObject(userServiceBaseUrl + "/api/v1/users/" + userId, JsonNode.class);
+            return textValue(body, "availabilitySchedule");
+        } catch (Exception ignored) {
+            return null;
+        }
+    }
+
+    public JsonNode getDoctorProfile(UUID doctorId) {
+        if (doctorId == null) {
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.BAD_REQUEST, "Doctor ID is required");
+        }
+
+        try {
+            JsonNode body = restTemplate.getForObject(userServiceBaseUrl + "/api/v1/users/doctors/" + doctorId, JsonNode.class);
+            if (body == null || body.isNull()) {
+                throw new ResponseStatusException(org.springframework.http.HttpStatus.NOT_FOUND, "Doctor profile not found");
+            }
+            return body;
+        } catch (ResponseStatusException ex) {
+            throw ex;
+        } catch (Exception ex) {
+            throw new ResponseStatusException(org.springframework.http.HttpStatus.BAD_GATEWAY,
+                    "Unable to fetch doctor profile");
+        }
     }
 
     public UserProfile getCurrentUserProfile(String authorizationHeader, String userIdHeader) {
@@ -91,7 +130,8 @@ public class UserProfileLookupService {
                         parseLong(rawId),
                             textValue(body, "role"),
                             extractDisplayName(body),
-                            textValue(body, "specialization")
+                            textValue(body, "specialization"),
+                            textValue(body, "email")
                     );
                 }
             } catch (Exception ignored) {
@@ -108,13 +148,13 @@ public class UserProfileLookupService {
 
     public UserProfile getProfile(UUID userId) {
         if (userId == null) {
-            return new UserProfile(null, null, null, null, null, null);
+            return new UserProfile(null, null, null, null, null, null, null);
         }
 
         try {
             JsonNode body = restTemplate.getForObject(userServiceBaseUrl + "/api/v1/users/" + userId, JsonNode.class);
             if (body == null || body.isNull()) {
-                return new UserProfile(userId.toString(), userId, null, null, null, null);
+                return new UserProfile(userId.toString(), userId, null, null, null, null, null);
             }
 
             String rawId = textValue(body, "id");
@@ -128,10 +168,11 @@ public class UserProfileLookupService {
                     parseLong(rawId),
                     textValue(body, "role"),
                     extractDisplayName(body),
-                    textValue(body, "specialization")
+                    textValue(body, "specialization"),
+                    textValue(body, "email")
             );
         } catch (Exception ignored) {
-            return new UserProfile(userId.toString(), userId, null, null, null, null);
+            return new UserProfile(userId.toString(), userId, null, null, null, null, null);
         }
     }
 

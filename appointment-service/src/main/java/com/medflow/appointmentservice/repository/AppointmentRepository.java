@@ -14,6 +14,8 @@ import java.util.UUID;
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
     List<Appointment> findByIdPatient(UUID idPatient);
     List<Appointment> findByIdDoctorAndStatusOrderByScheduledAtAsc(UUID idDoctor, String status);
+    List<Appointment> findByIdDoctorAndScheduledAtBetween(UUID idDoctor, LocalDateTime start, LocalDateTime end);
+    List<Appointment> findByScheduledAtBetween(LocalDateTime start, LocalDateTime end);
     boolean existsByIdPatient(UUID idPatient);
     boolean existsByIdPatientAndIdDoctor(UUID idPatient, UUID idDoctor);
 

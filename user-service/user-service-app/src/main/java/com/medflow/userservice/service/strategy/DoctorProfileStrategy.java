@@ -21,6 +21,7 @@ public class DoctorProfileStrategy implements ProfileStrategy {
                 .yearsOfExperience(doctorRequest.getYearsOfExperience())
                 .consultationFee(doctorRequest.getConsultationFee())
                 .biography(doctorRequest.getBiography())
+                .clinicAddress(doctorRequest.getClinicAddress())
                 .hospitalId(doctorRequest.getHospitalId())
                 .availabilitySchedule(doctorRequest.getAvailabilitySchedule())
                 .isverifiedByAdmin(false)

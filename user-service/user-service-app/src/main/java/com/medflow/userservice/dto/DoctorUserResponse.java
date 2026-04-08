@@ -18,6 +18,7 @@ public class DoctorUserResponse extends BaseUserResponse {
     private Integer yearsOfExperience;
     private Double consultationFee;
     private String biography;
+    private String clinicAddress;
     private Long hospitalId;
     private String availabilitySchedule;
     private Boolean isverifiedByAdmin;

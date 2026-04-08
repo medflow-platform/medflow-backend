@@ -12,4 +12,5 @@ public interface NotificationRepository extends JpaRepository<Notification, Long
     List<Notification> findByRecipientIdOrderByCreatedAtDesc(UUID recipientId);
     List<Notification> findByMessageContainingIgnoreCase(String token);
     List<Notification> findByNotificationIdIsNull();
+    boolean existsByAppointmentIdAndEventTypeAndRecipientId(Long appointmentId, String eventType, UUID recipientId);
 }

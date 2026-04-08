@@ -28,6 +28,7 @@ public class DoctorUpdateStrategy implements UpdateProfileStrategy {
         Optional.ofNullable(doctorRequest.getYearsOfExperience()).ifPresent(profile::setYearsOfExperience);
         Optional.ofNullable(doctorRequest.getConsultationFee()).ifPresent(profile::setConsultationFee);
         Optional.ofNullable(doctorRequest.getBiography()).ifPresent(profile::setBiography);
+        Optional.ofNullable(doctorRequest.getClinicAddress()).ifPresent(profile::setClinicAddress);
         Optional.ofNullable(doctorRequest.getHospitalId()).ifPresent(profile::setHospitalId);
         Optional.ofNullable(doctorRequest.getAvailabilitySchedule()).ifPresent(profile::setAvailabilitySchedule);
     }
