@@ -13,4 +13,5 @@ public interface BlogService {
     List<BlogResponseDTO> searchBlogs(String keyword);
     BlogResponseDTO updateBlog(Long id, BlogRequestDTO request);
     void deleteBlog(Long id);
+      
 }

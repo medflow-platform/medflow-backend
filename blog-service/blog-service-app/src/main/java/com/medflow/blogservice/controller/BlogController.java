@@ -11,6 +11,7 @@ import java.util.List;
 @RestController
 @RequestMapping("/api/v1/blogs")
 @RequiredArgsConstructor
+@CrossOrigin(origins = "*")
 public class BlogController {
 
     private final BlogService blogService;
