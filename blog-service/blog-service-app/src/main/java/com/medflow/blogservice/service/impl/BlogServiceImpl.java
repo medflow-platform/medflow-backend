@@ -47,7 +47,7 @@ public class BlogServiceImpl implements BlogService {
     }
 
     @Override
-    public List<BlogResponseDTO> getBlogsByAuthor(Long authorId) {
+    public List<BlogResponseDTO> getBlogsByAuthor(String authorId) {
         return blogRepository.findByAuthorId(authorId).stream().map(this::toDTO).collect(Collectors.toList());
     }
 

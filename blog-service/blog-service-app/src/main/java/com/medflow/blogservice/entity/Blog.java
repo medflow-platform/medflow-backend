@@ -24,7 +24,7 @@ public class Blog {
     private String summary;
 
     @Column(nullable = false)
-    private Long authorId;
+    private String authorId;
 
     private String authorName;
 

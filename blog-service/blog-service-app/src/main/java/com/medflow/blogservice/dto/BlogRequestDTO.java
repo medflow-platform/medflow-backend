@@ -8,7 +8,7 @@ public class BlogRequestDTO {
     private String title;
     private String content;
     private String summary;
-    private Long authorId;
+    private String authorId;
     private String authorName;
     private String category;
     private String coverImageUrl;

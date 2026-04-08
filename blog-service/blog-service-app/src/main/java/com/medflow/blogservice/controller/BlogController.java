@@ -31,7 +31,7 @@ public class BlogController {
     }
 
     @GetMapping("/author/{authorId}")
-    public ResponseEntity<List<BlogResponseDTO>> getByAuthor(@PathVariable Long authorId) {
+    public ResponseEntity<List<BlogResponseDTO>> getByAuthor(@PathVariable String authorId) {
         return ResponseEntity.ok(blogService.getBlogsByAuthor(authorId));
     }
 

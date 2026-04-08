@@ -8,7 +8,7 @@ public interface BlogService {
     BlogResponseDTO createBlog(BlogRequestDTO request);
     BlogResponseDTO getBlogById(Long id);
     List<BlogResponseDTO> getAllBlogs();
-    List<BlogResponseDTO> getBlogsByAuthor(Long authorId);
+    List<BlogResponseDTO> getBlogsByAuthor(String authorId);
     List<BlogResponseDTO> getBlogsByStatus(String status);
     List<BlogResponseDTO> searchBlogs(String keyword);
     BlogResponseDTO updateBlog(Long id, BlogRequestDTO request);
