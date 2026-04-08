@@ -1,6 +1,10 @@
 package com.medflow.stockservice.service.impl;
 
+import com.medflow.stockservice.entity.Delivery;
 import com.medflow.stockservice.entity.StockRequest;
+import com.medflow.stockservice.entity.enums.DeliveryStatus;
+import com.medflow.stockservice.entity.enums.Region;
+import com.medflow.stockservice.entity.enums.RequestStatus;
 import com.medflow.stockservice.repository.StockRequestRepository;
 import com.medflow.stockservice.service.StockRequestService;
 import lombok.RequiredArgsConstructor;
@@ -8,6 +12,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -16,8 +21,12 @@ public class StockRequestServiceImpl implements StockRequestService {
     private final StockRequestRepository repository;
 
     @Override
-    public StockRequest create(StockRequest request) {
+    public StockRequest create(StockRequest request, UUID userId) {
+
+        request.setPharmacistId(userId); // ✅ IMPORTANT
         request.setRequestDate(LocalDateTime.now());
+        request.setRequestStatus(RequestStatus.PENDING);
+
         return repository.save(request);
     }
 
@@ -55,4 +64,41 @@ public class StockRequestServiceImpl implements StockRequestService {
     public void delete(Long id) {
         repository.deleteById(id);
     }
+
+    @Override
+    public List<StockRequest> getByRegion(Region region) {
+        return repository.findByRegion(region);
+    }
+
+    @Override
+    public StockRequest approveRequest(Long requestId, Long deliveryAgentId) {
+
+        StockRequest request = getById(requestId);
+
+        request.setRequestStatus(RequestStatus.APPROVED);
+
+        Delivery delivery = Delivery.builder()
+                .deliveryAgentId(deliveryAgentId)
+                .deliveryStatus(DeliveryStatus.PENDING)
+                .deliveryDate(LocalDateTime.now())
+                .trackingNumber("TRK-" + requestId)
+                .request(request)
+                .build();
+
+        request.setDelivery(delivery);
+
+        return repository.save(request);
+    }
+
+    @Override
+    public StockRequest rejectRequest(Long requestId) {
+
+        StockRequest request = getById(requestId);
+
+        request.setRequestStatus(RequestStatus.REJECTED);
+
+        return repository.save(request);
+    }
+
+
 }

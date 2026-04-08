@@ -21,9 +21,12 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
 
     List<Room> findByFloor(Floor floor);
 
-    List<Room> findByResponsibleStaff(Staff responsibleStaff);
+    List<Room> findByAssignedStaff(Staff staff);
 
-    long countByResponsibleStaffAndStatusIn(Staff responsibleStaff, List<RoomStatus> statuses);
+    long countByAssignedStaffAndStatusIn(Staff staff, List<RoomStatus> statuses);
+
+    @org.springframework.data.jpa.repository.Query("SELECT COUNT(s) FROM Room r JOIN r.assignedStaff s WHERE r.id = :roomId AND s.role = :role")
+    long countStaffByRoomIdAndRole(UUID roomId, com.medflow.hospitalservice.entity.enums.StaffRole role);
 
     // Hospital isolation methods
     List<Room> findByHospitalId(UUID hospitalId);

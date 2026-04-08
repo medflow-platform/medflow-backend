@@ -21,10 +21,10 @@ public class PharmacyStock {
 
     private LocalDateTime lastUpdated;
 
-    // 🔥 NOUVEAU (important pharmacie)
+
     private LocalDateTime expirationDate;
 
-    // 🔗 relation avec PharmacyProduct
+
     @OneToOne
     @JoinColumn(name = "product_id", unique = true)
     private PharmacyProduct product;

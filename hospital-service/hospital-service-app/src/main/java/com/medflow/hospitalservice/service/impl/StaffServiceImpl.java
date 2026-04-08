@@ -13,6 +13,7 @@ import com.medflow.hospitalservice.repository.RoomRepository;
 import com.medflow.hospitalservice.repository.StaffRepository;
 import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import com.medflow.hospitalservice.service.StaffService;
+import com.medflow.hospitalservice.service.TaskService;
 import com.medflow.hospitalservice.service.integration.UserProvisioningClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -37,10 +38,16 @@ public class StaffServiceImpl implements StaffService {
     private final JwtClaimsExtractor jwtClaimsExtractor;
     private final UserProvisioningClient userProvisioningClient;
     private final TransactionTemplate transactionTemplate;
+    private final TaskService taskService;
 
     @Override
     public Staff create(Staff staff) {
-        return repository.save(staff);
+        Staff saved = repository.save(staff);
+        if (saved.getRole() == com.medflow.hospitalservice.entity.enums.StaffRole.NURSE || 
+            saved.getRole() == com.medflow.hospitalservice.entity.enums.StaffRole.DOCTOR) {
+            autoAssignStaff(saved);
+        }
+        return saved;
     }
 
     @Override
@@ -142,7 +149,7 @@ public class StaffServiceImpl implements StaffService {
     @Override
     public StaffDetailResponse getDetail(UUID id, Hospital hospital) {
         Staff staff = getByIdAndHospital(id, hospital);
-        List<Room> assignedRooms = roomRepository.findByResponsibleStaff(staff);
+        List<Room> assignedRooms = roomRepository.findByAssignedStaff(staff);
 
         List<StaffAssignedRoomResponse> roomResponses = assignedRooms.stream()
                 .map(room -> StaffAssignedRoomResponse.builder()
@@ -184,9 +191,9 @@ public class StaffServiceImpl implements StaffService {
                 ? List.of()
                 : new ArrayList<>(new LinkedHashSet<>(roomIds));
 
-        List<Room> existingAssignedRooms = roomRepository.findByResponsibleStaff(staff);
+        List<Room> existingAssignedRooms = roomRepository.findByAssignedStaff(staff);
         if (!existingAssignedRooms.isEmpty()) {
-            existingAssignedRooms.forEach(room -> room.setResponsibleStaff(null));
+            existingAssignedRooms.forEach(room -> room.getAssignedStaff().remove(staff));
             roomRepository.saveAll(existingAssignedRooms);
         }
 
@@ -205,15 +212,37 @@ public class StaffServiceImpl implements StaffService {
             }
         }
 
-        targetRooms.forEach(room -> room.setResponsibleStaff(staff));
+        targetRooms.forEach(room -> {
+            if (!room.getAssignedStaff().contains(staff)) {
+                room.getAssignedStaff().add(staff);
+            }
+            // System-generated task for room assignment
+            taskService.createSystemTask(
+                "Initial Room Assessment - Room #" + room.getRoomNumber(),
+                "Perform initial patient and room safety check for the newly assigned room.",
+                staff,
+                room.getId(),
+                null
+            );
+        });
         return roomRepository.saveAll(targetRooms);
     }
 
     @Override
     public List<Room> getRoomsForCurrentStaff(UUID userId) {
-        return repository.findByUserId(userId)
-                .map(staff -> roomRepository.findByResponsibleStaff(staff))
-                .orElse(List.of());
+        log.info("Assigned Rooms Trace: Looking for staff with userId={}", userId);
+        Optional<Staff> staffOpt = repository.findByUserId(userId);
+        
+        if (staffOpt.isEmpty()) {
+            log.warn("Assigned Rooms Trace: No staff record found for userId={}", userId);
+            return List.of();
+        }
+
+        Staff staff = staffOpt.get();
+        List<Room> rooms = roomRepository.findByAssignedStaff(staff);
+        log.info("Assigned Rooms Trace: Found staffId={}, returning {} room(s)", staff.getId(), rooms.size());
+        
+        return rooms;
     }
 
     /**
@@ -228,16 +257,75 @@ public class StaffServiceImpl implements StaffService {
 
         log.info("Starting deletion of staff: {} (userId: {})", staffId, userId);
 
-        List<Room> assignedRooms = roomRepository.findByResponsibleStaff(staff);
+        List<Room> assignedRooms = roomRepository.findByAssignedStaff(staff);
         if (!assignedRooms.isEmpty()) {
             log.info("Removing staff {} from {} room(s)", staffId, assignedRooms.size());
-            assignedRooms.forEach(room -> room.setResponsibleStaff(null));
+            assignedRooms.forEach(room -> room.getAssignedStaff().remove(staff));
             roomRepository.saveAll(assignedRooms);
         }
 
         repository.delete(staff);
         log.info("Successfully deleted staff: {} and cleaned up room assignments", staffId);
         return userId;
+    }
+
+    @Override
+    public void assignStaffToRoom(UUID staffId, UUID roomId) {
+        Staff staff = repository.findById(staffId)
+                .orElseThrow(() -> new ResourceNotFoundException("Staff not found"));
+        Room room = roomRepository.findById(roomId)
+                .orElseThrow(() -> new ResourceNotFoundException("Room not found"));
+
+        // Enforce role-based limits
+        long currentCount = roomRepository.countStaffByRoomIdAndRole(roomId, staff.getRole());
+        if (staff.getRole() == com.medflow.hospitalservice.entity.enums.StaffRole.NURSE && currentCount >= 5) {
+            throw new BadRequestException("Room has reached max capacity for Nurses (5)");
+        }
+        if (staff.getRole() == com.medflow.hospitalservice.entity.enums.StaffRole.DOCTOR && currentCount >= 2) {
+            throw new BadRequestException("Room has reached max capacity for Doctors (2)");
+        }
+
+        if (!room.getAssignedStaff().contains(staff)) {
+            room.getAssignedStaff().add(staff);
+            roomRepository.save(room);
+            
+            taskService.createSystemTask(
+                "Initial Room Assessment - Room #" + room.getRoomNumber(),
+                "Perform initial patient and room safety check for the newly assigned room.",
+                staff,
+                room.getId(),
+                null
+            );
+        }
+    }
+
+    @Override
+    public List<Room> getRoomsNeedingStaff(com.medflow.hospitalservice.entity.enums.StaffRole role, Hospital hospital) {
+        List<Room> allRooms = roomRepository.findByHospital(hospital);
+        return allRooms.stream()
+                .filter(room -> {
+                    long count = roomRepository.countStaffByRoomIdAndRole(room.getId(), role);
+                    return (role == com.medflow.hospitalservice.entity.enums.StaffRole.NURSE && count < 5) ||
+                           (role == com.medflow.hospitalservice.entity.enums.StaffRole.DOCTOR && count < 2);
+                })
+                .sorted((r1, r2) -> {
+                    long c1 = roomRepository.countStaffByRoomIdAndRole(r1.getId(), role);
+                    long c2 = roomRepository.countStaffByRoomIdAndRole(r2.getId(), role);
+                    return Long.compare(c1, c2); // Sort by lowest count first
+                })
+                .collect(Collectors.toList());
+    }
+
+    @Override
+    public void autoAssignStaff(Staff staff) {
+        List<Room> availableRooms = getRoomsNeedingStaff(staff.getRole(), staff.getHospital());
+        if (!availableRooms.isEmpty()) {
+            Room bestRoom = availableRooms.get(0);
+            assignStaffToRoom(staff.getId(), bestRoom.getId());
+            log.info("Auto-assigned staff {} to room {}", staff.getId(), bestRoom.getRoomNumber());
+        } else {
+            log.warn("No available rooms found for auto-assigning staff {}", staff.getId());
+        }
     }
 
     /**

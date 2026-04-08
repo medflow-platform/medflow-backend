@@ -7,6 +7,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 import org.springframework.security.core.GrantedAuthority;
 import org.springframework.security.core.authority.SimpleGrantedAuthority;
 import org.springframework.security.core.userdetails.UserDetails;
+import org.springframework.lang.NonNull;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -62,22 +63,21 @@ public class User implements UserDetails {
     @UpdateTimestamp
     private LocalDateTime updatedAt;
 
-    @CreationTimestamp
     private LocalDateTime lastLoginAt;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private PatientProfile patientProfile;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private DoctorProfile doctorProfile;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private LaboratoryProfile laboratoryProfile;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private HospitalProfile hospitalProfile;
 
-    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private InsuranceProfile insuranceProfile;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
@@ -86,7 +86,12 @@ public class User implements UserDetails {
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, fetch = FetchType.LAZY)
     private DeliveryAgentProfile deliveryAgentProfile;
 
+    @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
+    private CentralPharmacyProfile centralPharmacyProfile;
+
+
     @Override
+    @NonNull
     public Collection<? extends GrantedAuthority> getAuthorities() {
         if (role == null) {
             return List.of(new SimpleGrantedAuthority("ROLE_USER"));
@@ -95,11 +100,13 @@ public class User implements UserDetails {
     }
 
     @Override
+    @NonNull
     public String getPassword() {
         return password;
     }
 
     @Override
+    @NonNull
     public String getUsername() {
         return email;
     }

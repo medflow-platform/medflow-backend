@@ -18,6 +18,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import java.util.UUID;
 
 import java.util.HashMap;
 import java.util.Map;
@@ -91,7 +92,7 @@ public class AuthenticationService {
             // Create a new partial user (setup_completed = 0)
             user = User.builder()
                     .email(email)
-                    .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                    .password(passwordEncoder.encode(java.util.UUID.randomUUID().toString()))
                     .provider(AuthProvider.GOOGLE)
                     .setupCompleted(false)
                     .role(Role.PATIENT) // Default role until setup
@@ -184,6 +185,7 @@ public class AuthenticationService {
         user.setPhoneNumber(request.getPhoneNumber());
 
         BaseUserRequest mappedRequest = mapToRoleRequest(user.getEmail(), request);
+        validationService.validate(mappedRequest);
 
         profileStrategyFactory.getStrategy(user.getRole()).createProfile(user, mappedRequest);
 
@@ -298,6 +300,30 @@ public class AuthenticationService {
                         .companyName(request.getCompanyName())
                         .registrationNumber(request.getRegistrationNumber())
                         .coverageTypes(request.getCoverageTypes())
+                        .build();
+
+            case CENTRAL_PHARMACY:
+                return CentralPharmacyRequest.builder()
+                        .email(email)
+                        .role(Role.CENTRAL_PHARMACY)
+                        .phoneNumber(request.getPhoneNumber())
+                        .build();
+            case PHARMACIST:
+                return PharmacistRequest.builder()
+                        .email(email)
+                        .role(Role.PHARMACIST)
+                        .phoneNumber(request.getPhoneNumber())
+                        .pharmacyName(request.getPharmacyName())
+                        .licenseNumber(request.getLicenseNumber())
+                        .region(request.getRegion())
+                        .build();
+            case DELIVERY_AGENT:
+                return DeliveryAgentRequest.builder()
+                        .email(email)
+                        .role(Role.DELIVERY_AGENT)
+                        .phoneNumber(request.getPhoneNumber())
+                        .deliveryName(request.getDeliveryName())
+                        .vehicleType(request.getVehicleType())
                         .build();
             default:
                 throw new RuntimeException("Unsupported role for Google setup");

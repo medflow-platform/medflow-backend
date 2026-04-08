@@ -18,6 +18,7 @@ public class PharmacistProfileStrategy implements ProfileStrategy {
                 .user(user)
                 .pharmacyName(req.getPharmacyName())
                 .licenseNumber(req.getLicenseNumber())
+                .region(req.getRegion())
                 .build();
 
         user.setPharmacistProfile(profile);

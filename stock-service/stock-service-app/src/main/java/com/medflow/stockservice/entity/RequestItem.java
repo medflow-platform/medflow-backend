@@ -17,16 +17,14 @@ public class RequestItem {
 
     private Integer requestedQuantity;
 
-    // 🔥 NOUVEAU
-    private String itemNote;
 
-    // 🔗 relation avec StockRequest
+    private String itemNote;
     @ManyToOne
     @JoinColumn(name = "request_id")
     @JsonIgnore
     private StockRequest request;
 
-    // 🔗 relation avec PharmacyProduct
+
     @ManyToOne
     @JoinColumn(name = "product_id")
     private PharmacyProduct product;

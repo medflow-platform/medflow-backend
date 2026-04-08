@@ -24,8 +24,7 @@ public class RoomResponse {
     private UUID departmentId;
     private UUID floorId;
     private UUID hospitalId;
-    private UUID responsibleStaffId;
-    private String responsibleStaffName;
+    private java.util.List<StaffResponse> assignedStaff;
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 }

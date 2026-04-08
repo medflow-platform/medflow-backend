@@ -26,4 +26,6 @@ public class PharmacistProfile {
 
     private String pharmacyName;
     private String licenseNumber;
+    @Enumerated(EnumType.STRING)
+    private Region region;
 }

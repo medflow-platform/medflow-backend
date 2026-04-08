@@ -32,7 +32,7 @@ public class PharmacyProduct {
     @Enumerated(EnumType.STRING)
     private PrescriptionType prescriptionType;
 
-    // 🔥 تحسين: orphanRemoval
+
     @OneToOne(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private PharmacyStock stock;
