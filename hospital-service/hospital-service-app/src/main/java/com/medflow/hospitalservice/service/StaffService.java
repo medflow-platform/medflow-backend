@@ -9,7 +9,6 @@ import com.medflow.hospitalservice.entity.Department;
 import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.entity.Staff;
 import com.medflow.hospitalservice.entity.Room;
-import com.medflow.hospitalservice.entity.Bed;
 import com.medflow.hospitalservice.entity.enums.StaffRole;
 
 import java.util.List;
@@ -48,8 +47,6 @@ public interface StaffService {
     StaffWorkloadValidationResponse validateRoomAssignmentWorkload(UUID id, Hospital hospital, List<UUID> roomIds);
 
     List<Room> assignRooms(UUID id, Hospital hospital, List<UUID> roomIds);
-
-    List<Bed> assignBeds(UUID id, Hospital hospital, List<UUID> bedIds);
 
     StaffReassignmentResponse reassignResources(Hospital hospital, StaffReassignmentRequest request);
 

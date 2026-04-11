@@ -7,7 +7,6 @@ import com.medflow.hospitalservice.entity.enums.BedStatus;
 import com.medflow.hospitalservice.entity.enums.StaffRole;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.BedRepository;
-import com.medflow.hospitalservice.repository.BedStaffRepository;
 import com.medflow.hospitalservice.repository.RoomRepository;
 import com.medflow.hospitalservice.repository.StaffRepository;
 import com.medflow.hospitalservice.service.StaffLoadConfigService;
@@ -27,19 +26,10 @@ public class StaffWorkloadServiceImpl implements StaffWorkloadService {
     private final BedRepository bedRepository;
     private final StaffLoadConfigService staffLoadConfigService;
 
-    private final BedStaffRepository bedStaffRepository;
-
     @Override
     public int countPatientsForNurse(UUID nurseId) {
         Staff nurse = staffRepository.findById(nurseId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff not found with id: " + nurseId));
-        
-        List<com.medflow.hospitalservice.entity.BedStaff> explicitBeds = bedStaffRepository.findByStaff(nurse);
-        if (!explicitBeds.isEmpty()) {
-            return (int) explicitBeds.stream()
-                .filter(bs -> bs.getBed().getStatus() == BedStatus.OCCUPIED)
-                .count();
-        }
 
         List<Room> rooms = roomRepository.findByAssignedStaff_Staff(nurse);
         if (rooms.isEmpty()) {
@@ -85,14 +75,13 @@ public class StaffWorkloadServiceImpl implements StaffWorkloadService {
         var config = staffLoadConfigService.getByRole(role);
         int recommendedLoad = config.getRecommendedLoad();
         int maxLoad = config.getMaxLoad();
-        String basisText = role == StaffRole.NURSE
-                ? "assigned patients (occupied beds)"
-                : "patients across assigned rooms";
+        String basisText = "patients across assigned rooms";
 
         if (projectedLoad >= maxLoad) {
             return StaffWorkloadValidationResponse.builder()
                     .status(StaffWorkloadValidationResponse.ValidationStatus.WARNING)
-                    .message("CRITICAL: Projected " + basisText + " exceeds the maximum limit (" + maxLoad + "). Reassignment is strongly recommended.")
+                    .message("CRITICAL: Projected " + basisText + " exceeds the maximum limit (" + maxLoad
+                            + "). Reassignment is strongly recommended.")
                     .role(role)
                     .currentLoad(currentLoad)
                     .projectedLoad(projectedLoad)

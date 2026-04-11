@@ -20,5 +20,4 @@ public class NurseRoomResponse {
     private String departmentName;
     private String floorName;
     private Integer capacity;
-    private java.util.List<NurseAssignedBedResponse> assignedBeds;
 }

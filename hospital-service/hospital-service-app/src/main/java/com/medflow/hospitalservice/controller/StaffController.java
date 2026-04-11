@@ -12,9 +12,7 @@ import com.medflow.hospitalservice.dto.StaffWorkloadValidationResponse;
 import com.medflow.hospitalservice.dto.StaffRequest;
 import com.medflow.hospitalservice.dto.StaffResponse;
 import com.medflow.hospitalservice.dto.AssignmentRecommendationResponse;
-import com.medflow.hospitalservice.dto.NurseAssignedBedResponse;
 import com.medflow.hospitalservice.entity.Department;
-import com.medflow.hospitalservice.entity.BedStaff;
 import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.entity.Room;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
@@ -22,9 +20,7 @@ import com.medflow.hospitalservice.entity.Staff;
 import com.medflow.hospitalservice.entity.enums.BedStatus;
 import com.medflow.hospitalservice.entity.enums.StaffRole;
 import com.medflow.hospitalservice.mapper.StaffMapper;
-import com.medflow.hospitalservice.mapper.BedMapper;
 import com.medflow.hospitalservice.mapper.RoomMapper;
-import com.medflow.hospitalservice.repository.BedStaffRepository;
 import com.medflow.hospitalservice.repository.BedRepository;
 import com.medflow.hospitalservice.repository.RoomRepository;
 import com.medflow.hospitalservice.repository.StaffRepository;
@@ -46,9 +42,7 @@ import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.Map;
 import java.util.UUID;
-import java.util.LinkedHashMap;
 import java.util.stream.Collectors;
 import jakarta.servlet.http.HttpServletRequest;
 
@@ -66,7 +60,6 @@ public class StaffController {
     private final JwtClaimsExtractor jwtClaimsExtractor;
     private final RoomRepository roomRepository;
     private final BedRepository bedRepository;
-    private final BedStaffRepository bedStaffRepository;
     private final StaffRepository staffRepository;
 
     private UUID getAuthenticatedUserId() {
@@ -214,19 +207,6 @@ public class StaffController {
     }
 
     @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
-    @PutMapping("/{id}/assignments/beds")
-    public ResponseEntity<List<com.medflow.hospitalservice.dto.BedResponse>> assignBeds(
-            @PathVariable UUID id,
-            @Valid @RequestBody com.medflow.hospitalservice.dto.StaffBedAssignmentRequest request) {
-        Hospital hospital = getAuthenticatedHospital();
-
-        return ResponseEntity.ok(staffService.assignBeds(id, hospital, request.getBedIds())
-                .stream()
-                .map(BedMapper::toResponse)
-                .collect(Collectors.toList()));
-    }
-
-    @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @PostMapping("/{id}/assignments/rooms/validate")
     public ResponseEntity<StaffWorkloadValidationResponse> validateRoomAssignments(
             @PathVariable UUID id,
@@ -279,41 +259,17 @@ public class StaffController {
         Staff staff = staffRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff profile not found"));
 
-        List<BedStaff> assignedBedLinks = bedStaffRepository.findByStaff(staff);
+        List<Room> assignedRooms = roomRepository.findByAssignedStaff_Staff(staff);
 
-        Map<UUID, List<BedStaff>> byRoom = assignedBedLinks.stream()
-                .filter(link -> link.getBed() != null && link.getBed().getRoom() != null)
-                .collect(Collectors.groupingBy(
-                        link -> link.getBed().getRoom().getId(),
-                        LinkedHashMap::new,
-                        Collectors.toList()));
-
-        List<com.medflow.hospitalservice.dto.NurseRoomResponse> response = byRoom.values().stream()
-                .map(roomBedLinks -> {
-                    var room = roomBedLinks.get(0).getBed().getRoom();
-
-                    List<NurseAssignedBedResponse> assignedBeds = roomBedLinks.stream()
-                            .map(link -> NurseAssignedBedResponse.builder()
-                                    .bedId(link.getBed().getId())
-                                    .bedNumber(link.getBed().getLabel())
-                                    .bedStatus(link.getBed().getStatus())
-                                    .roomId(room.getId())
-                                    .roomNumber(room.getRoomNumber())
-                                    .departmentName(
-                                            room.getDepartment() != null ? room.getDepartment().getName() : null)
-                                    .build())
-                            .collect(Collectors.toList());
-
-                    return com.medflow.hospitalservice.dto.NurseRoomResponse.builder()
-                            .id(room.getId())
-                            .roomNumber(room.getRoomNumber())
-                            .status(room.getStatus())
-                            .departmentName(room.getDepartment() != null ? room.getDepartment().getName() : "N/A")
-                            .floorName(room.getFloor() != null ? room.getFloor().getName() : "N/A")
-                            .capacity(room.getCapacity())
-                            .assignedBeds(assignedBeds)
-                            .build();
-                })
+        List<com.medflow.hospitalservice.dto.NurseRoomResponse> response = assignedRooms.stream()
+                .map(room -> com.medflow.hospitalservice.dto.NurseRoomResponse.builder()
+                        .id(room.getId())
+                        .roomNumber(room.getRoomNumber())
+                        .status(room.getStatus())
+                        .departmentName(room.getDepartment() != null ? room.getDepartment().getName() : "N/A")
+                        .floorName(room.getFloor() != null ? room.getFloor().getName() : "N/A")
+                        .capacity(room.getCapacity())
+                        .build())
                 .collect(Collectors.toList());
 
         return ResponseEntity.ok(response);
@@ -362,7 +318,7 @@ public class StaffController {
                 if (staffResponse.getRole() == StaffRole.DOCTOR) {
                     staffResponse.setWorkloadBasis("ROOM_ASSIGNMENT_PATIENT_LOAD");
                 } else if (staffResponse.getRole() == StaffRole.NURSE) {
-                    staffResponse.setWorkloadBasis("PATIENT_LOAD");
+                    staffResponse.setWorkloadBasis("ROOM_ASSIGNMENT_PATIENT_LOAD");
                 } else {
                     staffResponse.setWorkloadBasis("NOT_APPLICABLE");
                 }
