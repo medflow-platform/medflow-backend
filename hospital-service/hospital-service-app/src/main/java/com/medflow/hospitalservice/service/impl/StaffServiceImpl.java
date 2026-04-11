@@ -564,7 +564,7 @@ public class StaffServiceImpl implements StaffService {
             roomRepository.saveAll(assignedRooms);
         }
 
-        repository.delete(staff);
+        repository.deleteById(staffId);
         log.info("Successfully deleted staff: {} and cleaned up room assignments", staffId);
         return userId;
     }

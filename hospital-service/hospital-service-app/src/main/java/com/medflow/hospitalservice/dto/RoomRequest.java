@@ -38,4 +38,7 @@ public class RoomRequest {
 
     @NotNull(message = "Floor ID is required")
     private UUID floorId;
+
+    @Min(value = 1, message = "Room count must be at least 1")
+    private Integer roomCount;
 }

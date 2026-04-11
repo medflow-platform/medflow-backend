@@ -1,6 +1,7 @@
 package com.medflow.hospitalservice.exception;
 
 import com.medflow.hospitalservice.dto.ErrorResponse;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.FieldError;
@@ -52,6 +53,26 @@ public class GlobalExceptionHandler {
                 .error("Bad Request")
                 .message("Validation failed")
                 .errors(errors)
+                .build();
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
+    }
+
+    @ExceptionHandler(DataIntegrityViolationException.class)
+    public ResponseEntity<ErrorResponse> handleDataIntegrityViolation(DataIntegrityViolationException ex) {
+        String rootMessage = ex.getMostSpecificCause() != null
+                ? ex.getMostSpecificCause().getMessage()
+                : ex.getMessage();
+
+        String friendlyMessage = "Unable to save this room because one or more values are invalid.";
+        if (rootMessage != null && rootMessage.contains("status")) {
+            friendlyMessage = "Unable to save room status. Please use Available or Maintenance.";
+        }
+
+        ErrorResponse response = ErrorResponse.builder()
+                .timestamp(LocalDateTime.now())
+                .status(HttpStatus.BAD_REQUEST.value())
+                .error("Bad Request")
+                .message(friendlyMessage)
                 .build();
         return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(response);
     }

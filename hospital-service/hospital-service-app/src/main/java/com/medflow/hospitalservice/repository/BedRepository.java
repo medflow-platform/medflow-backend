@@ -24,6 +24,8 @@ public interface BedRepository extends JpaRepository<Bed, UUID> {
 
     long countByRoom(Room room);
 
+    long countByRoomIdAndStatus(UUID roomId, BedStatus status);
+
     long countByRoom_HospitalId(UUID hospitalId);
 
     long countByRoomAndIdNot(Room room, UUID id);

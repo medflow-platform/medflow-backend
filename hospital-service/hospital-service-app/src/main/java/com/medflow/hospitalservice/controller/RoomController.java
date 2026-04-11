@@ -15,10 +15,14 @@ import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
 @RestController
@@ -38,14 +42,35 @@ public class RoomController {
     }
 
     @PostMapping
-    public ResponseEntity<RoomResponse> create(@Valid @RequestBody RoomRequest request) {
+    @Transactional
+    public ResponseEntity<?> create(@Valid @RequestBody RoomRequest request) {
         Hospital hospital = getAuthenticatedHospital();
         Department department = departmentService.getByIdAndHospital(request.getDepartmentId(), hospital);
         Floor floor = floorService.getByIdAndHospital(request.getFloorId(), hospital);
+        int roomCount = request.getRoomCount() == null ? 1 : request.getRoomCount();
 
-        RoomResponse response = RoomMapper.toResponse(
-                roomService.create(RoomMapper.toEntity(request, hospital, department, floor)));
-        return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        if (roomCount == 1) {
+            RoomResponse response = RoomMapper.toResponse(
+                    roomService.create(RoomMapper.toEntity(request, hospital, department, floor)));
+            return ResponseEntity.status(HttpStatus.CREATED).body(response);
+        }
+
+        List<RoomResponse> responses = new ArrayList<>();
+        for (int index = 0; index < roomCount; index++) {
+            RoomRequest itemRequest = RoomRequest.builder()
+                    .roomNumber(generateRoomNumber(request.getRoomNumber(), index))
+                    .capacity(request.getCapacity())
+                    .type(request.getType())
+                    .status(request.getStatus())
+                    .departmentId(request.getDepartmentId())
+                    .floorId(request.getFloorId())
+                    .build();
+
+            responses.add(RoomMapper.toResponse(
+                    roomService.create(RoomMapper.toEntity(itemRequest, hospital, department, floor))));
+        }
+
+        return ResponseEntity.status(HttpStatus.CREATED).body(responses);
     }
 
     @GetMapping
@@ -91,6 +116,24 @@ public class RoomController {
     public ResponseEntity<Void> delete(@PathVariable UUID id) {
         roomService.delete(id);
         return ResponseEntity.noContent().build();
+    }
+
+    private String generateRoomNumber(String baseRoomNumber, int index) {
+        String trimmed = baseRoomNumber == null ? "" : baseRoomNumber.trim();
+        if (index == 0) {
+            return trimmed;
+        }
+
+        Matcher matcher = Pattern.compile("^(.*?)(\\d+)$").matcher(trimmed);
+        if (!matcher.matches()) {
+            return trimmed + "-" + (index + 1);
+        }
+
+        String prefix = matcher.group(1);
+        String digits = matcher.group(2);
+        long nextValue = Long.parseLong(digits) + index;
+        String formatted = String.format("%0" + digits.length() + "d", nextValue);
+        return prefix + formatted;
     }
 
     @GetMapping("/department/{departmentId}/occupied")

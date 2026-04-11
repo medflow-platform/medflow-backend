@@ -42,7 +42,7 @@ public class Task extends BaseEntity {
     private String description;
 
     @ManyToOne
-    @JoinColumn(name = "assigned_staff_id", nullable = false)
+    @JoinColumn(name = "assigned_staff_id", nullable = true)
     private Staff assignedStaff;
 
     @Enumerated(EnumType.STRING)
@@ -59,6 +59,6 @@ public class Task extends BaseEntity {
 
     private UUID roomId;
     private UUID patientId;
-    
+
     private LocalDateTime dueDate;
 }
