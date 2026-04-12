@@ -1,5 +1,6 @@
 package com.medflow.userservice.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import lombok.*;
@@ -23,6 +24,7 @@ public class InsuranceRequest extends BaseUserRequest {
     private String address;
 
     @NotEmpty(message = "Coverage types are required", groups = {OnCreate.class, OnUpdate.class})
+    @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
     private List<String> coverageTypes;  // ← List<String> au lieu de String
 
     private String claimProcessDescription;
