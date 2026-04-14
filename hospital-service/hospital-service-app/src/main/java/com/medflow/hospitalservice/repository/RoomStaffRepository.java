@@ -4,6 +4,7 @@ import com.medflow.hospitalservice.entity.Room;
 import com.medflow.hospitalservice.entity.RoomStaff;
 import com.medflow.hospitalservice.entity.RoomStaffId;
 import com.medflow.hospitalservice.entity.Staff;
+import com.medflow.hospitalservice.repository.projection.GlobalAssignmentRowProjection;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
@@ -74,4 +75,20 @@ public interface RoomStaffRepository extends JpaRepository<RoomStaff, RoomStaffI
      */
     @Query("SELECT rs.room.id FROM RoomStaff rs WHERE rs.staff.id = :staffId")
     List<UUID> findRoomIdsByStaffId(@Param("staffId") UUID staffId);
+
+    @Query("SELECT "
+            + "rs.staff.id AS staffId, "
+            + "rs.staff.firstName AS staffFirstName, "
+            + "rs.staff.lastName AS staffLastName, "
+            + "rs.staff.role AS staffRole, "
+            + "rs.staff.department.id AS staffDepartmentId, "
+            + "rs.staff.department.name AS staffDepartmentName, "
+            + "rs.room.id AS roomId, "
+            + "rs.room.roomNumber AS roomNumber, "
+            + "rs.room.department.id AS roomDepartmentId, "
+            + "rs.room.department.name AS roomDepartmentName, "
+            + "rs.room.capacity AS roomCapacity "
+            + "FROM RoomStaff rs "
+            + "WHERE rs.room.hospital.id = :hospitalId")
+    List<GlobalAssignmentRowProjection> findGlobalAssignmentRows(@Param("hospitalId") UUID hospitalId);
 }

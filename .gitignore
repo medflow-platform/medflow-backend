@@ -33,6 +33,7 @@ target/
 
 ### .env ###
 **/.env
+hospital-service/hospital-service-app/.env
 
 ### OS ###
 .DS_Store
