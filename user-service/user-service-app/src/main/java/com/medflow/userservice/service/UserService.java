@@ -3,12 +3,14 @@ package com.medflow.userservice.service;
 import com.medflow.userservice.dto.*;
 import com.medflow.userservice.entity.*;
 import com.medflow.userservice.repository.UserRepository;
+import com.medflow.userservice.service.integration.HospitalProvisioningClient;
 import com.medflow.userservice.service.strategy.UpdateProfileStrategyFactory;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -23,6 +25,7 @@ public class UserService {
     private final UpdateProfileStrategyFactory updateProfileStrategyFactory;
     private final FileStorageService fileStorageService;
     private final PasswordEncoder passwordEncoder;
+    private final HospitalProvisioningClient hospitalProvisioningClient;
 
     private static final String STAFF_PASSWORD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$%";
     private static final int GENERATED_PASSWORD_LENGTH = 12;
@@ -49,6 +52,7 @@ public class UserService {
                 .role(Role.USER)
                 .status(UserStatus.ACTIVE)
                 .setupCompleted(true) // Mark as setup-completed for staff created by admin
+                .isUsingDefaultPassword(true)
                 .provider(AuthProvider.LOCAL)
                 .verified(false)
                 .build());
@@ -95,7 +99,7 @@ public class UserService {
 
         return users.stream()
                 .filter(user -> user.getDoctorProfile() != null)
-            .map(this::toDoctorUserResponse)
+                .map(this::toDoctorUserResponse)
                 .toList();
     }
 
@@ -159,7 +163,8 @@ public class UserService {
 
     private DoctorUserResponse toDoctorUserResponse(User user) {
         if (user.getRole() != Role.DOCTOR) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Doctor profile not found for user ID: " + user.getId());
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Doctor profile not found for user ID: " + user.getId());
         }
 
         DoctorProfile profile = user.getDoctorProfile();
@@ -217,6 +222,7 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
+                .firstName(profile.getName())
                 .name(profile.getName())
                 .registrationNumber(profile.getRegistrationNumber())
                 .address(profile.getAddress())
@@ -244,6 +250,7 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
+                .firstName(profile != null ? profile.getCompanyName() : null)
                 .companyName(profile != null ? profile.getCompanyName() : null)
                 .registrationNumber(profile != null ? profile.getRegistrationNumber() : null)
                 .address(profile != null ? profile.getAddress() : null)
@@ -272,6 +279,7 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
+                .firstName(profile.getPharmacyName())
                 .pharmacyName(profile.getPharmacyName())
                 .licenseNumber(profile.getLicenseNumber())
                 .region(profile.getRegion())
@@ -299,6 +307,7 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
+                .firstName(profile.getDeliveryName())
                 .deliveryName(profile.getDeliveryName())
                 .vehicleType(profile.getVehicleType())
                 .build();
@@ -325,6 +334,7 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
+                .firstName(profile.getInstitutionName())
                 .institutionName(profile.getInstitutionName())
                 .headquarters(profile.getHeadquarters())
                 .build();
@@ -369,6 +379,37 @@ public class UserService {
         return getUserProfileById(updatedUser.getId());
     }
 
+    @Transactional
+    public BaseUserResponse changePassword(User currentUser, ChangePasswordRequest request) {
+        User managedUser = findUserById(currentUser.getId());
+
+        String currentPassword = request.getCurrentPassword() == null ? "" : request.getCurrentPassword();
+        String newPassword = request.getNewPassword() == null ? "" : request.getNewPassword();
+
+        if (!passwordEncoder.matches(currentPassword, managedUser.getPassword())) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Current password is incorrect");
+        }
+
+        if (currentPassword.equals(newPassword)) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST,
+                    "New password must be different from current password");
+        }
+
+        managedUser.setPassword(passwordEncoder.encode(newPassword));
+        managedUser.setUsingDefaultPassword(false);
+        User updatedUser = userRepository.save(managedUser);
+
+        try {
+            hospitalProvisioningClient.updateStaffDefaultPasswordFlag(updatedUser.getId(), false);
+        } catch (RestClientException ex) {
+            throw new ResponseStatusException(
+                    HttpStatus.SERVICE_UNAVAILABLE,
+                    "Password updated locally, but failed to sync staff security flag. Please try again.");
+        }
+
+        return getUserProfileById(updatedUser.getId());
+    }
+
     public BaseUserResponse getUserProfileById(UUID id) {
         User user = findUserById(id);
         if (user.getRole() == null) {
@@ -380,6 +421,9 @@ public class UserService {
                     .status(user.getStatus())
                     .verified(user.isVerified())
                     .setupCompleted(user.isSetupCompleted())
+                    .isUsingDefaultPassword(user.isUsingDefaultPassword())
+                    .firstName(user.getFirstName())
+                    .lastName(user.getLastName())
                     .profilePictureUrl(user.getProfilePictureUrl())
                     .createdAt(user.getCreatedAt())
                     .updatedAt(user.getUpdatedAt())
@@ -395,6 +439,9 @@ public class UserService {
                     .status(user.getStatus())
                     .verified(user.isVerified())
                     .setupCompleted(user.isSetupCompleted())
+                    .isUsingDefaultPassword(user.isUsingDefaultPassword())
+                    .firstName(user.getFirstName())
+                    .lastName(user.getLastName())
                     .profilePictureUrl(user.getProfilePictureUrl())
                     .createdAt(user.getCreatedAt())
                     .updatedAt(user.getUpdatedAt())
@@ -429,6 +476,9 @@ public class UserService {
                     .status(user.getStatus())
                     .verified(user.isVerified())
                     .setupCompleted(user.isSetupCompleted())
+                    .isUsingDefaultPassword(user.isUsingDefaultPassword())
+                    .firstName(user.getFirstName())
+                    .lastName(user.getLastName())
                     .profilePictureUrl(user.getProfilePictureUrl())
                     .createdAt(user.getCreatedAt())
                     .updatedAt(user.getUpdatedAt())
@@ -461,7 +511,8 @@ public class UserService {
 
     private LaboratoryUserResponse toLaboratoryUserResponse(User user) {
         if (user.getRole() != Role.LABO) {
-            throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Laboratory profile not found for user ID: " + user.getId());
+            throw new ResponseStatusException(HttpStatus.NOT_FOUND,
+                    "Laboratory profile not found for user ID: " + user.getId());
         }
 
         LaboratoryProfile profile = user.getLaboratoryProfile();
@@ -477,6 +528,7 @@ public class UserService {
                 .createdAt(user.getCreatedAt())
                 .updatedAt(user.getUpdatedAt())
                 .lastLoginAt(user.getLastLoginAt())
+                .firstName(profile != null ? profile.getLabName() : null)
                 .labName(profile != null ? profile.getLabName() : null)
                 .registrationNumber(profile != null ? profile.getRegistrationNumber() : null)
                 .address(profile != null ? profile.getAddress() : null)

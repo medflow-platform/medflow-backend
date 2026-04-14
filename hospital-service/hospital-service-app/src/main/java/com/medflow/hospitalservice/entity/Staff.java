@@ -48,7 +48,11 @@ public class Staff extends BaseEntity {
     @Enumerated(EnumType.STRING)
     private StaffStatus status;
 
-    @ManyToMany(mappedBy = "assignedStaff")
     @Builder.Default
-    private List<Room> assignedRooms = new ArrayList<>();
+    @Column(name = "is_using_default_password", nullable = false, columnDefinition = "BOOLEAN NOT NULL DEFAULT TRUE")
+    private boolean isUsingDefaultPassword = true;
+
+    @OneToMany(mappedBy = "staff", cascade = CascadeType.ALL, orphanRemoval = true)
+    @Builder.Default
+    private List<RoomStaff> assignedRooms = new ArrayList<>();
 }

@@ -24,6 +24,8 @@ public interface BedRepository extends JpaRepository<Bed, UUID> {
 
     long countByRoom(Room room);
 
+    long countByRoomIdAndStatus(UUID roomId, BedStatus status);
+
     long countByRoom_HospitalId(UUID hospitalId);
 
     long countByRoomAndIdNot(Room room, UUID id);
@@ -31,4 +33,19 @@ public interface BedRepository extends JpaRepository<Bed, UUID> {
     long countByRoomIn(List<Room> rooms);
 
     long countByRoomInAndStatus(List<Room> rooms, BedStatus status);
+
+    // Occupancy + Department filtering for nurse assignment workflows
+    List<Bed> findByRoomAndStatus(Room room, BedStatus status);
+
+    List<Bed> findByRoomIdAndStatus(UUID roomId, BedStatus status);
+
+    @org.springframework.data.jpa.repository.Query("SELECT b FROM Bed b " +
+            "JOIN b.room r " +
+            "JOIN r.department d " +
+            "JOIN r.hospital h " +
+            "WHERE d.id = :departmentId " +
+            "AND b.status = 'OCCUPIED' " +
+            "AND h.id = :hospitalId " +
+            "ORDER BY r.roomNumber ASC, b.label ASC")
+    List<Bed> findOccupiedBedsByDepartmentAndHospital(UUID departmentId, UUID hospitalId);
 }

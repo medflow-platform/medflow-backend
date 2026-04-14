@@ -1,6 +1,9 @@
 package com.medflow.hospitalservice.entity;
+
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.OnDelete;
+import org.hibernate.annotations.OnDeleteAction;
 
 import java.util.UUID;
 
@@ -21,7 +24,7 @@ public class Bed extends BaseEntity {
     private UUID id;
 
     private String label;
-    
+
     // Layout Coordinates
     private Double x;
     private Double y;
@@ -39,5 +42,6 @@ public class Bed extends BaseEntity {
 
     @ManyToOne
     @JoinColumn(name = "room_id", nullable = false)
+    @OnDelete(action = OnDeleteAction.CASCADE)
     private Room room;
 }

@@ -13,14 +13,16 @@ public class StaffMapper {
             return null;
         }
 
+        boolean isStaffAdmin = dto.getRole() == com.medflow.hospitalservice.entity.enums.StaffRole.STAFF_ADMIN;
+
         return Staff.builder()
                 .userId(dto.getUserId())
                 .firstName(dto.getFirstName())
                 .lastName(dto.getLastName())
                 .hospital(hospital)
-                .department(department)
+                .department(isStaffAdmin ? null : department)
                 .role(dto.getRole())
-                .employmentType(dto.getEmploymentType())
+                .employmentType(isStaffAdmin ? null : dto.getEmploymentType())
                 .status(dto.getStatus())
                 .build();
     }
@@ -40,6 +42,7 @@ public class StaffMapper {
                 .role(entity.getRole())
                 .employmentType(entity.getEmploymentType())
                 .status(entity.getStatus())
+                .isUsingDefaultPassword(entity.isUsingDefaultPassword())
                 .createdAt(entity.getCreatedAt())
                 .updatedAt(entity.getUpdatedAt())
                 .build();

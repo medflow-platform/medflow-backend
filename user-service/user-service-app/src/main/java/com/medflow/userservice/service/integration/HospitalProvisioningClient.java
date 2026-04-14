@@ -1,6 +1,7 @@
 package com.medflow.userservice.service.integration;
 
 import com.medflow.userservice.service.integration.dto.HospitalProvisionRequest;
+import com.medflow.userservice.service.integration.dto.StaffDefaultPasswordFlagUpdateRequest;
 import com.medflow.userservice.service.integration.dto.StaffJwtInfoResponse;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -81,5 +82,19 @@ public class HospitalProvisioningClient {
             log.debug("Unable to fetch hospital ID for userId={}: {}", userId, ex.getMessage());
             return null;
         }
+    }
+
+    public void updateStaffDefaultPasswordFlag(UUID userId, boolean isUsingDefaultPassword) {
+        String url = hospitalServiceBaseUrl + "/api/staff/internal/by-user/" + userId + "/default-password";
+
+        StaffDefaultPasswordFlagUpdateRequest payload = StaffDefaultPasswordFlagUpdateRequest.builder()
+                .isUsingDefaultPassword(isUsingDefaultPassword)
+                .build();
+
+        restTemplate.exchange(
+                url,
+                HttpMethod.PUT,
+                new HttpEntity<>(payload),
+                Void.class);
     }
 }

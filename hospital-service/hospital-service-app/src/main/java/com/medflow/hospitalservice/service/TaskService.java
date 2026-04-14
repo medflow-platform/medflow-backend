@@ -16,4 +16,5 @@ public interface TaskService {
     List<TaskResponse> getTasksByStaffId(UUID staffId);
     TaskResponse updateStatus(UUID taskId, UUID userId, TaskStatusUpdateRequest request);
     TaskResponse getById(UUID id);
+    void deleteAllMyTasks(UUID userId);
 }

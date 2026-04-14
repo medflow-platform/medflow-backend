@@ -2,6 +2,7 @@ package com.medflow.hospitalservice.dto;
 
 import com.medflow.hospitalservice.entity.enums.BedStatus;
 import com.medflow.hospitalservice.entity.enums.BedType;
+import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -36,4 +37,7 @@ public class BedRequest {
 
     @NotNull(message = "Room ID is required")
     private UUID roomId;
+
+    @Min(value = 1, message = "Bed count must be at least 1")
+    private Integer bedCount;
 }

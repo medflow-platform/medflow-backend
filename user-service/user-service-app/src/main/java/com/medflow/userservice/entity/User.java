@@ -34,6 +34,9 @@ public class User implements UserDetails {
 
     private String phoneNumber;
 
+    private String firstName;
+    private String lastName;
+
     @Builder.Default
     private boolean verified = false;
 
@@ -53,6 +56,9 @@ public class User implements UserDetails {
 
     @Builder.Default
     private boolean setupCompleted = false;
+
+    @Builder.Default
+    private boolean isUsingDefaultPassword = false;
 
     private String profilePictureUrl;
 
@@ -88,7 +94,6 @@ public class User implements UserDetails {
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL)
     private CentralPharmacyProfile centralPharmacyProfile;
-
 
     @Override
     @NonNull

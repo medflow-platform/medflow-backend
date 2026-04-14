@@ -1,10 +1,15 @@
 package com.medflow.hospitalservice.service;
 
+import com.medflow.hospitalservice.dto.StaffWorkloadValidationResponse;
 import com.medflow.hospitalservice.dto.StaffDetailResponse;
+import com.medflow.hospitalservice.dto.StaffReassignmentRequest;
+import com.medflow.hospitalservice.dto.StaffReassignmentResponse;
+import com.medflow.hospitalservice.dto.AssignmentRecommendationResponse;
 import com.medflow.hospitalservice.entity.Department;
 import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.entity.Staff;
 import com.medflow.hospitalservice.entity.Room;
+import com.medflow.hospitalservice.entity.enums.StaffRole;
 
 import java.util.List;
 import java.util.Optional;
@@ -23,6 +28,8 @@ public interface StaffService {
 
     Optional<Staff> getByUserId(UUID userId);
 
+    void updateDefaultPasswordFlagByUserId(UUID userId, boolean isUsingDefaultPassword);
+
     Staff getByIdAndHospital(UUID id, Hospital hospital);
 
     Staff update(UUID id, Staff staff);
@@ -37,7 +44,14 @@ public interface StaffService {
 
     StaffDetailResponse getDetail(UUID id, Hospital hospital);
 
+    StaffWorkloadValidationResponse validateRoomAssignmentWorkload(UUID id, Hospital hospital, List<UUID> roomIds);
+
     List<Room> assignRooms(UUID id, Hospital hospital, List<UUID> roomIds);
+
+    StaffReassignmentResponse reassignResources(Hospital hospital, StaffReassignmentRequest request);
+
+    List<AssignmentRecommendationResponse> getRecommendations(Hospital hospital, UUID sourceStaffId, UUID departmentId,
+            StaffRole role);
 
     List<Room> getRoomsForCurrentStaff(UUID userId);
 

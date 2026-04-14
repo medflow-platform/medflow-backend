@@ -21,11 +21,14 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
 
     List<Room> findByFloor(Floor floor);
 
-    List<Room> findByAssignedStaff(Staff staff);
+    List<Room> findByAssignedStaff_Staff(Staff staff);
 
-    long countByAssignedStaffAndStatusIn(Staff staff, List<RoomStatus> statuses);
+    @org.springframework.data.jpa.repository.Query("SELECT r FROM Room r JOIN r.assignedStaff rs WHERE rs.staff.id = :staffId")
+    List<Room> findByAssignedStaff_StaffId(UUID staffId);
 
-    @org.springframework.data.jpa.repository.Query("SELECT COUNT(s) FROM Room r JOIN r.assignedStaff s WHERE r.id = :roomId AND s.role = :role")
+    long countByAssignedStaff_StaffAndStatusIn(Staff staff, List<RoomStatus> statuses);
+
+    @org.springframework.data.jpa.repository.Query("SELECT COUNT(rs) FROM Room r JOIN r.assignedStaff rs WHERE r.id = :roomId AND rs.staff.role = :role")
     long countStaffByRoomIdAndRole(UUID roomId, com.medflow.hospitalservice.entity.enums.StaffRole role);
 
     // Hospital isolation methods
@@ -38,4 +41,15 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
     List<Room> findByDepartmentIdAndHospitalId(UUID departmentId, UUID hospitalId);
 
     long countByHospitalId(UUID hospitalId);
+
+    // Occupancy + Department filtering for assignment workflows
+    @org.springframework.data.jpa.repository.Query("SELECT DISTINCT r FROM Room r " +
+            "JOIN r.department d " +
+            "JOIN r.hospital h " +
+            "JOIN r.beds b " +
+            "WHERE d.id = :departmentId " +
+            "AND h.id = :hospitalId " +
+            "AND b.status = 'OCCUPIED' " +
+            "ORDER BY r.roomNumber ASC")
+    List<Room> findOccupiedRoomsByDepartmentAndHospital(UUID departmentId, UUID hospitalId);
 }
