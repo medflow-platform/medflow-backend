@@ -28,6 +28,7 @@ public class LlmService {
 
     private static final String GITHUB_MODELS_URL = "https://models.inference.ai.azure.com/chat/completions";
     private static final String MODEL_NAME = "gpt-5";
+    private static final String DEFAULT_SYSTEM_PROMPT = "You are a reliable hospital backend assistant.";
     private static final Dotenv DOTENV = Dotenv.load();
 
     private final RestTemplate restTemplate;
@@ -44,14 +45,27 @@ public class LlmService {
         return extractExplanation(response);
     }
 
+    public String callLLM(String prompt) {
+        if (!StringUtils.hasText(githubToken)) {
+            throw new ExternalServiceException("GitHub token is not configured.");
+        }
+        JsonNode response = callGithubModels(DEFAULT_SYSTEM_PROMPT, prompt);
+        return extractExplanation(response);
+    }
+
     private JsonNode callGithubModels(String prompt) {
+        return callGithubModels(
+                "You are a hospital operations assistant. Explain staff assignments clearly in English.",
+                prompt);
+    }
+
+    private JsonNode callGithubModels(String systemPrompt, String prompt) {
         Map<String, Object> requestBody = new LinkedHashMap<>();
         requestBody.put("model", MODEL_NAME);
         requestBody.put("messages", List.of(
                 Map.of(
                         "role", "system",
-                        "content",
-                        "You are a hospital operations assistant. Explain staff assignments clearly in English."),
+                        "content", systemPrompt),
                 Map.of(
                         "role", "user",
                         "content", prompt)));
@@ -64,23 +78,23 @@ public class LlmService {
             HttpEntity<Map<String, Object>> entity = new HttpEntity<>(requestBody, headers);
             return restTemplate.exchange(GITHUB_MODELS_URL, HttpMethod.POST, entity, JsonNode.class).getBody();
         } catch (RestClientException ex) {
-            throw new ExternalServiceException("Failed to call GitHub Models API.", ex);
+            throw new ExternalServiceException("Failed to call Model API.", ex);
         }
     }
 
     private String extractExplanation(JsonNode response) {
         if (response == null) {
-            throw new ExternalServiceException("GitHub Models returned an empty response.");
+            throw new ExternalServiceException("Model returned an empty response.");
         }
 
         JsonNode choices = response.path("choices");
         if (!choices.isArray() || choices.isEmpty()) {
-            throw new ExternalServiceException("GitHub Models response did not contain any choices.");
+            throw new ExternalServiceException("Model response did not contain any choices.");
         }
 
         String content = choices.get(0).path("message").path("content").asText("");
         if (!StringUtils.hasText(content)) {
-            throw new ExternalServiceException("GitHub Models response did not contain an explanation.");
+            throw new ExternalServiceException("Model response did not contain an explanation.");
         }
 
         return content.trim();

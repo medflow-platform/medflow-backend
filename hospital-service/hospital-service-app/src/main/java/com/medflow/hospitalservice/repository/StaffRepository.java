@@ -26,4 +26,6 @@ public interface StaffRepository extends JpaRepository<Staff, UUID> {
     Optional<Staff> findByIdAndHospitalId(UUID id, UUID hospitalId);
 
     long countByHospitalId(UUID hospitalId);
+
+    long countByDepartmentId(UUID departmentId);
 }

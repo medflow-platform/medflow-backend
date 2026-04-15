@@ -34,4 +34,6 @@ public class GlobalAssignmentRecommendation {
     private String fromRoomName;
 
     private String toRoomName;
+
+    private String linkedIssue;
 }

@@ -161,6 +161,13 @@ public class UserService {
                 .toList();
     }
 
+    public List<AdminUserResponse> getAllUsers() {
+        return userRepository.findAll()
+                .stream()
+                .map(this::toAdminUserResponse)
+                .toList();
+    }
+
     private DoctorUserResponse toDoctorUserResponse(User user) {
         if (user.getRole() != Role.DOCTOR) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,
@@ -190,6 +197,18 @@ public class UserService {
                 .hospitalId(profile != null ? profile.getHospitalId() : null)
                 .availabilitySchedule(profile != null ? profile.getAvailabilitySchedule() : null)
                 .isverifiedByAdmin(profile != null ? profile.getIsverifiedByAdmin() : null)
+                .build();
+    }
+
+    private AdminUserResponse toAdminUserResponse(User user) {
+        return AdminUserResponse.builder()
+                .id(user.getId())
+                .email(user.getEmail())
+                .firstName(user.getFirstName())
+                .lastName(user.getLastName())
+                .role(user.getRole() != null ? user.getRole().name() : null)
+                .status(user.getStatus() != null ? user.getStatus().name() : null)
+                .createdAt(user.getCreatedAt() != null ? user.getCreatedAt().toString() : null)
                 .build();
     }
 

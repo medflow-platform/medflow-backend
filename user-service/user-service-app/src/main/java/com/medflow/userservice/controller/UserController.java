@@ -2,6 +2,7 @@ package com.medflow.userservice.controller;
 
 import com.medflow.userservice.dto.BaseUserRequest;
 import com.medflow.userservice.dto.BaseUserResponse;
+import com.medflow.userservice.dto.AdminUserResponse;
 import com.medflow.userservice.dto.AccessCodeResponse;
 import com.medflow.userservice.dto.ChangePasswordRequest;
 import com.medflow.userservice.dto.DoctorUserResponse;
@@ -43,6 +44,12 @@ public class UserController {
             @RequestParam Role role,
             @RequestParam(required = false) UserStatus status) {
         return ResponseEntity.ok(userService.getDoctors(role, status));
+    }
+
+    @GetMapping
+    public ResponseEntity<List<AdminUserResponse>> getAllUsers() {
+        log.debug("Received request to list all users");
+        return ResponseEntity.ok(userService.getAllUsers());
     }
 
     @GetMapping("/me")
