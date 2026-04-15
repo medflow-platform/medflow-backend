@@ -1,8 +1,8 @@
 package com.medflow.hospitalservice.service;
+import lombok.extern.slf4j.Slf4j;
 
-import com.medflow.hospitalservice.dto.AutoAssignResultDTO;
-import com.medflow.hospitalservice.dto.IntentType;
 import com.medflow.hospitalservice.dto.StaffWorkloadValidationResponse;
+import com.medflow.hospitalservice.dto.GlobalAssignmentAnalysisResponse;
 import com.medflow.hospitalservice.entity.Room;
 import com.medflow.hospitalservice.entity.RoomStaff;
 import com.medflow.hospitalservice.entity.RoomStaffId;
@@ -28,8 +28,8 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+@Slf4j
 public class AssignmentService {
-
     private final AutoAssignService autoAssignService;
     private final StaffRepository staffRepository;
     private final RoomRepository roomRepository;
@@ -38,20 +38,69 @@ public class AssignmentService {
     private final TaskService taskService;
     private final StaffWorkloadService staffWorkloadService;
 
-    public AutoAssignResultDTO executeAction(IntentType intent, UUID hospitalId, Map<String, Object> parameters) {
-        if (intent == IntentType.REASSIGN) {
-            UUID roomId = parseUuid(parameters == null ? null : parameters.get("roomId"));
-            if (roomId != null) {
-                return autoAssignService.autoAssignStaffToRoom(hospitalId, roomId);
+
+    // Inject critical fix service
+    private final AssignmentCriticalFixService assignmentCriticalFixService;
+
+    @Transactional
+    public Map<String, Object> executeFixCritical(UUID hospitalId, AssignmentAnalysisService assignmentAnalysisService) {
+        // 1. Analyze current state
+        GlobalAssignmentAnalysisResponse analysis = assignmentAnalysisService.analyzeGlobal(hospitalId);
+        List<Room> allRooms = roomRepository.findByHospitalId(hospitalId);
+        List<Staff> allStaff = staffRepository.findByHospitalId(hospitalId);
+
+        // 2. Generate fixes
+        List<Map<String, Object>> fixes = assignmentCriticalFixService.generateCriticalFixes(analysis, allRooms, allStaff);
+        List<Map<String, Object>> changes = new ArrayList<>();
+        List<String> blockedReasons = new ArrayList<>();
+
+        // Track room assignments to avoid overflow in multiple moves
+        Map<UUID, Integer> roomCurrentCounts = allRooms.stream()
+                .collect(Collectors.toMap(Room::getId, r -> r.getAssignedStaff().size()));
+        Map<UUID, Integer> roomCapacities = allRooms.stream()
+                .collect(Collectors.toMap(Room::getId, r -> r.getCapacity() != null ? r.getCapacity() : 1));
+
+        for (Map<String, Object> fix : fixes) {
+            if (fix.containsKey("staffId") && fix.containsKey("fromRoomId") && fix.containsKey("toRoomId")) {
+                UUID staffId = (UUID) fix.get("staffId");
+                UUID fromRoomId = (UUID) fix.get("fromRoomId");
+                UUID toRoomId = (UUID) fix.get("toRoomId");
+                log.info("Executing fix: staffId={} fromRoom={} toRoom={}", staffId, fromRoomId, toRoomId);
+
+                // Check projected room capacity
+                int projectedCount = roomCurrentCounts.getOrDefault(toRoomId, 0) + 1;
+                int capacity = roomCapacities.getOrDefault(toRoomId, 1);
+                if (projectedCount > capacity) {
+                    blockedReasons.add("Skipping move: target room " + toRoomId + " would overflow (" + projectedCount + "/" + capacity + ")");
+                    continue;
+                }
+
+                try {
+                    Map<String, Object> result = reassign(hospitalId, staffId, fromRoomId, toRoomId);
+                    changes.add(result);
+                    // Update room counts
+                    roomCurrentCounts.put(fromRoomId, roomCurrentCounts.getOrDefault(fromRoomId, 1) - 1);
+                    roomCurrentCounts.put(toRoomId, projectedCount);
+                } catch (Exception ex) {
+                    blockedReasons.add("Failed to reassign: " + ex.getMessage());
+                }
+            } else if (fix.containsKey("reason")) {
+                blockedReasons.add((String) fix.get("reason"));
             }
-            return autoAssignService.autoAssignStaffToRooms(hospitalId);
         }
 
-        if (intent == IntentType.FIX_CRITICAL || intent == IntentType.OPTIMIZE) {
-            return autoAssignService.autoAssignStaffToRooms(hospitalId);
-        }
+        // 4. Rerun analysis (ensure fresh DB state)
+        GlobalAssignmentAnalysisResponse newAnalysis = assignmentAnalysisService.analyzeGlobal(hospitalId);
 
-        throw new IllegalArgumentException("Unsupported assignment action: " + intent);
+        // 5. Build response
+        String message = !changes.isEmpty() ? "Fix applied successfully" :
+                (blockedReasons.isEmpty() ? "No executable critical fixes were available" : blockedReasons.get(0));
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("changes", changes);
+        response.put("blockedReasons", blockedReasons);
+        response.put("newAnalysis", newAnalysis);
+        response.put("message", message);
+        return response;
     }
 
     @Transactional
@@ -75,30 +124,21 @@ public class AssignmentService {
 
         validateHospitalMembership(hospitalId, staff, fromRoom, toRoom);
 
-        if (!roomStaffRepository.existsByRoomIdAndStaffId(fromRoomId, staffId)) {
-            throw new BadRequestException("Staff is not assigned to the source room.");
-        }
 
-        List<Room> currentRooms = roomRepository.findByAssignedStaff_Staff(staff);
-        List<Room> projectedRooms = new ArrayList<>(currentRooms.stream()
-                .filter(room -> room.getId() == null || !room.getId().equals(fromRoomId))
-                .collect(Collectors.toList()));
-        if (projectedRooms.stream().noneMatch(room -> room.getId() != null && room.getId().equals(toRoomId))) {
-            projectedRooms.add(toRoom);
-        }
+        // Find the assignment by staffId and fromRoomId
+        RoomStaff assignment = roomStaffRepository.findById(new RoomStaffId(fromRoomId, staffId))
+            .orElseThrow(() -> new BadRequestException("Assignment not found for staff " + staffId + " in room " + fromRoomId));
 
-        StaffWorkloadValidationResponse validation = staffWorkloadService.evaluateProjectedLoad(staff, projectedRooms);
-        if (validation.getStatus() == StaffWorkloadValidationResponse.ValidationStatus.BLOCKED) {
-            throw new BadRequestException(validation.getMessage());
-        }
+        // RoomStaff uses a composite PK (roomId, staffId), so reassignment must be
+        // delete + recreate instead of mutating key fields.
+        roomStaffRepository.delete(assignment);
 
-        roomStaffRepository.deleteById(new RoomStaffId(fromRoomId, staffId));
-        if (!roomStaffRepository.existsByRoomIdAndStaffId(toRoomId, staffId)) {
-            roomStaffRepository.save(RoomStaff.builder()
-                    .room(toRoom)
-                    .staff(staff)
-                    .build());
-        }
+        RoomStaff newAssignment = new RoomStaff();
+        newAssignment.setRoom(toRoom);
+        newAssignment.setStaff(staff);
+
+        log.info("Recreating assignment: staffId={} fromRoomId={} toRoomId={}", staffId, fromRoomId, toRoomId);
+        roomStaffRepository.save(newAssignment);
 
         taskRepository.deleteByAssignedStaffAndRoomIdAndOriginAndTitleStartingWith(
                 staff,
@@ -122,6 +162,12 @@ public class AssignmentService {
         change.put("toRoomId", toRoomId.toString());
         change.put("toRoomName", safeRoomName(toRoom));
         change.put("message", "Reassigned staff to the target room.");
+        // Log DB update
+        log.info("Reassigned staff {} from room {} to room {}", staffId, fromRoomId, toRoomId);
+        // Validate DB update
+        int fromCount = roomStaffRepository.findByRoomId(fromRoomId).size();
+        int toCount = roomStaffRepository.findByRoomId(toRoomId).size();
+        log.info("Room {} assignment count after move: {} | Room {} assignment count after move: {}", fromRoomId, fromCount, toRoomId, toCount);
         return change;
     }
 

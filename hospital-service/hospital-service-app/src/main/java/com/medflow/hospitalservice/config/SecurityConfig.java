@@ -38,7 +38,6 @@ public class SecurityConfig {
                                                                 "/v3/api-docs/**",
                                                                 "/swagger-ui/**",
                                                                 "/swagger-ui.html",
-                                                                "/api/chat/test",
                                                                 // TODO(security): Internal endpoints are public for
                                                                 // backward compatibility.
                                                                 // Enforce authenticated service-to-service access in a
@@ -46,7 +45,6 @@ public class SecurityConfig {
                                                                 "/api/staff/internal/**",
                                                                 "/api/hospitals/internal/**")
                                                 .permitAll()
-                                                .requestMatchers("/api/chat").authenticated()
                                                 .anyRequest().authenticated())
                                 .exceptionHandling(ex -> ex
                                                 .authenticationEntryPoint(authenticationEntryPoint)

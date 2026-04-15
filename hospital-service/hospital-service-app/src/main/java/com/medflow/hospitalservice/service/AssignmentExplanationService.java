@@ -289,6 +289,7 @@ public class AssignmentExplanationService {
                 Map<UUID, Integer> roomAssignmentCount = new LinkedHashMap<>();
                 Map<UUID, Long> nurseCountByRoom = new LinkedHashMap<>();
                 Map<UUID, Long> doctorCountByRoom = new LinkedHashMap<>();
+
                 Map<UUID, GlobalAssignmentRowProjection> roomFirstAssignment = new LinkedHashMap<>();
                 Map<UUID, List<GlobalAssignmentRowProjection>> rowsByRoom = new LinkedHashMap<>();
                 Map<UUID, List<GlobalAssignmentRowProjection>> rowsByStaff = new LinkedHashMap<>();
