@@ -3,6 +3,8 @@ package com.medflow.dmrservice.client;
 import com.medflow.dmrservice.dto.UserServiceValidateAccessCodeRequest;
 import com.medflow.dmrservice.dto.UserServiceValidateAccessCodeResponse;
 import com.medflow.dmrservice.dto.UserProfileLookupResponse;
+import com.medflow.dmrservice.dto.InternalSoapDraftRequest;
+import com.medflow.dmrservice.dto.InternalSoapDraftResponse;
 import lombok.RequiredArgsConstructor;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.beans.factory.annotation.Value;
@@ -70,5 +72,15 @@ public class UserServiceClient {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Selected user is not a laboratory");
         }
         return profile;
+    }
+
+    public InternalSoapDraftResponse generateInternalSoapDraft(InternalSoapDraftRequest request) {
+        String url = userServiceBaseUrl + "/api/v1/internal/ai/soap-draft";
+        ResponseEntity<InternalSoapDraftResponse> response = restTemplate.postForEntity(
+                url,
+                request,
+                InternalSoapDraftResponse.class
+        );
+        return response.getBody();
     }
 }

@@ -19,5 +19,10 @@ public class MedicalCaseDetailItemResponse {
     String involvedPersonnel;
     String additionalInfo;
     String fileUrl;
+    Boolean onlineConsultation;
+    String callStatus;
+    String meetingRoomId;
+    String transcript;
+    String soapNotes;
     LocalDateTime date;
 }

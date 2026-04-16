@@ -33,6 +33,27 @@ public class Consultation {
     @Column(columnDefinition = "TEXT")
     private String notes;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private Boolean onlineConsultation = false;
+
+    @Builder.Default
+    @Column(nullable = false, length = 40)
+    private String callStatus = "OFFLINE";
+
+    @Column(length = 120)
+    private String meetingRoomId;
+
+    @Column(columnDefinition = "TEXT")
+    private String transcript;
+
+    @Column(columnDefinition = "TEXT")
+    private String soapNotes;
+
+    private LocalDateTime callStartedAt;
+
+    private LocalDateTime callEndedAt;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;

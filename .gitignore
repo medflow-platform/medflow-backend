@@ -33,6 +33,12 @@ target/
 
 ### .env ###
 **/.env
+**/.env.local
+**/.env.*.local
+**/.env.grok
+**/secrets.properties
+**/application-local.properties
+**/application-secrets.properties
 
 ### OS ###
 .DS_Store

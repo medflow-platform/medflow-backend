@@ -16,4 +16,6 @@ public class CreateConsultationRequest {
     private LocalDateTime consultationDate;
 
     private String notes;
+
+    private Boolean onlineConsultation;
 }
