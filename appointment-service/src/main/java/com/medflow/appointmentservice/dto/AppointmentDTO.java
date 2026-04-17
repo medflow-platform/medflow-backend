@@ -16,7 +16,14 @@ public class AppointmentDTO {
     private UUID idLabo;
     private String type;
     private String status;
+    private String visitType;
+    private String meetingUrl;
+    private String meetingProvider;
+    private boolean canJoin;
+    private LocalDateTime joinAvailableAt;
     private LocalDateTime scheduledAt;
     private LocalDateTime createdAt;
+    private Integer triageLevel;
+    private String aiSummary;
     private PreconsultationDTO preconsultation;
 }

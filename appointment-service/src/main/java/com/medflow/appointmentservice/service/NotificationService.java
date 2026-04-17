@@ -191,6 +191,7 @@ public class NotificationService {
             case "DOCTOR_COUNTER_PROPOSAL", "POSTPONE_REJECTED_BY_DOCTOR_WITH_ALTERNATIVE" -> "DOCTOR_COUNTER_PROPOSAL";
             case "PATIENT_ACCEPTED_POSTPONE", "CHANGE_CONFIRMED_BY_PATIENT" -> "PATIENT_ACCEPTED_POSTPONE";
             case "PATIENT_REJECTED_POSTPONE" -> "PATIENT_REJECTED_POSTPONE";
+            case "PATIENT_REJECTED_CANCELLATION", "CANCELLATION_REJECTED_BY_PATIENT" -> "PATIENT_REJECTED_CANCELLATION";
             case "DOCTOR_ACCEPTED_POSTPONE", "POSTPONE_CONFIRMED_BY_DOCTOR", "CHANGE_CONFIRMED_BY_DOCTOR" -> "DOCTOR_ACCEPTED_POSTPONE";
             case "DOCTOR_CONFIRMED_CANCELLATION", "CANCELLATION_CONFIRMED_BY_DOCTOR" -> "DOCTOR_CONFIRMED_CANCELLATION";
             case "PATIENT_CONFIRMED_CANCELLATION", "CANCELLATION_CONFIRMED_BY_PATIENT" -> "PATIENT_CONFIRMED_CANCELLATION";
@@ -240,6 +241,7 @@ public class NotificationService {
             case "DOCTOR_COUNTER_PROPOSAL" -> doctorDisplay + " rejected your requested time (" + scheduledAt + ") and suggested " + pendingScheduledAt + ".";
             case "PATIENT_ACCEPTED_POSTPONE" -> patientName + " accepted the postponement proposal.";
             case "PATIENT_REJECTED_POSTPONE" -> patientName + " rejected the postponement proposal.";
+            case "PATIENT_REJECTED_CANCELLATION" -> patientName + " rejected the cancellation request.";
             case "DOCTOR_ACCEPTED_POSTPONE" -> doctorDisplay + " accepted the postponement request.";
             case "DOCTOR_CONFIRMED_CANCELLATION" -> doctorDisplay + " confirmed appointment cancellation.";
             case "PATIENT_CONFIRMED_CANCELLATION" -> patientName + " confirmed appointment cancellation.";

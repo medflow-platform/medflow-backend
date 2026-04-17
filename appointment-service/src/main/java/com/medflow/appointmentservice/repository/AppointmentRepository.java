@@ -1,17 +1,32 @@
 package com.medflow.appointmentservice.repository;
 
 import com.medflow.appointmentservice.entity.Appointment;
+import jakarta.persistence.LockModeType;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Lock;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Repository
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
+
+    /**
+     * Pessimistic lock: finds an active (non-cancelled/rejected) appointment for a doctor at a given time.
+     * The FOR UPDATE lock serializes concurrent booking attempts on the same slot.
+     */
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("SELECT a FROM Appointment a WHERE a.idDoctor = :doctorId AND a.scheduledAt = :scheduledAt " +
+           "AND a.status NOT IN ('CANCELLED', 'REJECTED_BY_DOCTOR', 'REJECTED_BY_PATIENT')")
+    Optional<Appointment> findActiveSlotForUpdate(@Param("doctorId") UUID doctorId,
+                                                   @Param("scheduledAt") LocalDateTime scheduledAt);
+
+    boolean existsByIdDoctorAndScheduledAtAndStatusNotIn(UUID idDoctor, LocalDateTime scheduledAt, List<String> statuses);
     List<Appointment> findByIdPatient(UUID idPatient);
     List<Appointment> findByIdDoctorAndStatusOrderByScheduledAtAsc(UUID idDoctor, String status);
     List<Appointment> findByIdDoctorAndScheduledAtBetween(UUID idDoctor, LocalDateTime start, LocalDateTime end);
