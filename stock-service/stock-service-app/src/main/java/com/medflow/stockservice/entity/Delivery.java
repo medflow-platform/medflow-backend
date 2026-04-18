@@ -1,6 +1,7 @@
 package com.medflow.stockservice.entity;
 
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.medflow.stockservice.entity.enums.DeliveryStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -28,12 +29,13 @@ public class Delivery {
 
     @OneToOne
     @JoinColumn(name = "request_id")
-    @JsonIgnore
+    @JsonManagedReference
     private StockRequest request;
 
     // 🔥 UUID au lieu de Long
     private UUID deliveryAgentId;
     private String deliveryAgentName;
+    private String vehicleType; // 🔥 AJOUT
 
     private Long supplierId;
 }

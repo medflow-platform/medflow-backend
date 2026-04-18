@@ -32,7 +32,7 @@ public interface StockRequestService {
 
     StockRequest rejectRequest(Long requestId);
 
-    StockRequest assignDeliveryAgent(Long requestId, UUID deliveryAgentId, String deliveryAgentName);
+    StockRequest assignDeliveryAgent(Long requestId, UUID deliveryAgentId, String deliveryAgentName, String vehicleType);
 
     // 🔥 BONUS (recommandé pour ton scheduler)
     void checkAndAutoRequest(PharmacyStock stock);

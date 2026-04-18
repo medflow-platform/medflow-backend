@@ -85,7 +85,8 @@ public class StockRequestController {
                 service.assignDeliveryAgent(
                         id,
                         dto.getDeliveryAgentId(),
-                        dto.getDeliveryAgentName()
+                        dto.getDeliveryAgentName(),
+                        dto.getVehicleType()
                 )
         );
     }

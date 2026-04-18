@@ -1,16 +1,16 @@
 package com.medflow.stockservice.service.impl;
 
-import com.medflow.stockservice.entity.Delivery;
-import com.medflow.stockservice.entity.PharmacyStock;
-import com.medflow.stockservice.entity.RequestItem;
-import com.medflow.stockservice.entity.StockRequest;
+import com.medflow.stockservice.entity.*;
 import com.medflow.stockservice.entity.enums.DeliveryStatus;
 import com.medflow.stockservice.entity.enums.PriorityLevel;
 import com.medflow.stockservice.entity.enums.Region;
 import com.medflow.stockservice.entity.enums.RequestStatus;
+import com.medflow.stockservice.repository.AlertRepository;
 import com.medflow.stockservice.repository.PharmacyStockRepository;
 import com.medflow.stockservice.repository.StockRequestRepository;
+import com.medflow.stockservice.service.EmailService;
 import com.medflow.stockservice.service.StockRequestService;
+import com.medflow.stockservice.service.UserClient;
 import lombok.RequiredArgsConstructor;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
@@ -25,6 +25,10 @@ public class StockRequestServiceImpl implements StockRequestService {
 
     private final StockRequestRepository repository;
     private final PharmacyStockRepository stockRepository;
+    private final AlertRepository alertRepository;
+
+    private final EmailService emailService;
+    private final UserClient userClient;
 
     @Override
     public StockRequest create(StockRequest request, UUID userId) {
@@ -92,6 +96,12 @@ public class StockRequestServiceImpl implements StockRequestService {
 
         request.setRequestStatus(RequestStatus.APPROVED);
 
+        // 🔥 GET EMAIL
+        String email = userClient.getUserEmail(request.getPharmacistId());
+
+        // 🔥 SEND EMAIL
+        emailService.sendApprovalEmail(email, requestId);
+
         return repository.save(request);
     }
 
@@ -106,7 +116,10 @@ public class StockRequestServiceImpl implements StockRequestService {
     }
 
     @Override
-    public StockRequest assignDeliveryAgent(Long requestId, UUID deliveryAgentId, String deliveryAgentName) {
+    public StockRequest assignDeliveryAgent(Long requestId,
+                                            UUID deliveryAgentId,
+                                            String deliveryAgentName,
+                                            String vehicleType) {
 
         StockRequest request = getById(requestId);
 
@@ -125,9 +138,10 @@ public class StockRequestServiceImpl implements StockRequestService {
                     .build();
         }
 
-        // 🔥 IMPORTANT
+        // ✅ SET AGENT INFO
         delivery.setDeliveryAgentId(deliveryAgentId);
         delivery.setDeliveryAgentName(deliveryAgentName);
+        delivery.setVehicleType(vehicleType); // ✅ FIX
 
         request.setDelivery(delivery);
 
@@ -193,8 +207,63 @@ public class StockRequestServiceImpl implements StockRequestService {
 
         for (PharmacyStock stock : stocks) {
             checkAndAutoRequest(stock);
+            checkExpiration(stock);
         }
 
         System.out.println("🔄 Checking stocks...");
+    }
+
+
+    public void checkExpiration(PharmacyStock stock) {
+
+        if (stock.getExpirationDate() == null) return;
+
+        LocalDateTime now = LocalDateTime.now();
+
+        // 🔥 1 month = 30 days
+        if (stock.getExpirationDate().isBefore(now.plusDays(30))) {
+
+            if (!alertRepository.existsByStockId(stock.getId())) {
+
+                String message;
+
+                // 🔴 CRITICAL (1 day)
+                if (stock.getExpirationDate().isBefore(now.plusDays(1))) {
+                    message = "🔴 CRITICAL: "
+                            + stock.getProduct().getProductName()
+                            + " expires tomorrow";
+
+                    // 🟠 WARNING (3 days)
+                } else if (stock.getExpirationDate().isBefore(now.plusDays(3))) {
+                    message = "🟠 WARNING: "
+                            + stock.getProduct().getProductName()
+                            + " will expire soon";
+
+                    // 🟡 MEDIUM (7 days)
+                } else if (stock.getExpirationDate().isBefore(now.plusDays(7))) {
+                    message = "🟡 ATTENTION: "
+                            + stock.getProduct().getProductName()
+                            + " will expire in less than 7 days";
+
+                    // 🔵 INFO (1 month)
+                } else {
+                    message = "🔵 INFO: "
+                            + stock.getProduct().getProductName()
+                            + " will expire in less than one month";
+                }
+
+                Alert alert = Alert.builder()
+                        .message(message)
+                        .createdAt(LocalDateTime.now())
+                        .isRead(false)
+                        .stockId(stock.getId())
+                        .pharmacistId(stock.getPharmacistId())
+                        .build();
+
+                alertRepository.save(alert);
+
+                System.out.println("⚠️ EXPIRATION ALERT CREATED for stock: " + stock.getId());
+            }
+        }
     }
 }

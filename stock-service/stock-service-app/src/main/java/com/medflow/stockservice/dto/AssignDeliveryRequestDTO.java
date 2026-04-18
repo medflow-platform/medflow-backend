@@ -8,4 +8,5 @@ import java.util.UUID;
 public class AssignDeliveryRequestDTO {
     private UUID deliveryAgentId;
     private String deliveryAgentName;
+    private String vehicleType;
 }
