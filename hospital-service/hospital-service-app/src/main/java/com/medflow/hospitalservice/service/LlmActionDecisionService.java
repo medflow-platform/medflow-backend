@@ -29,10 +29,14 @@ public class LlmActionDecisionService {
     private static final Set<String> ALLOWED_ACTIONS = Set.of(
             "analyze_assignments",
             "fix_overload",
+            "get_all_staff",
+            "get_all_doctors",
+            "get_all_nurses",
             "get_staff_info",
             "get_room_issues");
 
-    private static final Pattern JSON_BLOCK_PATTERN = Pattern.compile("```(?:json)?\\s*(\\{.*?})\\s*```", Pattern.DOTALL);
+    private static final Pattern JSON_BLOCK_PATTERN = Pattern.compile("```(?:json)?\\s*(\\{.*?})\\s*```",
+            Pattern.DOTALL);
 
     private final WebClient webClient;
     private final ObjectMapper objectMapper;
@@ -74,7 +78,8 @@ public class LlmActionDecisionService {
             payload.put("stream", false);
 
             List<Map<String, String>> messages = new ArrayList<>();
-            messages.add(Map.of("role", "system", "content", "You are a hospital assistant. Decide whether to trigger an action or respond normally."));
+            messages.add(Map.of("role", "system", "content",
+                    "You are a hospital assistant. Decide whether to trigger an action or respond normally."));
             messages.add(Map.of("role", "user", "content", prompt));
 
             payload.put("messages", messages);
@@ -139,7 +144,8 @@ public class LlmActionDecisionService {
         sb.append("Behavior rules:\n");
         sb.append("- If the user input matches a capability, start executing it immediately.\n");
         sb.append("- Do NOT explain what you can do. Always prefer action.\n");
-        sb.append("- Avoid 'I can...' phrases. Use proactive language like 'I am analyzing...', 'I am checking...', or 'Executing fix...'.\n");
+        sb.append(
+                "- Avoid 'I can...' phrases. Use proactive language like 'I am analyzing...', 'I am checking...', or 'Executing fix...'.\n");
         sb.append("- Only respond with text if no action is relevant or for general questions.\n\n");
 
         sb.append("User message:\n");
@@ -162,7 +168,8 @@ public class LlmActionDecisionService {
             payload.put("stream", false);
 
             List<Map<String, String>> messages = new ArrayList<>();
-            messages.add(Map.of("role", "system", "content", "You are a helpful hospital assistant. Respond naturally and clearly."));
+            messages.add(Map.of("role", "system", "content",
+                    "You are a helpful hospital assistant. Respond naturally and clearly."));
             messages.add(Map.of("role", "user", "content", prompt));
 
             payload.put("messages", messages);
@@ -259,27 +266,38 @@ public class LlmActionDecisionService {
         sb.append("Available backend actions:\\n");
         sb.append("- analyze_assignments\\n");
         sb.append("- fix_overload\\n");
+        sb.append("- get_all_staff\\n");
+        sb.append("- get_all_doctors\\n");
+        sb.append("- get_all_nurses\\n");
         sb.append("- get_staff_info\\n");
         sb.append("- get_room_issues\\n\\n");
 
         sb.append("Decision policy:\\n");
-        sb.append("- If the user input matches an available capability (even if short or vague), you MUST trigger the corresponding action instead of describing it.\\n");
+        sb.append(
+                "- If the user input matches an available capability (even if short or vague), you MUST trigger the corresponding action instead of describing it.\\n");
         sb.append("- Do NOT explain what you can do if an action is available. Always prefer triggering an action.\\n");
         sb.append("- For vague inputs, infer the action:\\n");
         sb.append("  * 'analyze' -> analyze_assignments\\n");
         sb.append("  * 'room capacity' -> get_room_issues\\n");
         sb.append("  * 'fix it' -> fix_overload\\n");
+        sb.append("  * 'all staff' -> get_all_staff\\n");
+        sb.append("  * 'all doctors' -> get_all_doctors\\n");
+        sb.append("  * 'all nurses' -> get_all_nurses\\n");
         sb.append("  * 'staff insights' -> get_staff_info\\n");
         sb.append("- Do NOT say 'I can...' or describe capabilities. Be action-oriented.\\n");
         sb.append("- If an action is required, return JSON only:\\n");
         sb.append("{\"action\":\"<action_name>\",\"parameters\":{}}\\n");
-        sb.append("- Only respond with text if no relevant action exists or the user asks a general question (e.g., 'who are you').\\n");
+        sb.append(
+                "- Only respond with text if no relevant action exists or the user asks a general question (e.g., 'who are you').\\n");
         sb.append("- Never invent action names outside the available list.\\n\\n");
 
         sb.append("Examples:\\n");
         sb.append("User: \"analyze\" -> {\"action\":\"analyze_assignments\"}\\n");
         sb.append("User: \"room capacity\" -> {\"action\":\"get_room_issues\"}\\n");
         sb.append("User: \"fix it\" -> {\"action\":\"fix_overload\"}\\n");
+        sb.append("User: \"show all staff\" -> {\"action\":\"get_all_staff\"}\\n");
+        sb.append("User: \"list doctors\" -> {\"action\":\"get_all_doctors\"}\\n");
+        sb.append("User: \"list nurses\" -> {\"action\":\"get_all_nurses\"}\\n");
         sb.append("User: \"staff insights\" -> {\"action\":\"get_staff_info\"}\\n\\n");
 
         sb.append("User message:\\n").append(userMessage == null ? "" : userMessage).append("\\n\\n");
@@ -297,7 +315,7 @@ public class LlmActionDecisionService {
             if (!ALLOWED_ACTIONS.contains(normalizedAction)) {
                 return LlmDecision.direct(StringUtils.hasText(rawText)
                         ? rawText
-                        : "I can help with assignment analysis, overload fixes, staff info, or room issues.");
+                        : "I can help with assignment analysis, overload fixes, staff lists, staff info, or room issues.");
             }
 
             Object parametersObj = raw.get("parameters");
@@ -340,7 +358,8 @@ public class LlmActionDecisionService {
     }
 
     private String extractText(Map<String, Object> llmRaw) {
-        if (llmRaw == null) return null;
+        if (llmRaw == null)
+            return null;
 
         // Try Ollama format: message.content
         Object messageObj = llmRaw.get("message");

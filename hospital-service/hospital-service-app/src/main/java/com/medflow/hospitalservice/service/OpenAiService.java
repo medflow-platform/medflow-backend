@@ -24,6 +24,12 @@ public class OpenAiService {
     @Value("${groq.api-key:}")
     private String groqApiKey;
 
+    @Value("${groq.primary-model:openai/gpt-oss-120b}")
+    private String primaryModel;
+
+    @Value("${groq.fallback-model:llama-3.3-70b-versatile}")
+    private String fallbackModel;
+
     private static final String GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
 
     @PostConstruct
@@ -33,11 +39,26 @@ public class OpenAiService {
 
     @SuppressWarnings("unchecked")
     public Map<String, Object> callOpenAi(List<Map<String, Object>> messages, List<Map<String, Object>> tools) {
-        log.info("Calling Groq API (OpenAI-compatible) with {} messages and {} tools", 
-                 messages.size(), (tools != null ? tools.size() : 0));
+        log.info("Calling Groq API (OpenAI-compatible) with {} messages and {} tools",
+                messages.size(), (tools != null ? tools.size() : 0));
+
+        Map<String, Object> primaryResponse = callModel(primaryModel, messages, tools);
+        if (hasChoices(primaryResponse)) {
+            return primaryResponse;
+        }
+
+        log.warn("Primary Groq model '{}' failed or returned empty choices. Falling back to '{}'.", primaryModel,
+                fallbackModel);
+        Map<String, Object> fallbackResponse = callModel(fallbackModel, messages, tools);
+        return fallbackResponse != null ? fallbackResponse : Map.of();
+    }
+
+    @SuppressWarnings("unchecked")
+    private Map<String, Object> callModel(String model, List<Map<String, Object>> messages,
+            List<Map<String, Object>> tools) {
 
         Map<String, Object> payload = new LinkedHashMap<>();
-        payload.put("model", "openai/gpt-oss-120b");
+        payload.put("model", model);
         payload.put("messages", messages);
         payload.put("temperature", 0.7);
 
@@ -57,13 +78,22 @@ public class OpenAiService {
                     .block();
 
             if (response != null) {
-                log.info("Groq response: {}", objectMapper.writeValueAsString(response));
+                log.info("Groq response for model '{}': {}", model, objectMapper.writeValueAsString(response));
             }
 
             return response != null ? response : Map.of();
         } catch (Exception e) {
-            log.error("Failed to call Groq API: {}", e.getMessage(), e);
+            log.error("Failed to call Groq API model '{}': {}", model, e.getMessage(), e);
             return Map.of();
         }
+    }
+
+    @SuppressWarnings("unchecked")
+    private boolean hasChoices(Map<String, Object> response) {
+        if (response == null || response.isEmpty()) {
+            return false;
+        }
+        Object choicesObj = response.get("choices");
+        return choicesObj instanceof List<?> choices && !choices.isEmpty();
     }
 }
