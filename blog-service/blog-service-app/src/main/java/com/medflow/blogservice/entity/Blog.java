@@ -27,10 +27,20 @@ public class Blog {
     private String authorId;
 
     private String authorName;
-
     private String category;
-
     private String coverImageUrl;
+
+    @Column(columnDefinition = "TEXT")
+    private String imageUrls;       // JSON array: ["url1","url2"]
+
+    @Column(columnDefinition = "TEXT")
+    private String videoUrls;       // JSON array: ["https://youtube.com/..."]
+
+    @Column(columnDefinition = "TEXT")
+    private String attachmentUrls;  // JSON array: ["https://...pdf"]
+
+    @Column(columnDefinition = "TEXT")
+    private String referenceLinks;  // JSON array: ["https://..."]
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -40,7 +50,6 @@ public class Blog {
 
     @Column(updatable = false)
     private LocalDateTime createdAt;
-
     private LocalDateTime updatedAt;
 
     @PrePersist

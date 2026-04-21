@@ -6,6 +6,7 @@ import com.medflow.blogservice.dto.ReactionRequestDTO;
 import com.medflow.blogservice.dto.ReactionSummaryDTO;
 import com.medflow.blogservice.dto.RepostRequestDTO;
 import com.medflow.blogservice.dto.RepostResponseDTO;
+import com.medflow.blogservice.entity.enums.ReactionType;
 import com.medflow.blogservice.service.InteractionService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -14,7 +15,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
-@RequestMapping("/api")
+@RequestMapping("/api/v1")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class InteractionController {
@@ -35,7 +36,8 @@ public class InteractionController {
             @PathVariable Long blogId,
             @RequestBody ReactionRequestDTO dto,
             @RequestHeader("X-User-Id") String userId) {
-        return ResponseEntity.ok(interactionService.addOrUpdateReaction(blogId, userId, dto.getType()));
+        ReactionType type = ReactionType.valueOf(dto.getType().toUpperCase());
+        return ResponseEntity.ok(interactionService.addOrUpdateReaction(blogId, userId, type));
     }
 
     @DeleteMapping("/blogs/{blogId}/reactions")

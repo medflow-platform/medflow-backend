@@ -7,10 +7,10 @@ import lombok.NoArgsConstructor;
 import java.util.Map;
 
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
+@AllArgsConstructor
 public class ReactionSummaryDTO {
     private Map<String, Long> counts;
     private String userReaction;
-    private long totalCount;
+    private long total;
 }

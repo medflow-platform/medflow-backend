@@ -1,5 +1,7 @@
 package com.medflow.blogservice.service.impl;
 
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.medflow.blogservice.dto.BlogRequestDTO;
 import com.medflow.blogservice.dto.BlogResponseDTO;
 import com.medflow.blogservice.entity.Blog;
@@ -9,6 +11,8 @@ import com.medflow.blogservice.repository.BlogRepository;
 import com.medflow.blogservice.service.BlogService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.Collections;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -17,6 +21,7 @@ import java.util.stream.Collectors;
 public class BlogServiceImpl implements BlogService {
 
     private final BlogRepository blogRepository;
+    private final ObjectMapper objectMapper = new ObjectMapper();
 
     @Override
     public BlogResponseDTO createBlog(BlogRequestDTO request) {
@@ -28,6 +33,10 @@ public class BlogServiceImpl implements BlogService {
                 .authorName(request.getAuthorName())
                 .category(request.getCategory())
                 .coverImageUrl(request.getCoverImageUrl())
+                .imageUrls(toJson(request.getImageUrls()))
+                .videoUrls(toJson(request.getVideoUrls()))
+                .attachmentUrls(toJson(request.getAttachmentUrls()))
+                .referenceLinks(toJson(request.getReferenceLinks()))
                 .status(request.getStatus() != null ? request.getStatus() : BlogStatus.DRAFT)
                 .build();
         return toDTO(blogRepository.save(blog));
@@ -72,6 +81,10 @@ public class BlogServiceImpl implements BlogService {
         blog.setSummary(request.getSummary());
         blog.setCategory(request.getCategory());
         blog.setCoverImageUrl(request.getCoverImageUrl());
+        blog.setImageUrls(toJson(request.getImageUrls()));
+        blog.setVideoUrls(toJson(request.getVideoUrls()));
+        blog.setAttachmentUrls(toJson(request.getAttachmentUrls()));
+        blog.setReferenceLinks(toJson(request.getReferenceLinks()));
         if (request.getStatus() != null) blog.setStatus(request.getStatus());
         return toDTO(blogRepository.save(blog));
     }
@@ -82,16 +95,38 @@ public class BlogServiceImpl implements BlogService {
         blogRepository.deleteById(id);
     }
 
-    private BlogResponseDTO toDTO(Blog blog) {
-        return BlogResponseDTO.builder()
-                .id(blog.getId()).title(blog.getTitle())
-                .content(blog.getContent()).summary(blog.getSummary())
-                .authorId(blog.getAuthorId()).authorName(blog.getAuthorName())
-                .category(blog.getCategory()).coverImageUrl(blog.getCoverImageUrl())
-                .status(blog.getStatus()).createdAt(blog.getCreatedAt())
-                .updatedAt(blog.getUpdatedAt()).viewCount(blog.getViewCount())
-                .build();
+    // ── Helpers ──────────────────────────────────────
+
+    private String toJson(List<String> list) {
+        if (list == null || list.isEmpty()) return null;
+        try { return objectMapper.writeValueAsString(list); }
+        catch (Exception e) { return null; }
     }
 
-        
+    private List<String> fromJson(String json) {
+        if (json == null || json.isBlank()) return Collections.emptyList();
+        try { return objectMapper.readValue(json, new TypeReference<List<String>>() {}); }
+        catch (Exception e) { return Collections.emptyList(); }
+    }
+
+    private BlogResponseDTO toDTO(Blog blog) {
+        return BlogResponseDTO.builder()
+                .id(blog.getId())
+                .title(blog.getTitle())
+                .content(blog.getContent())
+                .summary(blog.getSummary())
+                .authorId(blog.getAuthorId())
+                .authorName(blog.getAuthorName())
+                .category(blog.getCategory())
+                .coverImageUrl(blog.getCoverImageUrl())
+                .imageUrls(fromJson(blog.getImageUrls()))
+                .videoUrls(fromJson(blog.getVideoUrls()))
+                .attachmentUrls(fromJson(blog.getAttachmentUrls()))
+                .referenceLinks(fromJson(blog.getReferenceLinks()))
+                .status(blog.getStatus())
+                .createdAt(blog.getCreatedAt())
+                .updatedAt(blog.getUpdatedAt())
+                .viewCount(blog.getViewCount())
+                .build();
+    }
 }
