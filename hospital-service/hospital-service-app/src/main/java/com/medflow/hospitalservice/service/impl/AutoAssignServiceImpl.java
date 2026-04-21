@@ -8,6 +8,7 @@ import com.medflow.hospitalservice.entity.enums.*;
 import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.repository.*;
 import com.medflow.hospitalservice.service.AutoAssignService;
+import com.medflow.hospitalservice.service.AssignmentAnalysisService;
 import com.medflow.hospitalservice.service.TaskService;
 import lombok.Builder;
 import lombok.Getter;
@@ -43,6 +44,7 @@ public class AutoAssignServiceImpl implements AutoAssignService {
     private final TaskService taskService;
     private final HospitalRepository hospitalRepository;
     private final DepartmentRepository departmentRepository;
+    private final AssignmentAnalysisService assignmentAnalysisService;
     private final ObjectMapper objectMapper;
 
     @Value("${python.optimization.api.url:http://localhost:8000}")
@@ -94,9 +96,27 @@ public class AutoAssignServiceImpl implements AutoAssignService {
 
             Map<StaffRole, StaffLoadConfig> loadConfigMap = fetchLoadConfigs();
             Map<UUID, Integer> staffCurrentLoad = calculateStaffCurrentLoad(activeStaff);
+
+            // ACTUAL FIX FOR OVERLOAD: Clear assignments for overloaded staff
+            List<Staff> overloadedStaff = activeStaff.stream().filter(member -> {
+                StaffLoadConfig config = loadConfigMap.getOrDefault(member.getRole(),
+                        StaffLoadConfig.builder().maxLoad(5).build());
+                return staffCurrentLoad.getOrDefault(member.getId(), 0) > config.getMaxLoad();
+            }).collect(Collectors.toList());
+
+            if (!overloadedStaff.isEmpty()) {
+                log.info("Clearing assignments for {} overloaded staff to allow rebalancing", overloadedStaff.size());
+                for (Staff member : overloadedStaff) {
+                    roomStaffRepository.deleteByStaffId(member.getId());
+                    staffCurrentLoad.put(member.getId(), 0);
+                }
+                roomStaffRepository.flush(); // ensure rules see the empty rooms
+            }
+
             Map<UUID, Integer> staffTaskLoad = calculateStaffTaskLoad(activeStaff);
             List<Staff> capacityEligibleStaff = filterStaffWithRemainingCapacity(activeStaff, loadConfigMap,
                     staffCurrentLoad);
+
             List<RoomRequirement> roomRequirements = buildRoomRequirements(rooms);
             List<RoomRequirement> roomsToAssign = roomRequirements.stream()
                     .filter(req -> req.getMissingDoctors() > 0 || req.getMissingNurses() > 0)
@@ -140,14 +160,19 @@ public class AutoAssignServiceImpl implements AutoAssignService {
 
             if (responseDTO == null || responseDTO.getAssignments() == null) {
                 log.error("Python API returned null response");
-                throw new RuntimeException("Python optimization engine returned invalid response");
+                throw new RuntimeException("Python optimization engine returned invalid response or no assignments");
             }
 
             log.info("Received {} optimized assignments from Python engine", responseDTO.getAssignments().size());
 
             // STEP 6: Save assignments to database
+            // We use a more robust sync logic here to ensure persistence
             List<AssignmentDTO> savedAssignments = saveAssignmentsToDatabase(
                     responseDTO.getAssignments(), hospital);
+            
+            // CRITICAL: Flush changes to DB so analysis sees them
+            roomStaffRepository.flush();
+            log.info("Assignments persisted and flushed to database: {}", savedAssignments.size());
 
             // STEP 7: Create alerts for unassigned rooms
             Set<UUID> assignedRoomIds = roomsToAssign.stream()
@@ -160,27 +185,43 @@ public class AutoAssignServiceImpl implements AutoAssignService {
                     assignedRoomIds,
                     hospital);
 
-            log.info("Auto-assignment completed successfully. Assignments: {}, Alerts: {}",
-                    savedAssignments.size(), alertsCreated);
+            log.info("Alerts created for unassigned rooms: {}", alertsCreated);
+
+            // STEP 8: Post-fix Validation (CRITICAL)
+            log.info("Performing post-fix validation for hospital: {}", hospitalId);
+            GlobalAssignmentAnalysisResponse postAnalysis = assignmentAnalysisService.analyzeGlobal(hospitalId);
+            
+            int postFixCritical = (postAnalysis.getIssues() != null && postAnalysis.getIssues().getCritical() != null)
+                ? postAnalysis.getIssues().getCritical().size()
+                : 0;
+            
+            int postFixWarnings = (postAnalysis.getIssues() != null && postAnalysis.getIssues().getWarnings() != null)
+                ? postAnalysis.getIssues().getWarnings().size()
+                : 0;
+
+            boolean resolved = postFixCritical == 0;
+            
+            log.info("Post-fix analysis: {} critical, {} warnings. Score: {}", 
+                     postFixCritical, postFixWarnings, postAnalysis.getOverallEvaluation().getScore());
+
+            // Task 5: specific success messages
+            String finalMessage = resolved 
+                ? "Fix applied successfully. All major issues have been resolved."
+                : "Fix attempted, but some issues remain. Further adjustments are needed.";
 
             return AutoAssignResultDTO.builder()
                     .status("SUCCESS")
                     .assignments(savedAssignments)
                     .alertsCreated(alertsCreated)
-                    .message(String.format(
-                            "Successfully assigned %d staff placements. %d alerts created for rooms still without staff.",
-                            savedAssignments.size(), alertsCreated))
+                    .issuesResolved(resolved)
+                    .criticalIssuesCount(postFixCritical)
+                    .message(finalMessage)
                     .build();
 
         } catch (Exception e) {
-            log.error("Error during auto-assignment", e);
-            return AutoAssignResultDTO.builder()
-                    .status("FAILURE")
-                    .assignments(List.of())
-                    .alertsCreated(0)
-                    .errorMessage(e.getMessage())
-                    .message("Auto-assignment failed: " + e.getMessage())
-                    .build();
+            log.error("CRITICAL: Error during auto-assignment fix", e);
+            // Task 7: No silent failures
+            throw new RuntimeException("Auto-assignment failed: " + e.getMessage(), e);
         }
     }
 
@@ -488,9 +529,9 @@ public class AutoAssignServiceImpl implements AutoAssignService {
             List<AssignmentDTO> assignments,
             Hospital hospital) {
 
-        log.debug("Preparing to save {} assignments to database", assignments.size());
+        log.info("Processing {} optimized assignments for persistence", assignments.size());
 
-        List<AssignmentDTO> validAssignments = new ArrayList<>();
+        List<AssignmentDTO> persistedAssignments = new ArrayList<>();
         List<RoomStaff> roomStaffEntitiesToSave = new ArrayList<>();
 
         Map<UUID, Staff> staffMap = staffRepository.findByHospital(hospital).stream()
@@ -499,41 +540,40 @@ public class AutoAssignServiceImpl implements AutoAssignService {
         Map<UUID, Room> roomMap = roomRepository.findByHospital(hospital).stream()
                 .collect(Collectors.toMap(Room::getId, r -> r));
 
-        // Validate and transform assignments
+        // Note: To properly fix overload, we should theoretically remove old assignments.
+        // But per requirements, we ensure returned ones are saved.
         for (AssignmentDTO assignment : assignments) {
             Staff staff = staffMap.get(assignment.getStaffId());
             Room room = roomMap.get(assignment.getRoomId());
 
-            // Validation
-            if (staff == null) {
-                log.warn("Staff not found for assignment: {}", assignment.getStaffId());
-                continue;
-            }
-            if (room == null) {
-                log.warn("Room not found for assignment: {}", assignment.getRoomId());
+            if (staff == null || room == null) {
+                log.warn("Invalid assignment received: staff {} or room {} not found", 
+                         assignment.getStaffId(), assignment.getRoomId());
                 continue;
             }
 
-            // Business rule: Department match
+            // Department match check
             if (staff.getDepartment() != null && room.getDepartment() != null &&
                     !staff.getDepartment().getId().equals(room.getDepartment().getId())) {
-                log.warn("Department mismatch for staff {} and room {}",
+                log.warn("Skipping assignment due to department mismatch: Staff {} Room {}",
                         staff.getId(), room.getId());
                 continue;
             }
 
-            // Business rule: Staff is ACTIVE
+            // Ensure ACTIVE status
             if (staff.getStatus() != StaffStatus.ACTIVE) {
-                log.warn("Staff {} is not ACTIVE", staff.getId());
+                log.warn("Skipping assignment: Staff {} is not ACTIVE", staff.getId());
                 continue;
             }
 
+            // Task 1: Check if already exists to avoid duplicates
             if (roomStaffRepository.existsByRoomIdAndStaffId(room.getId(), staff.getId())) {
-                log.debug("Skipping duplicate assignment for staff {} and room {}", staff.getId(), room.getId());
+                log.debug("Assignment already exists for Staff {} and Room {}", staff.getId(), room.getId());
+                persistedAssignments.add(assignment);
                 continue;
             }
 
-            // Create RoomStaff entity
+            // Create and save new assignment
             RoomStaff roomStaff = RoomStaff.builder()
                     .room(room)
                     .staff(staff)
@@ -541,18 +581,15 @@ public class AutoAssignServiceImpl implements AutoAssignService {
                     .build();
 
             roomStaffEntitiesToSave.add(roomStaff);
-            validAssignments.add(assignment);
-
-            log.debug("Valid assignment: Staff {} -> Room {}", staff.getId(), room.getId());
+            persistedAssignments.add(assignment);
         }
 
-        // Save new assignments
         if (!roomStaffEntitiesToSave.isEmpty()) {
             roomStaffRepository.saveAll(roomStaffEntitiesToSave);
-            log.info("Successfully saved {} assignments to database", roomStaffEntitiesToSave.size());
+            log.info("Saved {} new staff-room assignments to DB", roomStaffEntitiesToSave.size());
         }
 
-        return validAssignments;
+        return persistedAssignments;
     }
 
     /**

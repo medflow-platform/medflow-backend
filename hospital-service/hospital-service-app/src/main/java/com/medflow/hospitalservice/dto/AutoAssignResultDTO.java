@@ -40,4 +40,14 @@ public class AutoAssignResultDTO {
      * Message describing the result
      */
     private String message;
+
+    /**
+     * Whether all critical issues were resolved after the fix
+     */
+    private boolean issuesResolved;
+
+    /**
+     * Number of remaining critical issues after the fix
+     */
+    private int criticalIssuesCount;
 }
