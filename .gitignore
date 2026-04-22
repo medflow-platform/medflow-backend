@@ -33,6 +33,7 @@ target/
 
 ### .env ###
 **/.env
+<<<<<<< HEAD
 hospital-service/hospital-service-app/.env
 
 ### Python ###
@@ -49,6 +50,14 @@ buildlog.txt
 compile_errors.txt
 compile_out.txt
 error_log.txt
+=======
+**/.env.local
+**/.env.*.local
+**/.env.grok
+**/secrets.properties
+**/application-local.properties
+**/application-secrets.properties
+>>>>>>> origin/dmr
 
 ### OS ###
 .DS_Store

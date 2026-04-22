@@ -3,6 +3,7 @@ package com.medflow.dmrservice.controller;
 import com.medflow.dmrservice.dto.*;
 import com.medflow.dmrservice.service.FileStorageService;
 import com.medflow.dmrservice.service.DmrService;
+import com.medflow.dmrservice.service.InternalSoapDraftService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -23,6 +24,18 @@ public class DmrController {
 
     private final DmrService dmrService;
     private final FileStorageService fileStorageService;
+    private final InternalSoapDraftService internalSoapDraftService;
+
+    @PostMapping("/internal/ai/soap-draft")
+    public ResponseEntity<InternalSoapDraftResponse> generateSoapDraft(@RequestBody InternalSoapDraftRequest request) {
+        boolean debugMode = request == null || request.getDebugMode() == null || Boolean.TRUE.equals(request.getDebugMode());
+        InternalSoapDraftResponse response = internalSoapDraftService.generateSoapDraft(
+                request != null ? request.getTranscript() : null,
+                request != null ? request.getContextNotes() : null,
+                debugMode
+        );
+        return ResponseEntity.ok(response);
+    }
 
     @PostMapping("/medicines")
     public ResponseEntity<Map<String, UUID>> createMedicine(@Valid @RequestBody CreateMedicineRequest request) {
@@ -109,6 +122,46 @@ public class DmrController {
     ) {
         dmrService.deleteConsultation(consultationId, doctorId);
         return ResponseEntity.noContent().build();
+    }
+
+    @PostMapping("/consultations/{consultationId}/online/start")
+    public ResponseEntity<OnlineConsultationStateResponse> startOnlineConsultation(
+            @PathVariable UUID consultationId,
+            @Valid @RequestBody StartOnlineConsultationRequest request
+    ) {
+        return ResponseEntity.ok(dmrService.startOnlineConsultation(consultationId, request));
+    }
+
+    @PostMapping("/consultations/{consultationId}/online/join")
+    public ResponseEntity<OnlineConsultationStateResponse> joinOnlineConsultation(
+            @PathVariable UUID consultationId,
+            @Valid @RequestBody JoinOnlineConsultationRequest request
+    ) {
+        return ResponseEntity.ok(dmrService.joinOnlineConsultation(consultationId, request));
+    }
+
+    @PostMapping("/consultations/{consultationId}/online/zoom/signature")
+    public ResponseEntity<ZoomMeetingSignatureResponse> createZoomMeetingSignature(
+            @PathVariable UUID consultationId,
+            @Valid @RequestBody CreateZoomMeetingSignatureRequest request
+    ) {
+        return ResponseEntity.ok(dmrService.createZoomMeetingSignature(consultationId, request));
+    }
+
+    @PostMapping("/consultations/{consultationId}/online/transcript")
+    public ResponseEntity<OnlineConsultationStateResponse> appendOnlineConsultationTranscript(
+            @PathVariable UUID consultationId,
+            @Valid @RequestBody AppendConsultationTranscriptRequest request
+    ) {
+        return ResponseEntity.ok(dmrService.appendOnlineConsultationTranscript(consultationId, request));
+    }
+
+    @PostMapping("/consultations/{consultationId}/online/end")
+    public ResponseEntity<OnlineConsultationStateResponse> endOnlineConsultation(
+            @PathVariable UUID consultationId,
+            @Valid @RequestBody EndOnlineConsultationRequest request
+    ) {
+        return ResponseEntity.ok(dmrService.endOnlineConsultation(consultationId, request));
     }
 
     @PostMapping("/medical-cases/{medicalCaseId}/lab-requests")

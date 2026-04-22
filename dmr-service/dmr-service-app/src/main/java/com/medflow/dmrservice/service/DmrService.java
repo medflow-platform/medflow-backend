@@ -20,6 +20,11 @@ public interface DmrService {
     UUID createConsultation(UUID medicalCaseId, CreateConsultationRequest request);
     UUID updateConsultation(UUID consultationId, UpdateConsultationRequest request);
     void deleteConsultation(UUID consultationId, UUID doctorId);
+    OnlineConsultationStateResponse startOnlineConsultation(UUID consultationId, StartOnlineConsultationRequest request);
+    OnlineConsultationStateResponse joinOnlineConsultation(UUID consultationId, JoinOnlineConsultationRequest request);
+    ZoomMeetingSignatureResponse createZoomMeetingSignature(UUID consultationId, CreateZoomMeetingSignatureRequest request);
+    OnlineConsultationStateResponse appendOnlineConsultationTranscript(UUID consultationId, AppendConsultationTranscriptRequest request);
+    OnlineConsultationStateResponse endOnlineConsultation(UUID consultationId, EndOnlineConsultationRequest request);
     UUID createLabRequest(UUID medicalCaseId, CreateLabRequestRequest request);
     UUID updateLabRequest(UUID labRequestId, UpdateLabRequestRequest request);
     UUID assignLabToRequest(UUID labRequestId, AssignLabRequestRequest request);

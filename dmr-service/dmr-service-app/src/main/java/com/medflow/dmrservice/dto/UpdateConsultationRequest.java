@@ -15,4 +15,6 @@ public class UpdateConsultationRequest {
     private LocalDateTime consultationDate;
 
     private String notes;
+
+    private Boolean onlineConsultation;
 }
