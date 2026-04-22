@@ -42,6 +42,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 import java.util.Comparator;
 import java.util.stream.Collectors;
@@ -196,15 +197,14 @@ public class StaffServiceImpl implements StaffService {
                 .sorted(Comparator.comparing(r -> r.getRoomNumber() == null ? "" : r.getRoomNumber()))
                 .collect(Collectors.toList());
 
-        long distinctDepartments = roomResponses.stream()
-                .map(StaffAssignedRoomResponse::getDepartmentId)
-                .filter(departmentId -> departmentId != null)
-                .collect(Collectors.toCollection(LinkedHashSet::new))
-                .size();
+        Set<String> departments = roomResponses.stream()
+                .map(StaffAssignedRoomResponse::getDepartmentName)
+                .filter(name -> name != null && !name.isBlank())
+                .collect(Collectors.toCollection(LinkedHashSet::new));
 
         String summary = "Assigned to " + roomResponses.size() + " room(s)";
-        if (distinctDepartments > 0) {
-            summary += " across " + distinctDepartments + " department(s)";
+        if (!departments.isEmpty()) {
+            summary += " in " + String.join(", ", departments);
         }
         summary += ".";
 

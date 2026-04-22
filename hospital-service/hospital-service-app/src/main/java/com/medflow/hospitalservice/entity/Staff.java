@@ -27,6 +27,9 @@ public class Staff extends BaseEntity {
     @Column(nullable = false)
     private UUID userId; // 🔗 external (User Service)
 
+    @Column(unique = true)
+    private String email;
+
     private String firstName;
 
     private String lastName;

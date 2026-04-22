@@ -19,8 +19,6 @@ public class GlobalAssignmentScoreBreakdown {
 
     private int capacityDeduction;
 
-    private int departmentDeduction;
-
     private int balanceDeduction;
 
     private int totalDeductions;

@@ -69,6 +69,16 @@ Stop-ProcessListeningOnPort -port $serverPort
 
 Write-Host "Starting hospital-service..."
 & $mvnCommand spring-boot:run
-if ($LASTEXITCODE -ne 0) {
-  throw "Run step failed with exit code $LASTEXITCODE"
+$runExitCode = $LASTEXITCODE
+if ($runExitCode -eq 0) {
+  return
 }
+
+# spring-boot:run commonly returns -1 when the process is terminated externally
+# (for example Ctrl+C in the same console or tooling timeout/termination).
+if ($runExitCode -eq -1) {
+  Write-Warning "spring-boot:run exited with code -1 (terminated). Treating this as normal shutdown."
+  return
+}
+
+throw "Run step failed with exit code $runExitCode"

@@ -39,6 +39,11 @@ public class HospitalController {
         return hospitalService.getById(hospitalId);
     }
 
+    private boolean isAppAdmin() {
+        String systemRole = jwtClaimsExtractor.getSystemRole();
+        return systemRole != null && "ADMIN".equalsIgnoreCase(systemRole);
+    }
+
     @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
     @PostMapping("/me")
     public ResponseEntity<HospitalResponse> createMe(@RequestBody(required = false) HospitalProvisionRequest request) {
@@ -56,9 +61,16 @@ public class HospitalController {
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 
-    @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
+    @PreAuthorize("hasAnyRole('ADMIN','STAFF_ADMIN','HOSPITAL')")
     @GetMapping
     public ResponseEntity<List<HospitalResponse>> getAll() {
+        if (isAppAdmin()) {
+            List<HospitalResponse> responses = hospitalService.getAll().stream()
+                    .map(HospitalMapper::toResponse)
+                    .collect(Collectors.toList());
+            return ResponseEntity.ok(responses);
+        }
+
         HospitalResponse response = HospitalMapper.toResponse(getAuthenticatedHospital());
         return ResponseEntity.ok(List.of(response));
     }
