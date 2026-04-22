@@ -35,6 +35,21 @@ target/
 **/.env
 hospital-service/hospital-service-app/.env
 
+### Python ###
+**/__pycache__/
+*.pyc
+venv/
+
+### Uploads ###
+**/uploads/
+
+### Build/debug logs ###
+build_output.txt
+buildlog.txt
+compile_errors.txt
+compile_out.txt
+error_log.txt
+
 ### OS ###
 .DS_Store
 Thumbs.db

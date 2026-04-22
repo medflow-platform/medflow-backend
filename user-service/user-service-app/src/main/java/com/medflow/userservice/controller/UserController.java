@@ -1,3 +1,4 @@
+
 package com.medflow.userservice.controller;
 
 import com.medflow.userservice.dto.BaseUserRequest;
@@ -37,6 +38,11 @@ public class UserController {
     private final UserService userService;
     private final PatientAccessCodeService patientAccessCodeService;
     private final UserRepository userRepository;
+
+    @GetMapping("/specialties")
+    public ResponseEntity<List<String>> getSpecialties() {
+        return ResponseEntity.ok(userService.getAllUniqueSpecializations());
+    }
 
     @GetMapping(params = "role")
     public ResponseEntity<List<DoctorUserResponse>> getUsersByRole(
@@ -107,9 +113,13 @@ public class UserController {
     }
 
     @GetMapping("/doctors")
-    public ResponseEntity<List<DoctorUserResponse>> getDoctors() {
+    public ResponseEntity<List<DoctorUserResponse>> getDoctors(@RequestParam(required = false) String specialty) {
         log.debug("Received request to list all doctors");
-        return ResponseEntity.ok(userService.getAllDoctorProfiles());
+        if (specialty != null && !specialty.isBlank()) {
+            return ResponseEntity.ok(userService.getDoctorsBySpecialty(specialty));
+        } else {
+            return ResponseEntity.ok(userService.getAllDoctorProfiles());
+        }
     }
 
     @GetMapping("/laboratories")

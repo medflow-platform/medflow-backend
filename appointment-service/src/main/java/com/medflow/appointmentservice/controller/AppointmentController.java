@@ -4,6 +4,7 @@ import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.medflow.appointmentservice.dto.AppointmentDTO;
 import com.medflow.appointmentservice.entity.Appointment;
+import com.medflow.appointmentservice.entity.VisitType;
 import com.medflow.appointmentservice.mapper.AppointmentMapper;
 import com.medflow.appointmentservice.service.AppointmentService;
 import com.medflow.appointmentservice.service.UserProfileLookupService;
@@ -15,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -42,9 +44,15 @@ public class AppointmentController {
 
     public static class PostponeRequest {
         private LocalDateTime newScheduledAt;
+        private String reason;
+        private String updatedAiSummary;
 
         public LocalDateTime getNewScheduledAt() { return newScheduledAt; }
         public void setNewScheduledAt(LocalDateTime newScheduledAt) { this.newScheduledAt = newScheduledAt; }
+        public String getReason() { return reason; }
+        public void setReason(String reason) { this.reason = reason; }
+        public String getUpdatedAiSummary() { return updatedAiSummary; }
+        public void setUpdatedAiSummary(String updatedAiSummary) { this.updatedAiSummary = updatedAiSummary; }
     }
 
     public static class StatusUpdateRequest {
@@ -129,9 +137,13 @@ public class AppointmentController {
             );
         }
 
-        Appointment created = appointmentService.createAppointment(appointment, createdByRole);
-        AppointmentDTO dto = AppointmentMapper.toDTO(created);
-        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+        try {
+            Appointment created = appointmentService.createAppointment(appointment, createdByRole);
+            AppointmentDTO dto = AppointmentMapper.toDTO(created, parseUuid(userIdHeader));
+            return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage());
+        }
     }
 
     private UUID parseUuid(String raw) {
@@ -150,9 +162,11 @@ public class AppointmentController {
      * Returns a list of appointments with HTTP 200.
      */
     @GetMapping
-    public ResponseEntity<List<AppointmentDTO>> getAllAppointments() {
+    public ResponseEntity<List<AppointmentDTO>> getAllAppointments(
+            @RequestHeader(value = "X-User-Id", required = false) String userIdHeader) {
         List<Appointment> appointments = appointmentService.getAllAppointments();
-        List<AppointmentDTO> dtos = AppointmentMapper.toDTOList(appointments);
+        UUID currentPatientId = parseUuid(userIdHeader);
+        List<AppointmentDTO> dtos = AppointmentMapper.toDTOList(appointments, currentPatientId);
         return ResponseEntity.ok(dtos);
     }
 
@@ -161,14 +175,60 @@ public class AppointmentController {
      * Returns HTTP 200 if found, HTTP 404 if not.
      */
     @GetMapping("/{appointmentId}")
-    public ResponseEntity<AppointmentDTO> getAppointmentById(@PathVariable Long appointmentId) {
+    public ResponseEntity<AppointmentDTO> getAppointmentById(
+            @PathVariable Long appointmentId,
+            @RequestHeader(value = "X-User-Id", required = false) String userIdHeader) {
         Optional<Appointment> appointment = appointmentService.getAppointmentById(appointmentId);
         if (appointment.isPresent()) {
-            AppointmentDTO dto = AppointmentMapper.toDTO(appointment.get());
+            AppointmentDTO dto = AppointmentMapper.toDTO(appointment.get(), parseUuid(userIdHeader));
             return ResponseEntity.ok(dto);
         } else {
             return ResponseEntity.notFound().build();
         }
+    }
+
+    @GetMapping("/{appointmentId}/telemed/join")
+    public ResponseEntity<Map<String, String>> joinTelemedAppointment(
+            @PathVariable Long appointmentId,
+            @RequestHeader(value = "X-User-Id", required = false) String userIdHeader) {
+        UUID requesterId = parseUuid(userIdHeader);
+        if (requesterId == null) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Patient authentication is required");
+        }
+
+        Appointment appointment = appointmentService.getAppointmentById(appointmentId)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found"));
+
+        if (appointment.getIdPatient() == null || !requesterId.equals(appointment.getIdPatient())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "You are not authorized to join this appointment");
+        }
+
+        if (appointment.getVisitType() != VisitType.TELEMEDICINE) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "This appointment is not a telemedicine visit");
+        }
+
+        if (appointment.getStatus() == null || !"SCHEDULED".equalsIgnoreCase(appointment.getStatus())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Appointment is not in SCHEDULED state");
+        }
+
+        if (appointment.getMeetingUrl() == null || appointment.getMeetingUrl().isBlank()) {
+            appointment = appointmentService.ensureTelemedicineMeetingLinkForAcceptedAppointment(appointmentId)
+                    .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Appointment not found"));
+        }
+
+        if (appointment.getMeetingUrl() == null || appointment.getMeetingUrl().isBlank()) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Meeting link is not configured for this appointment");
+        }
+
+        LocalDateTime now = LocalDateTime.now();
+        LocalDateTime joinStart = AppointmentMapper.computeJoinAvailableAt(appointment);
+        LocalDateTime joinDeadline = AppointmentMapper.computeJoinDeadline(appointment);
+
+        if (joinStart == null || joinDeadline == null || now.isBefore(joinStart) || now.isAfter(joinDeadline)) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Join window is not currently open");
+        }
+
+        return ResponseEntity.ok(Map.of("joinUrl", appointment.getMeetingUrl()));
     }
 
     /**
@@ -242,7 +302,8 @@ public class AppointmentController {
      */
     @PatchMapping("/{appointmentId}/patient-postpone")
     public ResponseEntity<AppointmentDTO> requestPatientPostponeAppointment(@PathVariable Long appointmentId, @RequestBody PostponeRequest request) {
-        Optional<Appointment> updated = appointmentService.requestPatientPostponeAppointment(appointmentId, request.getNewScheduledAt());
+        Optional<Appointment> updated = appointmentService.requestPatientPostponeAppointment(
+                appointmentId, request.getNewScheduledAt(), request.getReason(), request.getUpdatedAiSummary());
         if (updated.isPresent()) {
             AppointmentDTO dto = AppointmentMapper.toDTO(updated.get());
             return ResponseEntity.ok(dto);
@@ -291,9 +352,13 @@ public class AppointmentController {
      */
     @PostMapping("/{appointmentId}/doctor-accept-request")
     public ResponseEntity<AppointmentDTO> acceptInitialRequestByDoctor(@PathVariable Long appointmentId) {
-        Optional<Appointment> updated = appointmentService.respondToInitialRequestByDoctor(appointmentId, true);
-        if (updated.isPresent()) {
-            return ResponseEntity.ok(AppointmentMapper.toDTO(updated.get()));
+        try {
+            Optional<Appointment> updated = appointmentService.respondToInitialRequestByDoctor(appointmentId, true);
+            if (updated.isPresent()) {
+                return ResponseEntity.ok(AppointmentMapper.toDTO(updated.get()));
+            }
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage());
         }
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No pending initial appointment request found for this appointment");
     }
@@ -350,10 +415,14 @@ public class AppointmentController {
      */
     @PostMapping("/{appointmentId}/patient-confirm")
     public ResponseEntity<AppointmentDTO> confirmAppointmentByPatient(@PathVariable Long appointmentId) {
-        Optional<Appointment> updated = appointmentService.respondToPatientRequest(appointmentId, true);
-        if (updated.isPresent()) {
-            AppointmentDTO dto = AppointmentMapper.toDTO(updated.get());
-            return ResponseEntity.ok(dto);
+        try {
+            Optional<Appointment> updated = appointmentService.respondToPatientRequest(appointmentId, true);
+            if (updated.isPresent()) {
+                AppointmentDTO dto = AppointmentMapper.toDTO(updated.get());
+                return ResponseEntity.ok(dto);
+            }
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage());
         }
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No pending doctor-created appointment found for this ID");
     }
@@ -371,5 +440,31 @@ public class AppointmentController {
             return ResponseEntity.ok(dto);
         }
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No pending doctor-created appointment found for this ID");
+    }
+
+    /**
+     * Patient rejects a doctor postpone request.
+     * The pending scheduled time is cleared and appointment keeps its current confirmed schedule.
+     */
+    @PostMapping("/{appointmentId}/reject-postpone/patient")
+    public ResponseEntity<AppointmentDTO> rejectDoctorPostponeByPatient(@PathVariable Long appointmentId) {
+        Optional<Appointment> updated = appointmentService.rejectDoctorPostponeByPatient(appointmentId);
+        if (updated.isPresent()) {
+            return ResponseEntity.ok(AppointmentMapper.toDTO(updated.get()));
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No pending doctor postpone request found for this appointment");
+    }
+
+    /**
+     * Patient rejects a doctor cancellation request.
+     * The pending cancellation is cleared and appointment remains active.
+     */
+    @PostMapping("/{appointmentId}/reject-cancel/patient")
+    public ResponseEntity<AppointmentDTO> rejectDoctorCancellationByPatient(@PathVariable Long appointmentId) {
+        Optional<Appointment> updated = appointmentService.rejectDoctorCancellationByPatient(appointmentId);
+        if (updated.isPresent()) {
+            return ResponseEntity.ok(AppointmentMapper.toDTO(updated.get()));
+        }
+        throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No pending doctor cancellation request found for this appointment");
     }
 }

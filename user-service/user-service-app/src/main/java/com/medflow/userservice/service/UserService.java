@@ -1,4 +1,5 @@
-package com.medflow.userservice.service;
+
+    package com.medflow.userservice.service;
 
 import com.medflow.userservice.dto.*;
 import com.medflow.userservice.entity.*;
@@ -30,6 +31,10 @@ public class UserService {
     private static final String STAFF_PASSWORD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$%";
     private static final int GENERATED_PASSWORD_LENGTH = 12;
     private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+
+    public List<String> getAllUniqueSpecializations() {
+        return userRepository.findAllUniqueSpecializations();
+    }
 
     @Transactional
     public CreateStaffAccountResponse createStaffAccount(CreateStaffAccountRequest request) {
@@ -101,6 +106,14 @@ public class UserService {
                 .filter(user -> user.getDoctorProfile() != null)
                 .map(this::toDoctorUserResponse)
                 .toList();
+    }
+
+    public List<DoctorUserResponse> getDoctorsBySpecialty(String specialty) {
+        List<User> users = userRepository.findByRoleAndSpecialty(Role.DOCTOR, specialty);
+        return users.stream()
+            .filter(user -> user.getDoctorProfile() != null)
+            .map(this::toDoctorUserResponse)
+            .toList();
     }
 
     public BaseUserResponse getPatientProfile(UUID id) {
