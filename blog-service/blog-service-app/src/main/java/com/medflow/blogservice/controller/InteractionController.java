@@ -12,7 +12,9 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1")
@@ -89,6 +91,16 @@ public class InteractionController {
         return ResponseEntity.noContent().build();
     }
 
+    @GetMapping("/blogs/{blogId}/repost/status")
+    public ResponseEntity<Map<String, Object>> getRepostStatus(
+            @PathVariable Long blogId,
+            @RequestHeader(value = "X-User-Id", defaultValue = "") String patientId) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("reposted", interactionService.isReposted(blogId, patientId));
+        response.put("count",    interactionService.countReposts(blogId));
+        return ResponseEntity.ok(response);
+    }
+
     @PatchMapping("/reposts/{repostId}/visibility")
     public ResponseEntity<RepostResponseDTO> updateVisibility(
             @PathVariable Long repostId,
@@ -96,7 +108,7 @@ public class InteractionController {
         return ResponseEntity.ok(interactionService.updateRepostVisibility(repostId, dto.getVisibility()));
     }
 
-    @GetMapping("/patients/{patientId}/reposts")
+    @GetMapping("/reposts/patient/{patientId}")
     public ResponseEntity<List<RepostResponseDTO>> getPatientReposts(
             @PathVariable String patientId) {
         return ResponseEntity.ok(interactionService.getPatientReposts(patientId));

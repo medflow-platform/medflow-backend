@@ -27,4 +27,5 @@ public interface InteractionService {
     void removeRepost(Long blogId, String patientId);
     List<RepostResponseDTO> getPatientReposts(String patientId);
     boolean isReposted(Long blogId, String patientId);
+    long countReposts(Long blogId);
 }

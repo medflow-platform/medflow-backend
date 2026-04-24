@@ -8,4 +8,7 @@ public interface BlogRepostRepository extends JpaRepository<BlogRepost, Long> {
     List<BlogRepost> findByPatientId(String patientId);
     boolean existsByBlogIdAndPatientId(Long blogId, String patientId);
     void deleteByBlogIdAndPatientId(Long blogId, String patientId);
+    long countByBlogId(Long blogId);
 }
+
+

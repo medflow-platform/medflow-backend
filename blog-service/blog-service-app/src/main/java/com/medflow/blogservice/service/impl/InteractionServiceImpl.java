@@ -139,6 +139,11 @@ public class InteractionServiceImpl implements InteractionService {
         return repostRepo.existsByBlogIdAndPatientId(blogId, patientId);
     }
 
+    @Override
+    public long countReposts(Long blogId) {
+        return repostRepo.countByBlogId(blogId);
+    }
+
     // ── Helpers ────────────────────────────────────────────────────────────────
 
     private RepostResponseDTO mapRepost(BlogRepost r) {
@@ -148,14 +153,20 @@ public class InteractionServiceImpl implements InteractionService {
         dto.setPatientId(r.getPatientId());
         dto.setVisibility(r.getVisibility());
         dto.setRepostedAt(r.getRepostedAt());
+        dto.setBlogTitle("Untitled");
+        dto.setBlogSummary("");
+        dto.setBlogAuthorName("Unknown");
+        dto.setAuthorId(null);
 
         blogRepo.findById(r.getBlogId()).ifPresent(b -> {
-            dto.setBlogTitle(b.getTitle());
+            dto.setBlogTitle(b.getTitle() != null ? b.getTitle() : "Untitled");
             dto.setBlogSummary(
-                b.getContent() != null && b.getContent().length() > 150
+                b.getSummary() != null ? b.getSummary() :
+                (b.getContent() != null && b.getContent().length() > 150
                     ? b.getContent().substring(0, 150) + "..."
-                    : b.getContent()
+                    : b.getContent() != null ? b.getContent() : "")
             );
+            dto.setBlogAuthorName(b.getAuthorName() != null ? b.getAuthorName() : "Unknown");
             dto.setAuthorId(b.getAuthorId());
         });
 

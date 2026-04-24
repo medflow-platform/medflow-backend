@@ -19,4 +19,5 @@ public class RepostResponseDTO {
     private String blogTitle;
     private String blogSummary;
     private String authorId;
+    private String blogAuthorName;
 }
