@@ -11,23 +11,50 @@ import java.util.*;
 public class AiService {
 
     @Value("${gemini.api.key}")
-    private String apiKey;
+    private String geminiKey;
+
+    @Value("${openrouter.api.key}")
+    private String openRouterKey;
 
     private final RestTemplate restTemplate = new RestTemplate();
 
-    public String askGemini(String question) {
+    // 🎯 MAIN METHOD
+    public String askAI(String question) {
 
-        // 🔥 MODELS (ordre important)
+        // 🥇 1. Try Gemini first
+        String geminiResponse = callGemini(question);
+
+        if (geminiResponse != null) {
+            return geminiResponse;
+        }
+
+        System.out.println("⚠️ Gemini failed → switching to OpenRouter...");
+
+        // 🥈 2. Fallback OpenRouter
+        String openRouterResponse = callOpenRouter(question);
+
+        if (openRouterResponse != null) {
+            return openRouterResponse;
+        }
+
+        // ❌ LAST fallback
+        return "⚠️ AI is temporarily unavailable. Please try again later.";
+    }
+
+    // ============================
+    // 🔥 GEMINI
+    // ============================
+    private String callGemini(String question) {
+
         List<String> models = List.of(
-                "gemini-2.5-flash", // rapide mais instable
-                "gemini-2.0-flash"  // fallback stable
+                "gemini-2.5-flash",
+                "gemini-2.0-flash"
         );
 
         for (String model : models) {
-
             try {
                 String url = "https://generativelanguage.googleapis.com/v1beta/models/"
-                        + model + ":generateContent?key=" + apiKey;
+                        + model + ":generateContent?key=" + geminiKey;
 
                 Map<String, Object> body = Map.of(
                         "contents", List.of(
@@ -42,7 +69,8 @@ public class AiService {
                 HttpHeaders headers = new HttpHeaders();
                 headers.setContentType(MediaType.APPLICATION_JSON);
 
-                HttpEntity<Map<String, Object>> request = new HttpEntity<>(body, headers);
+                HttpEntity<Map<String, Object>> request =
+                        new HttpEntity<>(body, headers);
 
                 ResponseEntity<Map> response =
                         restTemplate.postForEntity(url, request, Map.class);
@@ -60,11 +88,54 @@ public class AiService {
                 return textPart.get("text").toString();
 
             } catch (Exception e) {
-                System.out.println("❌ Model failed: " + model);
+                System.out.println("❌ Gemini failed: " + model);
             }
         }
 
-        // 🔥 SI TOUT ÉCHOUE
-        return "⚠️ AI is temporarily overloaded. Please try again in a few seconds.";
+        return null;
+    }
+
+    // ============================
+    // 🔥 OPENROUTER (FALLBACK)
+    // ============================
+    private String callOpenRouter(String question) {
+
+        try {
+            String url = "https://openrouter.ai/api/v1/chat/completions";
+
+            HttpHeaders headers = new HttpHeaders();
+            headers.setContentType(MediaType.APPLICATION_JSON);
+            headers.setBearerAuth(openRouterKey);
+
+            headers.add("HTTP-Referer", "http://localhost:4200");
+            headers.add("X-Title", "MedFlow AI");
+
+            Map<String, Object> body = Map.of(
+                    "model", "openai/gpt-3.5-turbo",
+                    "messages", List.of(
+                            Map.of("role", "user", "content", question)
+                    )
+            );
+
+            HttpEntity<Map<String, Object>> request =
+                    new HttpEntity<>(body, headers);
+
+            ResponseEntity<Map> response =
+                    restTemplate.postForEntity(url, request, Map.class);
+
+            if (response.getBody() == null) return null;
+
+            List choices = (List) response.getBody().get("choices");
+            if (choices == null || choices.isEmpty()) return null;
+
+            Map first = (Map) choices.get(0);
+            Map message = (Map) first.get("message");
+
+            return message.get("content").toString();
+
+        } catch (Exception e) {
+            System.out.println("❌ OpenRouter failed");
+            return null;
+        }
     }
 }

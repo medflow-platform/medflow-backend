@@ -56,7 +56,7 @@ Explain this drug for a pharmacist:
 
 """ + drugInfo;
 
-                return aiService.askGemini(prompt);
+                return aiService.askAI(prompt);
             }
 
             // 🔥 CAS 2 : STOCK
@@ -90,7 +90,7 @@ User question:
 Answer based on the stock.
 """;
 
-            return aiService.askGemini(prompt);
+            return aiService.askAI(prompt);
 
         } catch (Exception e) {
             e.printStackTrace();
