@@ -122,10 +122,16 @@ public class NotificationService {
         response.setPatientName(firstNonBlank(patientProfile.getDisplayName(), "Patient"));
         response.setDoctorId(notification.getDoctorId());
         response.setDoctorName(firstNonBlank(doctorProfile.getDisplayName(), "Doctor"));
-        response.setDoctorSpecialty(firstNonBlank(doctorProfile.getSpecialization(), "General Medicine"));
-        response.setActorId(actorId);
-        response.setActorRole(actorRole);
-        response.setActorName(resolvedActorName);
+
+        boolean isSystemNotification = "PENALTY_WARNING".equalsIgnoreCase(normalizedEventType)
+                || "PENALTY_TIER_CHANGE".equalsIgnoreCase(normalizedEventType)
+                || "APPEAL_SUBMITTED".equalsIgnoreCase(normalizedEventType)
+                || "APPEAL_APPROVED".equalsIgnoreCase(normalizedEventType)
+                || "APPEAL_REJECTED".equalsIgnoreCase(normalizedEventType);
+        response.setDoctorSpecialty(isSystemNotification ? null : firstNonBlank(doctorProfile.getSpecialization(), "General Medicine"));
+        response.setActorId(isSystemNotification ? null : actorId);
+        response.setActorRole(isSystemNotification ? "SYSTEM" : actorRole);
+        response.setActorName(isSystemNotification ? "MedFlow Team" : resolvedActorName);
         response.setScheduledAt(notification.getScheduledAt());
         response.setPendingScheduledAt(notification.getPendingScheduledAt());
         response.setStatus(normalizeWorkflowStatus(normalizedEventType, notification.getStatus(), notification.getPendingStatus()));

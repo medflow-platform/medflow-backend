@@ -24,6 +24,9 @@ public class AppointmentService {
     private static final String STATUS_PENDING_DOCTOR_CONFIRMATION = "PENDING_DOCTOR_CONFIRMATION";
     private static final String STATUS_PENDING_PATIENT_CONFIRMATION = "PENDING_PATIENT_CONFIRMATION";
     private static final String STATUS_SCHEDULED = "SCHEDULED";
+    private static final String STATUS_ATTENDED = "ATTENDED";
+    private static final String STATUS_CANCELLED = "CANCELLED";
+    private static final String STATUS_LATE_CANCEL = "LATE_CANCEL";
     private static final String STATUS_REJECTED_BY_DOCTOR = "REJECTED_BY_DOCTOR";
     private static final String STATUS_REJECTED_BY_PATIENT = "REJECTED_BY_PATIENT";
     private static final DateTimeFormatter APPOINTMENT_TIME_FORMATTER =
@@ -50,6 +53,9 @@ public class AppointmentService {
     @Autowired
     private ZoomMeetingService zoomMeetingService;
 
+    @Autowired
+    private PatientPenaltyService patientPenaltyService;
+
     @Transactional
     public Appointment createAppointment(Appointment appointment) {
         return createAppointment(appointment, "PATIENT");
@@ -58,6 +64,11 @@ public class AppointmentService {
     @Transactional
     public Appointment createAppointment(Appointment appointment, String createdByRole) {
         boolean isDoctor = "DOCTOR".equalsIgnoreCase(createdByRole);
+
+        if (!isDoctor) {
+            patientPenaltyService.enforceBookingPolicyForPatient(appointment.getIdPatient(), appointment.getScheduledAt());
+        }
+
         applyVisitTypeDefaultsAndValidation(appointment);
         appointment.setCreatedAt(LocalDateTime.now());
 
@@ -70,6 +81,15 @@ public class AppointmentService {
                         throw new SlotAlreadyBookedException(
                                 "This time slot is no longer available. Another patient has already booked this slot. Please select a different time.");
                     });
+
+            // --- Patient same-slot conflict prevention ---
+            if (appointment.getIdPatient() != null) {
+                appointmentRepository.findActivePatientSlot(appointment.getIdPatient(), normalizedTime)
+                        .ifPresent(existing -> {
+                            throw new SlotAlreadyBookedException(
+                                    "You already have an appointment scheduled at this time. Please choose a different time slot.");
+                        });
+            }
         }
 
         if (isDoctor) {
@@ -350,7 +370,7 @@ public class AppointmentService {
 
         Appointment appointment = optionalAppointment.get();
         String normalized = requestedBy.trim().toUpperCase();
-        appointment.setPendingStatus("CANCELLED");
+        appointment.setPendingStatus(STATUS_CANCELLED);
 
         if ("DOCTOR".equals(normalized)) {
             appointment.setAwaitingPatientConfirmation(true);
@@ -379,7 +399,7 @@ public class AppointmentService {
         if (optionalAppointment.isPresent()) {
             Appointment appointment = optionalAppointment.get();
             if (appointment.isAwaitingPatientConfirmation() && "CANCELLED".equalsIgnoreCase(appointment.getPendingStatus())) {
-                appointment.setStatus("CANCELLED");
+                appointment.setStatus(STATUS_CANCELLED);
                 appointment.setPendingStatus(null);
                 appointment.setAwaitingPatientConfirmation(false);
                 appointment.setAwaitingDoctorConfirmation(false);
@@ -401,11 +421,15 @@ public class AppointmentService {
         if (optionalAppointment.isPresent()) {
             Appointment appointment = optionalAppointment.get();
             if (appointment.isAwaitingDoctorConfirmation() && "CANCELLED".equalsIgnoreCase(appointment.getPendingStatus())) {
-                appointment.setStatus("CANCELLED");
+                boolean lateCancel = patientPenaltyService.isLateCancellation(appointment);
+                appointment.setStatus(lateCancel ? STATUS_LATE_CANCEL : STATUS_CANCELLED);
                 appointment.setPendingStatus(null);
                 appointment.setAwaitingDoctorConfirmation(false);
                 appointment.setAwaitingPatientConfirmation(false);
                 appointment.setPendingScheduledAt(null);
+                if (lateCancel) {
+                    patientPenaltyService.recordLateCancellation(appointment);
+                }
                 notifyPatient(appointment, "CANCELLATION_CONFIRMED_BY_DOCTOR", "Doctor confirmed cancellation request.");
                 return Optional.of(appointmentRepository.save(appointment));
             }
@@ -639,6 +663,38 @@ public class AppointmentService {
         }
 
         return Optional.empty();
+    }
+
+    @Transactional
+    public Optional<Appointment> confirmAttendanceByDoctor(Long appointmentId, UUID doctorId) {
+        if (appointmentId == null) {
+            return Optional.empty();
+        }
+
+        Optional<Appointment> optionalAppointment = appointmentRepository.findById(appointmentId);
+        if (optionalAppointment.isEmpty()) {
+            return Optional.empty();
+        }
+
+        Appointment appointment = optionalAppointment.get();
+        if (doctorId != null && appointment.getIdDoctor() != null && !doctorId.equals(appointment.getIdDoctor())) {
+            throw new IllegalArgumentException("Only the assigned doctor can confirm attendance.");
+        }
+
+        if (!STATUS_SCHEDULED.equalsIgnoreCase(appointment.getStatus())) {
+            throw new IllegalArgumentException("Only scheduled appointments can be marked as attended.");
+        }
+
+        appointment.setStatus(STATUS_ATTENDED);
+        appointment.setPendingStatus(null);
+        appointment.setPendingScheduledAt(null);
+        appointment.setAwaitingDoctorConfirmation(false);
+        appointment.setAwaitingPatientConfirmation(false);
+        Appointment saved = appointmentRepository.save(appointment);
+
+        patientPenaltyService.recordAttendance(saved);
+        notifyPatient(saved, "ATTENDANCE_CONFIRMED_BY_DOCTOR", "Doctor confirmed your attendance.");
+        return Optional.of(saved);
     }
 
     private void notifyPatient(Appointment appointment, String eventType, String message) {
