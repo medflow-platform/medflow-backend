@@ -17,7 +17,7 @@ public class ActivateStaffAccountRequest {
     private String token;
 
     @NotBlank(message = "Password is required")
-    @Pattern(regexp = "^(?=.*[a-z])(?=.*[A-Z])(?=.*\\d)(?=.*[^A-Za-z\\d]).{8,}$", message = "Password must be at least 8 characters and include upper, lower, number, and special character")
+    @Pattern(regexp = "^(?=.*[a-z])(?=.*\\d)(?=.*[^A-Za-z\\d]).{8,}$", message = "Password must be at least 8 characters and include lowercase, number, and special character")
     private String password;
 
     @NotBlank(message = "Confirm password is required")
