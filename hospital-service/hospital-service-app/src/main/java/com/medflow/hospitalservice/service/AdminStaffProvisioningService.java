@@ -36,7 +36,9 @@ public class AdminStaffProvisioningService {
                 authorizationHeader,
                 CreateStaffUserRequest.builder()
                         .email(request.getEmail())
-                        .password(request.getPassword())
+                        .firstName(request.getFirstName())
+                        .lastName(request.getLastName())
+                        .staffRole(request.getRole() != null ? request.getRole().name() : null)
                         .build());
 
         if (createdUser == null || createdUser.getUserId() == null) {
@@ -56,15 +58,15 @@ public class AdminStaffProvisioningService {
                     .department(isStaffAdmin ? null : department)
                     .role(request.getRole())
                     .employmentType(isStaffAdmin ? null : request.getEmploymentType())
-                    .status(request.getStatus())
-                    .isUsingDefaultPassword(true)
+                    .status(com.medflow.hospitalservice.entity.enums.StaffStatus.INACTIVE)
+                    .isUsingDefaultPassword(false)
                     .build());
 
             StaffResponse staffResponse = StaffMapper.toResponse(staff);
             return AdminCreateStaffResponse.builder()
                     .staff(staffResponse)
-                    .passwordGenerated(createdUser.isPasswordGenerated())
-                    .generatedPassword(createdUser.getGeneratedPassword())
+                    .invitationSent(createdUser.isInvitationSent())
+                    .invitationExpiresAt(createdUser.getInvitationExpiresAt())
                     .build();
         } catch (Exception exception) {
             try {

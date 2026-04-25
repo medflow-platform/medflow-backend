@@ -2,6 +2,7 @@ package com.medflow.userservice.controller;
 
 import com.medflow.userservice.dto.*;
 import com.medflow.userservice.service.AuthenticationService;
+import com.medflow.userservice.service.StaffInvitationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -14,33 +15,41 @@ import org.springframework.web.bind.annotation.*;
 public class AuthenticationController {
 
     private final AuthenticationService service;
+    private final StaffInvitationService staffInvitationService;
 
     @PostMapping("/register")
     public ResponseEntity<AuthenticationResponse> register(
-            @Validated(OnCreate.class) @RequestBody BaseUserRequest request
-    ) {
+            @Validated(OnCreate.class) @RequestBody BaseUserRequest request) {
         return ResponseEntity.ok(service.register(request));
     }
 
     @PostMapping("/authenticate")
     public ResponseEntity<AuthenticationResponse> authenticate(
-            @RequestBody AuthenticationRequest request
-    ) {
+            @RequestBody AuthenticationRequest request) {
         return ResponseEntity.ok(service.authenticate(request));
     }
 
     @PostMapping("/google")
     public ResponseEntity<AuthenticationResponse> googleLogin(
-            @RequestBody GoogleLoginRequest request
-    ) {
+            @RequestBody GoogleLoginRequest request) {
         return ResponseEntity.ok(service.googleLogin(request.getToken()));
     }
 
     @PostMapping("/google/setup")
     public ResponseEntity<AuthenticationResponse> setupGoogle(
             @RequestBody SetupGoogleRequest request,
-            java.security.Principal principal
-    ) {
+            java.security.Principal principal) {
         return ResponseEntity.ok(service.setupGoogle(principal.getName(), request));
+    }
+
+    @GetMapping("/activation/validate")
+    public ResponseEntity<ActivationTokenValidationResponse> validateActivationToken(@RequestParam String token) {
+        return ResponseEntity.ok(staffInvitationService.validateToken(token));
+    }
+
+    @PostMapping("/activation/complete")
+    public ResponseEntity<ActivationActionResponse> completeActivation(
+            @Validated @RequestBody ActivateStaffAccountRequest request) {
+        return ResponseEntity.ok(staffInvitationService.activateAccount(request));
     }
 }

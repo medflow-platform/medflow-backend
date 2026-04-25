@@ -5,6 +5,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
 import java.util.UUID;
 
 @Data
@@ -15,6 +16,7 @@ public class CreateStaffAccountResponse {
 
     private UUID userId;
     private String email;
-    private boolean passwordGenerated;
-    private String generatedPassword;
+    private String status;
+    private boolean invitationSent;
+    private LocalDateTime invitationExpiresAt;
 }

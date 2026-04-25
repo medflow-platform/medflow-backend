@@ -9,13 +9,14 @@ import com.medflow.userservice.dto.DoctorUserResponse;
 import com.medflow.userservice.dto.LaboratoryUserResponse;
 import com.medflow.userservice.dto.CreateStaffAccountRequest;
 import com.medflow.userservice.dto.CreateStaffAccountResponse;
+import com.medflow.userservice.dto.ActivationActionResponse;
 import com.medflow.userservice.dto.InternalUserEmailUpdateRequest;
-import com.medflow.userservice.dto.DoctorUserResponse;
 import com.medflow.userservice.dto.OnUpdate;
 import com.medflow.userservice.entity.Role;
 import com.medflow.userservice.entity.User;
 import com.medflow.userservice.entity.UserStatus;
 import com.medflow.userservice.service.PatientAccessCodeService;
+import com.medflow.userservice.service.StaffInvitationService;
 import com.medflow.userservice.service.UserService;
 import com.medflow.userservice.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +39,7 @@ public class UserController {
     private final UserService userService;
     private final PatientAccessCodeService patientAccessCodeService;
     private final UserRepository userRepository;
+    private final StaffInvitationService staffInvitationService;
 
     @GetMapping(params = "role")
     public ResponseEntity<List<DoctorUserResponse>> getUsersByRole(
@@ -153,9 +155,15 @@ public class UserController {
                         put("firstName", "");
                         put("lastName", "");
                         put("isUsingDefaultPassword", user.isUsingDefaultPassword());
+                        put("status", user.getStatus() != null ? user.getStatus().name() : null);
                     }
                 }))
                 .orElse(ResponseEntity.notFound().build());
+    }
+
+    @PostMapping("/internal/{id}/staff-invitations/resend")
+    public ResponseEntity<ActivationActionResponse> resendStaffInvitation(@PathVariable UUID id) {
+        return ResponseEntity.ok(staffInvitationService.resendInvitation(id));
     }
 
     @DeleteMapping("/internal/{id}")

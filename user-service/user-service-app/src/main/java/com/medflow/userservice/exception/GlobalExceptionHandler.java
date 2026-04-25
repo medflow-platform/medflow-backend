@@ -6,6 +6,7 @@ import org.springframework.validation.FieldError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
+import org.springframework.web.server.ResponseStatusException;
 
 import java.time.LocalDateTime;
 import java.util.HashMap;
@@ -53,6 +54,16 @@ public class GlobalExceptionHandler {
         return new ResponseEntity<>(response, HttpStatus.CONFLICT);
     }
 
+    @ExceptionHandler(ResponseStatusException.class)
+    public ResponseEntity<Map<String, Object>> handleResponseStatusException(ResponseStatusException ex) {
+        Map<String, Object> response = new HashMap<>();
+        response.put("timestamp", LocalDateTime.now());
+        response.put("status", ex.getStatusCode().value());
+        response.put("error", HttpStatus.valueOf(ex.getStatusCode().value()).getReasonPhrase());
+        response.put("message", ex.getReason() != null ? ex.getReason() : "Request failed");
+        return new ResponseEntity<>(response, ex.getStatusCode());
+    }
+
     @ExceptionHandler(org.springframework.dao.DataIntegrityViolationException.class)
     public ResponseEntity<Map<String, Object>> handleDataIntegrityViolationException(
             org.springframework.dao.DataIntegrityViolationException ex) {
@@ -78,6 +89,9 @@ public class GlobalExceptionHandler {
 
     private String extractRelevantMessage(org.springframework.dao.DataIntegrityViolationException ex) {
         String msg = ex.getRootCause() != null ? ex.getRootCause().getMessage() : ex.getMessage();
+        if (msg != null && msg.contains("Data truncated for column 'status'")) {
+            return "Unable to create staff account because account status configuration is out of date. Please refresh the database schema and try again.";
+        }
         if (msg != null && msg.contains("Duplicate entry")) {
             return "A record with this information already exists.";
         }

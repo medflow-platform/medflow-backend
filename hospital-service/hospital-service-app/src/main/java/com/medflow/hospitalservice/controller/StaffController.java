@@ -251,6 +251,15 @@ public class StaffController {
         return ResponseEntity.noContent().build();
     }
 
+    @PreAuthorize(AdminAuthorization.ADMIN_ROLES)
+    @PostMapping("/{id}/invitation/resend")
+    public ResponseEntity<Void> resendInvitation(@PathVariable UUID id) {
+        Hospital hospital = getAuthenticatedHospital();
+        Staff staff = staffService.getByIdAndHospital(id, hospital);
+        userProvisioningClient.resendStaffInvitation(staff.getUserId());
+        return ResponseEntity.noContent().build();
+    }
+
     @PreAuthorize("hasRole('NURSE')")
     @GetMapping("/me/rooms")
     public ResponseEntity<List<com.medflow.hospitalservice.dto.NurseRoomResponse>> getMyRooms() {
@@ -288,6 +297,10 @@ public class StaffController {
 
             if (userInfo.getEmail() != null && !userInfo.getEmail().isBlank()) {
                 staffResponse.setEmail(userInfo.getEmail());
+            }
+
+            if (userInfo.getStatus() != null && !userInfo.getStatus().isBlank()) {
+                staffResponse.setAccountStatus(userInfo.getStatus());
             }
 
             if ((staffResponse.getFirstName() == null || staffResponse.getFirstName().isBlank())

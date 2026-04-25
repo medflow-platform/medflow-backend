@@ -108,4 +108,16 @@ public class UserProvisioningClient {
                 entity,
                 Void.class);
     }
+
+    public void resendStaffInvitation(UUID userId) {
+        if (userId == null) {
+            return;
+        }
+
+        restTemplate.exchange(
+                resolvedUserServiceBaseUrl() + "/api/v1/users/internal/" + userId + "/staff-invitations/resend",
+                HttpMethod.POST,
+                HttpEntity.EMPTY,
+                Void.class);
+    }
 }
