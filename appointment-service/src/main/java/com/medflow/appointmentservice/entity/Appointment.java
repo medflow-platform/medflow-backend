@@ -19,8 +19,16 @@ public class Appointment {
     private UUID idDoctor;
     private UUID idLabo;
     private String status;
+    private Integer triageLevel;
+    @Enumerated(EnumType.STRING)
+    private VisitType visitType = VisitType.IN_PERSON;
+    private String meetingUrl;
+    private String meetingProvider;
     private LocalDateTime scheduledAt;
     private LocalDateTime createdAt = LocalDateTime.now();
+
+    @Column(columnDefinition = "TEXT")
+    private String aiSummary;
 
     // Pending changes for patient confirmation
     private LocalDateTime pendingScheduledAt;

@@ -29,6 +29,20 @@ public class AuthenticationController {
         return ResponseEntity.ok(service.authenticate(request));
     }
 
+        @PostMapping("/face/register")
+        public ResponseEntity<FaceRegistrationResponse> registerFace(
+            @Validated @RequestBody FaceDescriptorRequest request
+        ) {
+        return ResponseEntity.ok(service.registerFace(request));
+        }
+
+        @PostMapping("/face/authenticate")
+        public ResponseEntity<AuthenticationResponse> authenticateFace(
+            @Validated @RequestBody FaceDescriptorRequest request
+        ) {
+        return ResponseEntity.ok(service.authenticateFace(request));
+        }
+
     @PostMapping("/google")
     public ResponseEntity<AuthenticationResponse> googleLogin(
             @RequestBody GoogleLoginRequest request

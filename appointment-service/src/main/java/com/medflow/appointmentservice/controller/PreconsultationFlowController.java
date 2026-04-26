@@ -154,6 +154,7 @@ public class PreconsultationFlowController {
                     parseLong(userIdHeader),
                     userRoleHeader,
                     null,
+                    null,
                     null
             );
         }

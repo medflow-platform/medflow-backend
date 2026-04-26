@@ -30,6 +30,8 @@ public class DoctorProfile {
     @Column(columnDefinition = "TEXT")
     private String biography;
 
+    private String clinicAddress;
+
     private Long hospitalId;
 
     @Column(columnDefinition = "TEXT")

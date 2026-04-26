@@ -28,6 +28,7 @@ public class DoctorRequest extends BaseUserRequest {
     private Integer yearsOfExperience;
     private Double consultationFee;
     private String biography;
+    private String clinicAddress;
     private Long hospitalId;
     private String availabilitySchedule;
 }

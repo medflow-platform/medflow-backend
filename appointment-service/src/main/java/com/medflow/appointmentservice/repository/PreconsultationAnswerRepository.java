@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface PreconsultationAnswerRepository extends JpaRepository<PreconsultationAnswer, Long> {
     List<PreconsultationAnswer> findByResponseId(Long responseId);
+    List<PreconsultationAnswer> findByResponseIdIn(List<Long> responseIds);
 }

@@ -246,11 +246,34 @@ public class PreconsultationFlowService {
             throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Doctor cannot access this appointment response");
         }
 
-        Preconsultation response = responseRepository.findByAppointmentIdAp(appointmentId)
-                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Preconsultation response not found"));
+        Optional<Preconsultation> responseOpt = responseRepository.findByAppointmentIdAp(appointmentId);
 
-        List<PreconsultationAnswer> answers = answerRepository.findByResponseId(response.getId());
-        return toResponsePayload(response, answers);
+        if (responseOpt.isPresent()) {
+            Preconsultation response = responseOpt.get();
+            List<PreconsultationAnswer> answers = answerRepository.findByResponseId(response.getId());
+            return toResponsePayload(response, answers);
+        }
+
+        // Fallback: if no preconsultation form was submitted but an AI summary exists
+        // (e.g. appointment booked via chatbot), return it as a synthetic response
+        if (appointment.getAiSummary() != null && !appointment.getAiSummary().isBlank()) {
+            List<AnswerPayload> syntheticAnswers = List.of(
+                    new AnswerPayload(null, null, "AI-Generated Intake Summary", "TEXT", appointment.getAiSummary(), false)
+            );
+            return new ResponsePayload(
+                    null,
+                    null,
+                    appointmentId,
+                    null,
+                    null,
+                    appointment.getCreatedAt(),
+                    appointment.getTriageLevel() != null && appointment.getTriageLevel() <= 2 ? "urgent"
+                            : appointment.getTriageLevel() != null && appointment.getTriageLevel() <= 3 ? "priority" : "routine",
+                    syntheticAnswers
+            );
+        }
+
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Preconsultation response not found");
     }
 
     private Optional<PreconQuestionTemplate> resolveTemplate(Appointment appointment, Long explicitTemplateId) {
