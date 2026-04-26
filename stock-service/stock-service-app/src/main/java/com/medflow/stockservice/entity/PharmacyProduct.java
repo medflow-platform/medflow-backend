@@ -35,6 +35,20 @@ public class PharmacyProduct {
     private PrescriptionType prescriptionType;
 
 
+
+    // 🆕 NOTICE DIGITALE
+    @Column(length = 2000)
+    private String description;
+
+    @Column(length = 2000)
+    private String usageInstructions;
+
+    @Column(length = 2000)
+    private String warnings;
+
+    private String qrCodeUrl;
+
+
     @OneToOne(mappedBy = "product", cascade = CascadeType.ALL, orphanRemoval = true)
     @JsonIgnore
     private PharmacyStock stock;
