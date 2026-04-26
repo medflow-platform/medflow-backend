@@ -467,4 +467,24 @@ public class AppointmentController {
         }
         throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "No pending doctor cancellation request found for this appointment");
     }
+
+    /**
+     * Doctor explicitly confirms that a patient attended the appointment.
+     * This lowers patient risk score in the penalty profile.
+     */
+    @PostMapping("/{appointmentId}/doctor-confirm-attendance")
+    public ResponseEntity<AppointmentDTO> confirmAttendanceByDoctor(
+            @PathVariable Long appointmentId,
+            @RequestHeader(value = "X-User-Id", required = false) String userIdHeader) {
+        UUID doctorId = parseUuid(userIdHeader);
+        try {
+            Optional<Appointment> updated = appointmentService.confirmAttendanceByDoctor(appointmentId, doctorId);
+            if (updated.isPresent()) {
+                return ResponseEntity.ok(AppointmentMapper.toDTO(updated.get()));
+            }
+            return ResponseEntity.notFound().build();
+        } catch (IllegalArgumentException ex) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage());
+        }
+    }
 }

@@ -62,6 +62,10 @@ public class User implements UserDetails {
 
     private String profilePictureUrl;
 
+    @Lob
+    @Column(columnDefinition = "LONGTEXT")
+    private String faceDescriptor;
+
     @CreationTimestamp
     @Column(updatable = false)
     private LocalDateTime createdAt;

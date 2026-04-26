@@ -22,17 +22,27 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
      */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("SELECT a FROM Appointment a WHERE a.idDoctor = :doctorId AND a.scheduledAt = :scheduledAt " +
-           "AND a.status NOT IN ('CANCELLED', 'REJECTED_BY_DOCTOR', 'REJECTED_BY_PATIENT')")
+            "AND a.status NOT IN ('CANCELLED', 'LATE_CANCEL', 'REJECTED_BY_DOCTOR', 'REJECTED_BY_PATIENT')")
     Optional<Appointment> findActiveSlotForUpdate(@Param("doctorId") UUID doctorId,
                                                    @Param("scheduledAt") LocalDateTime scheduledAt);
+
+    @Query("SELECT a FROM Appointment a WHERE a.idPatient = :patientId AND a.scheduledAt = :scheduledAt " +
+            "AND a.status NOT IN ('CANCELLED', 'LATE_CANCEL', 'REJECTED_BY_DOCTOR', 'REJECTED_BY_PATIENT', 'NO_SHOW')")
+    Optional<Appointment> findActivePatientSlot(@Param("patientId") UUID patientId,
+                                                @Param("scheduledAt") LocalDateTime scheduledAt);
 
     boolean existsByIdDoctorAndScheduledAtAndStatusNotIn(UUID idDoctor, LocalDateTime scheduledAt, List<String> statuses);
     List<Appointment> findByIdPatient(UUID idPatient);
     List<Appointment> findByIdDoctorAndStatusOrderByScheduledAtAsc(UUID idDoctor, String status);
     List<Appointment> findByIdDoctorAndScheduledAtBetween(UUID idDoctor, LocalDateTime start, LocalDateTime end);
     List<Appointment> findByScheduledAtBetween(LocalDateTime start, LocalDateTime end);
+    List<Appointment> findByStatusAndScheduledAtBefore(String status, LocalDateTime time);
     boolean existsByIdPatient(UUID idPatient);
     boolean existsByIdPatientAndIdDoctor(UUID idPatient, UUID idDoctor);
+
+    @Query("SELECT COUNT(a) FROM Appointment a WHERE a.idPatient = :patientId AND a.scheduledAt >= :fromTime " +
+           "AND a.status IN ('SCHEDULED', 'PENDING_DOCTOR_CONFIRMATION', 'PENDING_PATIENT_CONFIRMATION')")
+    long countActiveFutureAppointments(@Param("patientId") UUID patientId, @Param("fromTime") LocalDateTime fromTime);
 
     @Query("SELECT a.idPatient, MAX(a.scheduledAt), COUNT(a) FROM Appointment a WHERE a.idDoctor = :doctorId GROUP BY a.idPatient")
     List<Object[]> findPatientSummariesByDoctorId(@Param("doctorId") UUID doctorId);

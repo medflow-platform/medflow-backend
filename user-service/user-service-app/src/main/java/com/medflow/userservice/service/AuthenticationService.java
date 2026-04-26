@@ -13,18 +13,19 @@ import com.medflow.userservice.service.validation.ValidationService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.server.ResponseStatusException;
+import org.springframework.transaction.annotation.Transactional;
 import java.util.UUID;
 
+import java.util.List;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -42,6 +43,9 @@ public class AuthenticationService {
     private final HospitalProvisioningClient hospitalProvisioningClient;
     private final HospitalProfileRepository hospitalProfileRepository;
     private final PatientAccessCodeService patientAccessCodeService;
+
+    @Value("${application.security.face.threshold:0.5}")
+    private double faceThreshold;
 
     @Transactional
     public AuthenticationResponse register(BaseUserRequest request) {
@@ -144,6 +148,59 @@ public class AuthenticationService {
                 .user(mapToUserProfileResponse(user))
                 .build();
     }
+
+            @Transactional
+            public FaceRegistrationResponse registerFace(FaceDescriptorRequest request) {
+            String normalizedEmail = normalizeEmail(request.getEmail());
+            validateDescriptor(request.getDescriptor());
+
+            var user = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+            ensureDoctorRole(user);
+
+            user.setFaceDescriptor(serializeDescriptor(request.getDescriptor()));
+            userRepository.save(user);
+
+            return FaceRegistrationResponse.builder()
+                .message("Face descriptor registered successfully")
+                .email(normalizedEmail)
+                .build();
+            }
+
+            public AuthenticationResponse authenticateFace(FaceDescriptorRequest request) {
+            String normalizedEmail = normalizeEmail(request.getEmail());
+            validateDescriptor(request.getDescriptor());
+
+            var user = userRepository.findByEmail(normalizedEmail)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+
+            ensureDoctorRole(user);
+
+            if (user.getFaceDescriptor() == null || user.getFaceDescriptor().isBlank()) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Face descriptor is not registered for this user");
+            }
+
+            List<Double> storedDescriptor = deserializeDescriptor(user.getFaceDescriptor());
+            double distance = euclideanDistance(storedDescriptor, request.getDescriptor());
+
+            if (distance >= faceThreshold) {
+                throw new ResponseStatusException(
+                    HttpStatus.UNAUTHORIZED,
+                    "Face does not match. Distance=" + String.format("%.4f", distance) + ", threshold=" + faceThreshold);
+            }
+
+            user.setLastLoginAt(java.time.LocalDateTime.now());
+            userRepository.save(user);
+
+            var jwtToken = generateTokenWithContext(user);
+            return AuthenticationResponse.builder()
+                .token(jwtToken)
+                .provider(user.getProvider())
+                .setupCompleted(user.isSetupCompleted())
+                .user(mapToUserProfileResponse(user))
+                .build();
+            }
 
     @Transactional
     public AuthenticationResponse authenticateGoogle(String idTokenString) {
@@ -376,5 +433,67 @@ public class AuthenticationService {
         }
 
         return "google_user_" + java.util.UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+    }
+
+    private String normalizeEmail(String email) {
+        if (email == null || email.isBlank()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Email is required");
+        }
+        return email.trim().toLowerCase();
+    }
+
+    private void ensureDoctorRole(User user) {
+        if (!Role.DOCTOR.equals(user.getRole())) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "Face recognition is available for doctors only");
+        }
+    }
+
+    private void validateDescriptor(List<Double> descriptor) {
+        if (descriptor == null || descriptor.size() != 128) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Descriptor must contain 128 numeric values");
+        }
+
+        for (Double value : descriptor) {
+            if (value == null || !Double.isFinite(value)) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Descriptor contains invalid numeric values");
+            }
+        }
+    }
+
+    private String serializeDescriptor(List<Double> descriptor) {
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < descriptor.size(); i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append(descriptor.get(i));
+        }
+        return sb.toString();
+    }
+
+    private List<Double> deserializeDescriptor(String serialized) {
+        String[] parts = serialized.split(",");
+        if (parts.length != 128) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Stored face descriptor has invalid size");
+        }
+
+        java.util.ArrayList<Double> result = new java.util.ArrayList<>(128);
+        try {
+            for (String part : parts) {
+                result.add(Double.parseDouble(part));
+            }
+        } catch (NumberFormatException ex) {
+            throw new ResponseStatusException(HttpStatus.INTERNAL_SERVER_ERROR, "Stored face descriptor is corrupted");
+        }
+        return result;
+    }
+
+    private double euclideanDistance(List<Double> first, List<Double> second) {
+        double sum = 0.0;
+        for (int i = 0; i < first.size(); i++) {
+            double diff = first.get(i) - second.get(i);
+            sum += diff * diff;
+        }
+        return Math.sqrt(sum);
     }
 }
