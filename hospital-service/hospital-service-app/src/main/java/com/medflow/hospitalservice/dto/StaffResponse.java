@@ -27,6 +27,7 @@ public class StaffResponse {
     private StaffRole role;
     private EmploymentType employmentType;
     private StaffStatus status;
+    private String accountStatus;
     private Boolean isUsingDefaultPassword;
     private Integer assignedRoomCount;
     private Integer assignedPatientCount;

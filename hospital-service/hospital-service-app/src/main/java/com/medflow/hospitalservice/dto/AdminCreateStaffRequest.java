@@ -32,8 +32,6 @@ public class AdminCreateStaffRequest {
     @Email(message = "Invalid email format")
     private String email;
 
-    private String password;
-
     private UUID departmentId;
 
     @NotNull(message = "Staff role is required")

@@ -5,6 +5,8 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.time.LocalDateTime;
+
 @Data
 @Builder
 @NoArgsConstructor
@@ -12,6 +14,6 @@ import lombok.NoArgsConstructor;
 public class AdminCreateStaffResponse {
 
     private StaffResponse staff;
-    private boolean passwordGenerated;
-    private String generatedPassword;
+    private boolean invitationSent;
+    private LocalDateTime invitationExpiresAt;
 }

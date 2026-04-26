@@ -23,6 +23,7 @@ import com.medflow.hospitalservice.repository.RoomStaffRepository;
 import com.medflow.hospitalservice.repository.StaffRepository;
 import com.medflow.hospitalservice.security.JwtClaimsExtractor;
 import com.medflow.hospitalservice.service.StaffLoadConfigService;
+import com.medflow.hospitalservice.service.NotificationService;
 import com.medflow.hospitalservice.service.StaffWorkloadService;
 import com.medflow.hospitalservice.service.StaffService;
 import com.medflow.hospitalservice.service.TaskService;
@@ -64,6 +65,7 @@ public class StaffServiceImpl implements StaffService {
     private final TaskRepository taskRepository;
     private final StaffWorkloadService staffWorkloadService;
     private final StaffLoadConfigService staffLoadConfigService;
+    private final NotificationService notificationService;
 
     @Override
     public Staff create(Staff staff) {
@@ -499,6 +501,8 @@ public class StaffServiceImpl implements StaffService {
                     staff,
                     room.getId(),
                     null);
+
+            notificationService.notifyRoomAssignment(staff, room);
         }
     }
 

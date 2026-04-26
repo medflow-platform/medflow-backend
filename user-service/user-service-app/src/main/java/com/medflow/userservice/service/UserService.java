@@ -15,7 +15,6 @@ import org.springframework.web.client.RestClientException;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
-import java.security.SecureRandom;
 import java.util.UUID;
 
 @Service
@@ -27,10 +26,7 @@ public class UserService {
     private final FileStorageService fileStorageService;
     private final PasswordEncoder passwordEncoder;
     private final HospitalProvisioningClient hospitalProvisioningClient;
-
-    private static final String STAFF_PASSWORD_CHARS = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789@#$%";
-    private static final int GENERATED_PASSWORD_LENGTH = 12;
-    private static final SecureRandom SECURE_RANDOM = new SecureRandom();
+    private final StaffInvitationService staffInvitationService;
 
     public List<String> getAllUniqueSpecializations() {
         return userRepository.findAllUniqueSpecializations();
@@ -43,30 +39,34 @@ public class UserService {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
         }
 
-        boolean passwordGenerated = request.getPassword() == null || request.getPassword().isBlank();
-        String rawPassword;
-        if (passwordGenerated) {
-            rawPassword = "changeme123";
-        } else {
-            rawPassword = request.getPassword();
-        }
+        String normalizedFirstName = request.getFirstName() == null ? null : request.getFirstName().trim();
+        String normalizedLastName = request.getLastName() == null ? null : request.getLastName().trim();
 
         User savedUser = userRepository.save(User.builder()
                 .email(normalizedEmail)
-                .password(passwordEncoder.encode(rawPassword))
+                .password(passwordEncoder.encode(UUID.randomUUID().toString()))
+                .firstName(normalizedFirstName)
+                .lastName(normalizedLastName)
                 .role(Role.USER)
-                .status(UserStatus.ACTIVE)
-                .setupCompleted(true) // Mark as setup-completed for staff created by admin
-                .isUsingDefaultPassword(true)
+                .status(UserStatus.PENDING_ACTIVATION)
+                .setupCompleted(false)
+                .isUsingDefaultPassword(false)
                 .provider(AuthProvider.LOCAL)
                 .verified(false)
                 .build());
 
+        StaffActivationToken invitationToken = staffInvitationService.sendInvitation(
+                savedUser,
+                normalizedFirstName,
+                normalizedLastName,
+                request.getStaffRole());
+
         return CreateStaffAccountResponse.builder()
                 .userId(savedUser.getId())
                 .email(savedUser.getEmail())
-                .passwordGenerated(passwordGenerated)
-                .generatedPassword(passwordGenerated ? rawPassword : null)
+                .status(savedUser.getStatus().name())
+                .invitationSent(true)
+                .invitationExpiresAt(invitationToken.getExpiresAt())
                 .build();
     }
 
@@ -525,15 +525,6 @@ public class UserService {
             case DELIVERY_AGENT -> getDeliveryAgentProfile(id);
             case CENTRAL_PHARMACY -> getCentralPharmacyProfile(id);
         };
-    }
-
-    private String generateSecurePassword() {
-        StringBuilder passwordBuilder = new StringBuilder();
-        for (int i = 0; i < GENERATED_PASSWORD_LENGTH; i++) {
-            int index = SECURE_RANDOM.nextInt(STAFF_PASSWORD_CHARS.length());
-            passwordBuilder.append(STAFF_PASSWORD_CHARS.charAt(index));
-        }
-        return passwordBuilder.toString();
     }
 
     private User findUserById(UUID id) {

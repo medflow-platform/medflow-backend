@@ -13,11 +13,13 @@ import com.medflow.userservice.service.validation.ValidationService;
 import lombok.RequiredArgsConstructor;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 import java.util.UUID;
 
 import java.util.HashMap;
@@ -115,11 +117,20 @@ public class AuthenticationService {
     }
 
     public AuthenticationResponse authenticate(AuthenticationRequest request) {
+        String normalizedEmail = request.getEmail() == null ? "" : request.getEmail().trim().toLowerCase();
+
+        userRepository.findByEmail(normalizedEmail).ifPresent(user -> {
+            if (user.getStatus() == UserStatus.PENDING_ACTIVATION) {
+                throw new ResponseStatusException(HttpStatus.FORBIDDEN,
+                        "Your account is pending activation. Please use the invitation email.");
+            }
+        });
+
         authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(
-                        request.getEmail(),
+                        normalizedEmail,
                         request.getPassword()));
-        var user = userRepository.findByEmail(request.getEmail())
+        var user = userRepository.findByEmail(normalizedEmail)
                 .orElseThrow();
 
         user.setLastLoginAt(java.time.LocalDateTime.now());
