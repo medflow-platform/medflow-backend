@@ -20,7 +20,7 @@ $connection = Get-NetTCPConnection -LocalPort $port -ErrorAction SilentlyContinu
 if ($connection) {
   Write-Host "Port $port is in use. Stopping process..."
 
-  $processIds = $connection | Select-Object -ExpandProperty OwningProcess -Unique
+  $processIds = $connection | Where-Object { $_.OwningProcess -ne 0 } | Select-Object -ExpandProperty OwningProcess -Unique
 
   foreach ($procId in $processIds) {
     try {
@@ -33,7 +33,7 @@ if ($connection) {
 
   Start-Sleep -Seconds 2
 
-  $stillUsed = Get-NetTCPConnection -LocalPort $port -ErrorAction SilentlyContinue
+  $stillUsed = Get-NetTCPConnection -LocalPort $port -State Listen -ErrorAction SilentlyContinue
   if ($stillUsed) {
     Write-Host "Port $port is STILL in use. Aborting..."
     exit 1
