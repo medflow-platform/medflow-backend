@@ -38,4 +38,10 @@ public class RequestItemController {
     public void delete(@PathVariable Long id) {
         service.delete(id);
     }
+
+
+    @GetMapping("/request/{requestId}")
+    public List<RequestItem> getByRequestId(@PathVariable Long requestId) {
+        return service.getByRequestId(requestId);
+    }
 }

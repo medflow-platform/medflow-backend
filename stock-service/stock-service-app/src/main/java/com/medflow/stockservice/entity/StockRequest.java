@@ -1,6 +1,7 @@
 package com.medflow.stockservice.entity;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import com.medflow.stockservice.entity.enums.PriorityLevel;
 import com.medflow.stockservice.entity.enums.Region;
@@ -51,6 +52,6 @@ public class StockRequest {
     private List<RequestItem> items;
 
     @OneToOne(mappedBy = "request", cascade = CascadeType.ALL)
-    @JsonBackReference
+    @JsonIgnoreProperties("request")
     private Delivery delivery;
 }
