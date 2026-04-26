@@ -12,6 +12,7 @@ import com.medflow.hospitalservice.exception.ResourceNotFoundException;
 import com.medflow.hospitalservice.mapper.TaskMapper;
 import com.medflow.hospitalservice.repository.StaffRepository;
 import com.medflow.hospitalservice.repository.TaskRepository;
+import com.medflow.hospitalservice.service.NotificationService;
 import com.medflow.hospitalservice.service.TaskService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -28,11 +29,13 @@ public class TaskServiceImpl implements TaskService {
 
     private final TaskRepository repository;
     private final StaffRepository staffRepository;
+    private final NotificationService notificationService;
 
     @Override
     public TaskResponse create(TaskRequest request) {
         Staff staff = staffRepository.findById(request.getAssignedStaffId())
-                .orElseThrow(() -> new ResourceNotFoundException("Staff not found with id: " + request.getAssignedStaffId()));
+                .orElseThrow(() -> new ResourceNotFoundException(
+                        "Staff not found with id: " + request.getAssignedStaffId()));
 
         Task task = Task.builder()
                 .title(request.getTitle())
@@ -46,7 +49,9 @@ public class TaskServiceImpl implements TaskService {
                 .dueDate(request.getDueDate())
                 .build();
 
-        return TaskMapper.toResponse(repository.save(task));
+        Task saved = repository.save(task);
+        notificationService.notifyTaskCreated(saved);
+        return TaskMapper.toResponse(saved);
     }
 
     @Override
@@ -62,15 +67,17 @@ public class TaskServiceImpl implements TaskService {
                 .patientId(patientId)
                 .build();
 
+        Task saved = repository.save(task);
         log.info("System Task Created: {} for Staff: {}", title, staff.getId());
-        return TaskMapper.toResponse(repository.save(task));
+        notificationService.notifyTaskCreated(saved);
+        return TaskMapper.toResponse(saved);
     }
 
     @Override
     public List<TaskResponse> getMyTasks(UUID userId) {
         Staff staff = staffRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff profile not found for user: " + userId));
-        
+
         return TaskMapper.toResponseList(repository.findByAssignedStaffOrderByCreatedAtDesc(staff));
     }
 
@@ -78,7 +85,7 @@ public class TaskServiceImpl implements TaskService {
     public List<TaskResponse> getAllTasks() {
         return TaskMapper.toResponseList(repository.findAllByOrderByCreatedAtDesc());
     }
-    
+
     @Override
     public List<TaskResponse> getTasksByStaffId(UUID staffId) {
         return TaskMapper.toResponseList(repository.findByAssignedStaffIdOrderByCreatedAtDesc(staffId));
@@ -94,7 +101,9 @@ public class TaskServiceImpl implements TaskService {
         }
 
         task.setStatus(request.getStatus());
-        return TaskMapper.toResponse(repository.save(task));
+        Task saved = repository.save(task);
+        notificationService.notifyTaskUpdated(saved);
+        return TaskMapper.toResponse(saved);
     }
 
     @Override
@@ -110,6 +119,11 @@ public class TaskServiceImpl implements TaskService {
         Staff staff = staffRepository.findByUserId(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("Staff profile not found for user: " + userId));
 
+        List<Task> tasksToDelete = repository.findByAssignedStaffAndStatus(staff, TaskStatus.DONE);
+        for (Task task : tasksToDelete) {
+            notificationService.notifyTaskDeleted(task.getId());
+        }
+        
         repository.deleteByAssignedStaffAndStatus(staff, TaskStatus.DONE);
         log.info("Permanently cleaned all DONE tasks for staff: {}", staff.getId());
     }

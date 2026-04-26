@@ -38,6 +38,7 @@ public class SecurityConfig {
                                                                 "/v3/api-docs/**",
                                                                 "/swagger-ui/**",
                                                                 "/swagger-ui.html",
+                                                                "/api/notifications/stream",
                                                                 // TODO(security): Internal endpoints are public for
                                                                 // backward compatibility.
                                                                 // Enforce authenticated service-to-service access in a
