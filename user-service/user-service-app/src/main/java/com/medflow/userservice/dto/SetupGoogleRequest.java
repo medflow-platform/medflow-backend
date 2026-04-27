@@ -1,5 +1,6 @@
 package com.medflow.userservice.dto;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import com.medflow.userservice.entity.Region;
 import com.medflow.userservice.entity.Role;
 import lombok.AllArgsConstructor;
@@ -42,6 +43,7 @@ public class SetupGoogleRequest {
 
     // Insurance fields
     private String companyName;
+    @JsonFormat(with = JsonFormat.Feature.ACCEPT_SINGLE_VALUE_AS_ARRAY)
     private List<String> coverageTypes;
 
     // Pharmacist fields
