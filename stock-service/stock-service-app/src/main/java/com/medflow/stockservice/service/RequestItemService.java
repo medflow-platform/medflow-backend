@@ -9,4 +9,5 @@ public interface RequestItemService {
     RequestItem getById(Long id);
     RequestItem update(Long id, RequestItem item);
     void delete(Long id);
+    List<RequestItem> getByRequestId(Long requestId);
 }

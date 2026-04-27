@@ -96,11 +96,10 @@ public class StockRequestServiceImpl implements StockRequestService {
 
         request.setRequestStatus(RequestStatus.APPROVED);
 
-        // 🔥 GET EMAIL
         String email = userClient.getUserEmail(request.getPharmacistId());
 
-        // 🔥 SEND EMAIL
-        emailService.sendApprovalEmail(email, requestId);
+        // ✅ envoyer email
+        emailService.sendApprovalEmail(email, request.getItems());
 
         return repository.save(request);
     }
@@ -112,8 +111,15 @@ public class StockRequestServiceImpl implements StockRequestService {
 
         request.setRequestStatus(RequestStatus.REJECTED);
 
+        String email = userClient.getUserEmail(request.getPharmacistId());
+
+        // ❌ AVANT : rien
+        // ✅ MAINTENANT :
+        emailService.sendRejectionEmail(email, request.getItems());
         return repository.save(request);
     }
+
+
 
     @Override
     public StockRequest assignDeliveryAgent(Long requestId,
@@ -130,24 +136,25 @@ public class StockRequestServiceImpl implements StockRequestService {
         Delivery delivery = request.getDelivery();
 
         if (delivery == null) {
-            delivery = Delivery.builder()
-                    .deliveryStatus(DeliveryStatus.PENDING)
-                    .deliveryDate(LocalDateTime.now())
-                    .trackingNumber("TRK-" + requestId)
-                    .request(request)
-                    .build();
+            delivery = new Delivery();
+            delivery.setRequest(request);
         }
 
-        // ✅ SET AGENT INFO
+        delivery.setDeliveryStatus(DeliveryStatus.PENDING);
+        delivery.setDeliveryDate(LocalDateTime.now());
+        delivery.setTrackingNumber("TRK-" + requestId);
+
         delivery.setDeliveryAgentId(deliveryAgentId);
         delivery.setDeliveryAgentName(deliveryAgentName);
-        delivery.setVehicleType(vehicleType); // ✅ FIX
+        delivery.setVehicleType(vehicleType);
 
         request.setDelivery(delivery);
 
-        return repository.save(request);
-    }
+        // 🔥 IMPORTANT : forcer la sauvegarde
+        StockRequest saved = repository.save(request);
 
+        return saved;
+    }
 
 
 

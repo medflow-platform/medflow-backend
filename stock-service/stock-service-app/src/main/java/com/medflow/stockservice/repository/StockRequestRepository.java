@@ -18,7 +18,13 @@ public interface StockRequestRepository extends JpaRepository<StockRequest, Long
 
     List<StockRequest> findByRegionAndRequestStatus(Region region, RequestStatus status);
 
-    @Query("SELECT r FROM StockRequest r JOIN FETCH r.items i JOIN FETCH i.product WHERE r.pharmacistId = :userId")
+    @Query("""
+    SELECT DISTINCT r FROM StockRequest r
+    LEFT JOIN FETCH r.items i
+    LEFT JOIN FETCH i.product
+    LEFT JOIN FETCH r.delivery
+    WHERE r.pharmacistId = :userId
+""")
     List<StockRequest> findByPharmacistIdWithItems(@Param("userId") UUID userId);
 
     boolean existsByStockIdAndRequestStatusIn(

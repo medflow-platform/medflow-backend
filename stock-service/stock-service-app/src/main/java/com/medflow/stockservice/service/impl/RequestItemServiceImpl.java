@@ -85,4 +85,10 @@ public class RequestItemServiceImpl implements RequestItemService {
     public void delete(Long id) {
         repository.deleteById(id);
     }
+
+
+    @Override
+    public List<RequestItem> getByRequestId(Long requestId) {
+        return repository.findByRequestId(requestId);
+    }
 }
