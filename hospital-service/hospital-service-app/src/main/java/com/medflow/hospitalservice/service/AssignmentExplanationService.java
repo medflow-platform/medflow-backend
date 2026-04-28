@@ -25,7 +25,6 @@ import com.medflow.hospitalservice.dto.ExplainAssignmentRoom;
 import com.medflow.hospitalservice.dto.ExplainAssignmentStaff;
 import com.medflow.hospitalservice.dto.ExplainAssignmentStats;
 import com.medflow.hospitalservice.dto.ExplainAssignmentSummary;
-import com.medflow.hospitalservice.entity.Hospital;
 import com.medflow.hospitalservice.entity.Room;
 import com.medflow.hospitalservice.entity.RoomStaff;
 import com.medflow.hospitalservice.entity.Staff;
@@ -1337,7 +1336,7 @@ public class AssignmentExplanationService {
                 return "No available room with capacity.";
         }
 
-        private Optional<Room> findAvailableRoom(Staff staff, Room currentRoom, List<Room> allRooms) {
+        /*private Optional<Room> findAvailableRoom(Staff staff, Room currentRoom, List<Room> allRooms) {
                 Map<UUID, Integer> assignmentCount = allRooms.stream()
                                 .collect(Collectors.toMap(
                                                 Room::getId,
@@ -1346,7 +1345,7 @@ public class AssignmentExplanationService {
                                                 (left, right) -> left,
                                                 LinkedHashMap::new));
                 return findAvailableRoom(staff, currentRoom, allRooms, assignmentCount);
-        }
+        }*/
 
         private Optional<Room> findAvailableRoom(
                         Staff staff,

@@ -6,9 +6,6 @@ import com.medflow.hospitalservice.dto.GlobalAssignmentIssues;
 import com.medflow.hospitalservice.entity.Room;
 import com.medflow.hospitalservice.entity.Staff;
 import com.medflow.hospitalservice.entity.enums.StaffRole;
-import com.medflow.hospitalservice.repository.RoomRepository;
-import com.medflow.hospitalservice.repository.StaffRepository;
-import com.medflow.hospitalservice.repository.RoomStaffRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -18,9 +15,6 @@ import java.util.stream.Collectors;
 @Service
 @RequiredArgsConstructor
 public class AssignmentCriticalFixService {
-    private final RoomRepository roomRepository;
-    private final StaffRepository staffRepository;
-    private final RoomStaffRepository roomStaffRepository;
 
     /**
      * Find an available room for a staff member, not the current room, same

@@ -43,15 +43,18 @@ public class JwtFilter extends OncePerRequestFilter {
 
         jwt = authHeader.substring(7);
         if (jwtUtil.validateToken(jwt)) {
+            // data extraction from token
             userId = jwtUtil.extractUserId(jwt);
             systemRole = jwtUtil.extractRole(jwt);
             staffRole = jwtUtil.extractClaim(jwt, claims -> (String) claims.get("staffRole"));
+            // Extract hospitalId and set it as a request attribute for later use
             UUID hospitalId = jwtClaimsExtractor.extractHospitalId(jwt);
             request.setAttribute("hospitalId", hospitalId != null ? hospitalId.toString() : null);
 
             if (userId != null && SecurityContextHolder.getContext().getAuthentication() == null) {
                 List<SimpleGrantedAuthority> authorities = new ArrayList<>();
                 if (systemRole != null && !systemRole.isBlank()) {
+                    // Prefix system role with "ROLE_" to conform with Spring Security conventions
                     authorities.add(new SimpleGrantedAuthority("ROLE_" + systemRole.toUpperCase()));
                 }
                 if (staffRole != null && !staffRole.isBlank()) {
