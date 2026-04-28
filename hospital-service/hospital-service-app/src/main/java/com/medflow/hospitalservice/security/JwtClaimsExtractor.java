@@ -11,6 +11,8 @@ import java.util.UUID;
 @Component
 @RequiredArgsConstructor
 public class JwtClaimsExtractor {
+// utility methods to extract specific claims from the JWT token
+
 
     private final JwtUtil jwtUtil;
 

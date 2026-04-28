@@ -1,7 +1,6 @@
 package com.medflow.hospitalservice.service;
 import lombok.extern.slf4j.Slf4j;
 
-import com.medflow.hospitalservice.dto.StaffWorkloadValidationResponse;
 import com.medflow.hospitalservice.dto.GlobalAssignmentAnalysisResponse;
 import com.medflow.hospitalservice.entity.Room;
 import com.medflow.hospitalservice.entity.RoomStaff;
@@ -30,13 +29,11 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class AssignmentService {
-    private final AutoAssignService autoAssignService;
     private final StaffRepository staffRepository;
     private final RoomRepository roomRepository;
     private final RoomStaffRepository roomStaffRepository;
     private final TaskRepository taskRepository;
     private final TaskService taskService;
-    private final StaffWorkloadService staffWorkloadService;
 
 
     // Inject critical fix service
@@ -171,7 +168,7 @@ public class AssignmentService {
         return change;
     }
 
-    private UUID parseUuid(Object value) {
+    /*private UUID parseUuid(Object value) {
         if (value == null) {
             return null;
         }
@@ -186,7 +183,7 @@ public class AssignmentService {
         } catch (IllegalArgumentException ex) {
             return null;
         }
-    }
+    }*/
 
     private void validateHospitalMembership(UUID hospitalId, Staff staff, Room fromRoom, Room toRoom) {
         if (staff.getHospital() == null || staff.getHospital().getId() == null

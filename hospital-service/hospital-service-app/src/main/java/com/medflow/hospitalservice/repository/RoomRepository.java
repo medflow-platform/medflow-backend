@@ -52,4 +52,7 @@ public interface RoomRepository extends JpaRepository<Room, UUID> {
             "AND b.status = 'OCCUPIED' " +
             "ORDER BY r.roomNumber ASC")
     List<Room> findOccupiedRoomsByDepartmentAndHospital(UUID departmentId, UUID hospitalId);
+
+    // Smart Import methods
+    boolean existsByRoomNumberAndFloorAndHospital(String roomNumber, Floor floor, Hospital hospital);
 }

@@ -15,27 +15,44 @@ import java.util.Map;
 public class ChatMemoryService {
 
     private final RedisTemplate<String, Object> redisTemplate;
-
     private static final String PREFIX = "chat:user:";
+    
+    // In-memory fallback for when Redis is unavailable
+    private final Map<String, Map<String, Object>> fallbackMemory = new java.util.concurrent.ConcurrentHashMap<>();
 
     @SuppressWarnings("unchecked")
     public Map<String, Object> get(String userId) {
-        Object data = redisTemplate.opsForValue().get(PREFIX + userId);
-        Map<String, Object> result = data == null ? new HashMap<>() : (Map<String, Object>) data;
-        log.info("Memory loaded for user {}: {}", userId, result);
-        return result;
+        try {
+            Object data = redisTemplate.opsForValue().get(PREFIX + userId);
+            Map<String, Object> result = data == null ? new HashMap<>() : (Map<String, Object>) data;
+            log.info("Memory loaded from Redis for user {}: {}", userId, result);
+            return result;
+        } catch (Exception e) {
+            log.warn("Redis unavailable, falling back to in-memory for user {}: {}", userId, e.getMessage());
+            return fallbackMemory.getOrDefault(userId, new HashMap<>());
+        }
     }
 
     public void save(String userId, Map<String, Object> memory) {
-        log.info("Memory updated for user {}: {}", userId, memory);
-        redisTemplate.opsForValue().set(
-                PREFIX + userId,
-                memory,
-                Duration.ofMinutes(30)
-        );
+        try {
+            redisTemplate.opsForValue().set(
+                    PREFIX + userId,
+                    memory,
+                    Duration.ofMinutes(30)
+            );
+            System.out.println(">>>>>>>>>> [REDIS STATUS] SAVED TO REDIS <<<<<<<<<<");
+        } catch (Exception e) {
+            System.out.println("!!!!!!!!!! [REDIS STATUS] SAVED TO FALLBACK MEMORY <<<<<<<<<<");
+            fallbackMemory.put(userId, new HashMap<>(memory));
+        }
     }
 
     public void clear(String userId) {
-        redisTemplate.delete(PREFIX + userId);
+        try {
+            redisTemplate.delete(PREFIX + userId);
+        } catch (Exception e) {
+            log.warn("Redis unavailable, clearing in-memory for user {}", userId);
+        }
+        fallbackMemory.remove(userId);
     }
 }

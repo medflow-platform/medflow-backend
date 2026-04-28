@@ -28,7 +28,6 @@ import com.medflow.hospitalservice.service.StaffWorkloadService;
 import com.medflow.hospitalservice.service.StaffService;
 import com.medflow.hospitalservice.service.TaskService;
 import com.medflow.hospitalservice.repository.TaskRepository;
-import com.medflow.hospitalservice.entity.Task;
 import com.medflow.hospitalservice.service.integration.UserProvisioningClient;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -38,7 +37,6 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.client.RestClientException;
 
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;

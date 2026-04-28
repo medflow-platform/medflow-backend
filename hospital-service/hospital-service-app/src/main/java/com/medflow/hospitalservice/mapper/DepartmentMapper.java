@@ -7,6 +7,7 @@ import com.medflow.hospitalservice.entity.Hospital;
 
 public class DepartmentMapper {
 
+    //DTO to entity (request to entity)
     public static Department toEntity(DepartmentRequest dto, Hospital hospital) {
         if (dto == null) {
             return null;
@@ -21,6 +22,7 @@ public class DepartmentMapper {
                 .build();
     }
 
+    // Entity to DTO (entity to response)
     public static DepartmentResponse toResponse(Department entity) {
         if (entity == null) {
             return null;

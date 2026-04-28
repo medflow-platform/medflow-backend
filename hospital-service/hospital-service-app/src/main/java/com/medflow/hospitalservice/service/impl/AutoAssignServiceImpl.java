@@ -43,7 +43,6 @@ public class AutoAssignServiceImpl implements AutoAssignService {
     private final TaskRepository taskRepository;
     private final TaskService taskService;
     private final HospitalRepository hospitalRepository;
-    private final DepartmentRepository departmentRepository;
     private final AssignmentAnalysisService assignmentAnalysisService;
     private final ObjectMapper objectMapper;
 
