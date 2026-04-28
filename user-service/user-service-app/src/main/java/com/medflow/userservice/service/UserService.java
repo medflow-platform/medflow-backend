@@ -181,6 +181,38 @@ public class UserService {
                 .toList();
     }
 
+    @Transactional
+    public AdminUserResponse updateAdminUser(UUID id, UpdateAdminUserRequest request) {
+        User user = findUserById(id);
+
+        if (request.getEmail() != null && !request.getEmail().trim().isEmpty() && !request.getEmail().trim().equalsIgnoreCase(user.getEmail())) {
+            String normalizedEmail = request.getEmail().trim().toLowerCase();
+            if (userRepository.existsByEmail(normalizedEmail)) {
+                throw new ResponseStatusException(HttpStatus.CONFLICT, "An account with this email already exists.");
+            }
+            user.setEmail(normalizedEmail);
+        }
+
+        if (request.getFirstName() != null) {
+            user.setFirstName(request.getFirstName().trim());
+        }
+
+        if (request.getLastName() != null) {
+            user.setLastName(request.getLastName().trim());
+        }
+
+        if (request.getStatus() != null && !request.getStatus().trim().isEmpty()) {
+            try {
+                user.setStatus(UserStatus.valueOf(request.getStatus().trim().toUpperCase()));
+            } catch (IllegalArgumentException e) {
+                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Invalid status: " + request.getStatus());
+            }
+        }
+
+        User updatedUser = userRepository.save(user);
+        return toAdminUserResponse(updatedUser);
+    }
+
     private DoctorUserResponse toDoctorUserResponse(User user) {
         if (user.getRole() != Role.DOCTOR) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND,

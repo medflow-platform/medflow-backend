@@ -5,10 +5,15 @@ import com.medflow.hospitalservice.dto.CreateAdminUserRequest;
 import com.medflow.hospitalservice.dto.UpdateAdminUserRequest;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import org.springframework.web.client.RestTemplate;
+
+import jakarta.servlet.http.HttpServletRequest;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -30,7 +35,11 @@ public class AdminUsersManagementService {
     public List<AdminUserResponse> getAllUsers() {
         try {
             String url = userServiceBaseUrl + "/api/v1/users";
-            ResponseEntity<AdminUserResponse[]> response = restTemplate.getForEntity(url, AdminUserResponse[].class);
+            ResponseEntity<AdminUserResponse[]> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    authEntity(),
+                    AdminUserResponse[].class);
             return response.getBody() != null ? Arrays.asList(response.getBody()) : Collections.emptyList();
         } catch (Exception e) {
             return Collections.emptyList();
@@ -40,7 +49,12 @@ public class AdminUsersManagementService {
     public AdminUserResponse getUserById(UUID userId) {
         try {
             String url = userServiceBaseUrl + "/api/v1/users/" + userId;
-            return restTemplate.getForObject(url, AdminUserResponse.class);
+            ResponseEntity<AdminUserResponse> response = restTemplate.exchange(
+                    url,
+                    HttpMethod.GET,
+                    authEntity(),
+                    AdminUserResponse.class);
+            return response.getBody();
         } catch (Exception e) {
             throw new RuntimeException("User not found: " + userId);
         }
@@ -49,7 +63,7 @@ public class AdminUsersManagementService {
     public AdminUserResponse createUser(CreateAdminUserRequest request) {
         try {
             String url = userServiceBaseUrl + "/api/v1/users";
-            HttpEntity<CreateAdminUserRequest> entity = new HttpEntity<>(request);
+            HttpEntity<CreateAdminUserRequest> entity = authEntity(request);
             ResponseEntity<AdminUserResponse> response = restTemplate.exchange(
                     url,
                     HttpMethod.POST,
@@ -64,7 +78,7 @@ public class AdminUsersManagementService {
     public AdminUserResponse updateUser(UUID userId, UpdateAdminUserRequest request) {
         try {
             String url = userServiceBaseUrl + "/api/v1/users/" + userId;
-            HttpEntity<UpdateAdminUserRequest> entity = new HttpEntity<>(request);
+            HttpEntity<UpdateAdminUserRequest> entity = authEntity(request);
             ResponseEntity<AdminUserResponse> response = restTemplate.exchange(
                     url,
                     HttpMethod.PUT,
@@ -79,7 +93,7 @@ public class AdminUsersManagementService {
     public void deleteUser(UUID userId) {
         try {
             String url = userServiceBaseUrl + "/api/v1/users/" + userId;
-            restTemplate.delete(url);
+            restTemplate.exchange(url, HttpMethod.DELETE, authEntity(), Void.class);
         } catch (Exception e) {
             throw new RuntimeException("Failed to delete user: " + e.getMessage());
         }
@@ -95,5 +109,24 @@ public class AdminUsersManagementService {
         } catch (Exception e) {
             throw new RuntimeException("Failed to change user status: " + e.getMessage());
         }
+    }
+
+    private <T> HttpEntity<T> authEntity(T body) {
+        HttpHeaders headers = new HttpHeaders();
+
+        ServletRequestAttributes attrs = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        if (attrs != null) {
+            HttpServletRequest request = attrs.getRequest();
+            String authorization = request.getHeader(HttpHeaders.AUTHORIZATION);
+            if (authorization != null && !authorization.isBlank()) {
+                headers.set(HttpHeaders.AUTHORIZATION, authorization);
+            }
+        }
+
+        return new HttpEntity<>(body, headers);
+    }
+
+    private HttpEntity<Void> authEntity() {
+        return authEntity(null);
     }
 }
