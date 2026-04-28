@@ -25,5 +25,9 @@ public class AppointmentDTO {
     private LocalDateTime createdAt;
     private Integer triageLevel;
     private String aiSummary;
+    private LocalDateTime pendingScheduledAt;
+    private String pendingStatus;
+    private boolean awaitingPatientConfirmation;
+    private boolean awaitingDoctorConfirmation;
     private PreconsultationDTO preconsultation;
 }

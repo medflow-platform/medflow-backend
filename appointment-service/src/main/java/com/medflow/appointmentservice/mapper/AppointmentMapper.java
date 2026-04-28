@@ -47,6 +47,10 @@ public class AppointmentMapper {
         dto.setCreatedAt(appointment.getCreatedAt());
         dto.setTriageLevel(appointment.getTriageLevel());
         dto.setAiSummary(appointment.getAiSummary());
+        dto.setPendingScheduledAt(appointment.getPendingScheduledAt());
+        dto.setPendingStatus(appointment.getPendingStatus());
+        dto.setAwaitingPatientConfirmation(appointment.isAwaitingPatientConfirmation());
+        dto.setAwaitingDoctorConfirmation(appointment.isAwaitingDoctorConfirmation());
         LocalDateTime joinAvailableAt = computeJoinAvailableAt(appointment);
         dto.setJoinAvailableAt(joinAvailableAt);
         dto.setCanJoin(computeCanJoin(appointment, currentPatientId, LocalDateTime.now()));
