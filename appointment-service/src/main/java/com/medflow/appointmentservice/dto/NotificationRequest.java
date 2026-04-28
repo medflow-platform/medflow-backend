@@ -18,4 +18,5 @@ public class NotificationRequest {
     private LocalDateTime pendingScheduledAt;
     private String status;
     private String pendingStatus;
+    private String reason;
 }

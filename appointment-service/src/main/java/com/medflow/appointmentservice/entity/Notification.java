@@ -42,6 +42,7 @@ public class Notification {
 
     private String status;
     private String pendingStatus;
+    private String reason;
 
     private LocalDateTime createdAt = LocalDateTime.now();
 

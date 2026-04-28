@@ -2,6 +2,9 @@
 # Gemini handles: intent extraction, entity extraction, natural response generation.
 # Code handles: booking flow steps, API calls, state management, validation.
 
+from email import message
+from html import entities
+
 from src.conversation import gemini_client, conversation_history
 from src.conversation.intent_extractor import IntentExtractor
 from src.session.mapping_store import MappingStore
@@ -9,6 +12,7 @@ from src.orchestration import appointment_api, user_api
 from src.orchestration.specialty_api import fetch_specialties
 import logging
 import os
+import datetime
 
 logger = logging.getLogger("assistant.dialog")
 logging.basicConfig(level=logging.INFO)
@@ -154,39 +158,98 @@ class DialogManager:
             elif entities["navigation"] == "earlier":
                 entities["_earlier"] = True
 
-        # Start new BOOK flow
+        # ── Active flow routing (takes priority over intent detection) ──
+        if state.get("current_flow") == "cancel" and intent != "CANCEL":
+            return self._handle_cancel_flow(user_id, message, state, entities)
+
+        if state.get("current_flow") == "book" and intent not in ("BOOK", "CANCEL", "RESCHEDULE", "GREETING"):
+            return self._handle_book_flow(user_id, message, state, entities)
+
+        if state.get("current_flow") == "reschedule" and intent != "RESCHEDULE":
+            return self._handle_reschedule_flow(user_id, message, state, entities)
+
+        # ── Intent routing ──
         if intent == "BOOK":
-            print(f"[DialogManager] New flow detected: {intent}")
-            state = {"current_flow": "book", "step": None, "collected": {}}
-            # Preserve detected entities
+            if state.get("current_flow") == "book":
+                print(f"[DialogManager] BOOK intent but flow already active — merging entities")
+                if entities.get("symptoms") and "symptoms" not in state.get("collected", {}):
+                    state.setdefault("collected", {})["symptoms"] = entities["symptoms"]
+                    state["step"] = "symptoms"
+                if entities.get("visit_type") and "visit_type" not in state.get("collected", {}):
+                    state.setdefault("collected", {})["visit_type"] = entities["visit_type"]
+                if entities.get("specialty"):
+                    backend_to_display = self._get_specialties()
+                    valid_specialties = {v.lower().strip() for v in backend_to_display.values()}
+                    if entities["specialty"].lower().strip() in valid_specialties:
+                        if "specialty" not in state.get("collected", {}):
+                            state["collected"]["specialty"] = entities["specialty"]
+                _user_states[user_id] = state
+            else:
+                print(f"[DialogManager] New flow detected: {intent}")
+                state = {"current_flow": "book", "step": None, "collected": {}}
+                if entities.get("specialty"):
+                    backend_to_display = self._get_specialties()
+                    valid_specialties = {v.lower().strip() for v in backend_to_display.values()}
+                    if entities["specialty"].lower().strip() in valid_specialties:
+                        state["collected"]["specialty"] = entities["specialty"]
+                if entities.get("symptoms"):
+                    state["collected"]["symptoms"] = entities["symptoms"]
+                if entities.get("visit_type"):
+                    state["collected"]["visit_type"] = entities["visit_type"]
+                _user_states[user_id] = state
+
             if entities.get("specialty"):
-                state["collected"]["specialty"] = entities["specialty"]
+                backend_to_display = self._get_specialties()
+                valid_specialties = {v.lower().strip() for v in backend_to_display.values()}
+                extracted = entities["specialty"].lower().strip()
+                if extracted in valid_specialties:
+                    state["collected"]["specialty"] = entities["specialty"]
+                else:
+                    logger.warning(f"[GUARD] LLM returned invalid specialty '{entities['specialty']}' — ignoring")
+
             if entities.get("symptoms"):
                 state["collected"]["symptoms"] = entities["symptoms"]
             if entities.get("visit_type"):
                 state["collected"]["visit_type"] = entities["visit_type"]
+
             _user_states[user_id] = state
+
         elif intent in ("CANCEL", "RESCHEDULE") and state.get("current_flow") == "book" and state.get("step") == "doctor_slot_proposal":
-            # User wants to change the date/time during booking — treat as "show me another slot"
             entities["_later"] = True
+
         elif intent == "CANCEL":
-            # TODO: implement cancel flow
-            reply = self._generate_reply("cancel_not_implemented", {},  user_id,
-                "Cancel flow is not implemented yet. Please contact the front desk.")
-            return self._reply(user_id, message, reply)
+            if state.get("current_flow") == "cancel":
+                pass
+            else:
+                state = {"current_flow": "cancel", "step": None, "collected": {}}
+                _user_states[user_id] = state
+            return self._handle_cancel_flow(user_id, message, state, entities)
+
         elif intent == "RESCHEDULE":
-            # TODO: implement reschedule flow
-            reply = self._generate_reply("reschedule_not_implemented", {}, user_id,
-                "Reschedule flow is not implemented yet. Please contact the front desk.")
-            return self._reply(user_id, message, reply)
+            if state.get("current_flow") == "reschedule":
+                pass
+            else:
+                state = {"current_flow": "reschedule", "step": None, "collected": {}}
+                _user_states[user_id] = state
+            return self._handle_reschedule_flow(user_id, message, state, entities)
+
         else:
-            # Not a new intent — merge entities into current state
             if entities.get("specialty") and "specialty" not in state.get("collected", {}):
                 state.setdefault("collected", {})["specialty"] = entities["specialty"]
             if entities.get("symptoms") and "symptoms" not in state.get("collected", {}):
                 state.setdefault("collected", {})["symptoms"] = entities["symptoms"]
             if entities.get("refuse_suggestion"):
                 state.setdefault("collected", {})["_refuse"] = True
+
+        # ── BOOK FLOW ──
+        if state.get("current_flow") == "book":
+            return self._handle_book_flow(user_id, message, state, entities)
+
+        # Fallback
+        reply = self._generate_reply("fallback", {"message": message}, user_id,
+            "I'm here to help you book, reschedule, or cancel an appointment. Just let me know what you need! 😊")
+        return self._reply(user_id, message, reply)
+        
 
         # =====================
         # BOOK FLOW (step-by-step with Gemini responses)
@@ -224,9 +287,28 @@ class DialogManager:
                     state["step"] = None
                     _user_states[user_id] = state
                 elif message.strip():
-                    collected["symptoms"] = message.strip()  # ← "fever" est stocké ici
-                    state["step"] = None
-                    _user_states[user_id] = state
+                    if "symptoms" not in collected:
+                        collected["symptoms"] = message.strip()
+                        state["step"] = None
+                        _user_states[user_id] = state
+                   
+                    logger.info(f"[DEBUG FLOW] symptoms stored: '{collected['symptoms']}'")
+                    suggested = self._suggest_specialties(collected["symptoms"])
+                    logger.info(f"[DEBUG FLOW] suggested by mapping: {suggested}")
+    
+                    backend_to_display = self._get_specialties()
+                    logger.info(f"[DEBUG FLOW] specialties in DB: {list(backend_to_display.values())}")
+    
+                    specialties_display_normalized = {
+                        d.lower().strip(): d for d in backend_to_display.values()
+                    }
+                    available = [
+                        specialties_display_normalized[s.lower().strip()]
+                        for s in suggested
+                        if s.lower().strip() in specialties_display_normalized
+                    ]
+                    logger.info(f"[DEBUG FLOW] available (intersection): {available}")
+                    logger.info(f"[DEBUG FLOW] → branch taken: {'available' if available else 'suggested' if suggested else 'else'}")
 
                     # Suggest specialties from symptoms
                     suggested = self._suggest_specialties(collected["symptoms"])
@@ -256,31 +338,140 @@ class DialogManager:
                         return self._reply(user_id, message, reply)
 
                     elif suggested:
-                        # Mapped but not in DB
+                        # ⚠️ Mapped to a specialty but NOT available in our system
+                        # → Tell the patient what they need AND advise them to seek it externally
+                        not_available = suggested
                         state["step"] = "symptoms"
+                        state["suggested_specialties_external"] = not_available
                         _user_states[user_id] = state
+
+                        if len(not_available) == 1:
+                            advice = f"a {not_available[0]} specialist"
+                        else:
+                            advice = f"a specialist in {' or '.join(not_available)}"
+
                         fallback = (
-                            f"Your symptoms point to {', '.join(suggested)}, but we don't have "
-                            f"{'that specialist' if len(suggested) == 1 else 'those specialists'} available.\n\n"
-                            f"Would you like to choose from our available specialties?"
+                            f"Based on your symptoms, you would need {advice}. "
+                            f"Unfortunately, we don't have that specialty available in our network at the moment. 😔\n\n"
+                            f"We recommend consulting {advice} at a nearby clinic or hospital.\n\n"
+                            f"That said, if you'd like, I can help you book with one of our available specialties instead — "
+                            f"would you like to see what we have?"
                         )
-                        reply = self._generate_reply("no_specialty_available", {"suggestions": suggested}, user_id, fallback)
+                        reply = self._generate_reply(
+                            "specialty_not_available_external_advice",
+                            {
+                                "symptoms": collected["symptoms"],
+                                "recommended_specialties": not_available,
+                                "advice": f"seek {advice} outside our network",
+                            },
+                            user_id,
+                            fallback,
+                        )
                         return self._reply(user_id, message, reply)
 
                     else:
-                        # Not recognized → show full list
+                    # ❌ Not recognized → show full list
                         state["step"] = None
-                        _user_states[user_id] = state
-                        fallback = (
-                            "I wasn't able to match your symptoms to a specialty. "
-                            "Let me show you all available specialties."
-                        )
-                        reply = self._generate_reply("symptoms_not_recognized", {}, user_id, fallback)
-                        return self._reply(user_id, message, reply)
+                    _user_states[user_id] = state
+                    fallback = (
+                        "I wasn't able to match your symptoms to a specialty. "
+                        "Let me show you all available specialties."
+                    )
+                    reply = self._generate_reply("symptoms_not_recognized", {}, user_id, fallback)
+                    return self._reply(user_id, message, reply)
                 else:
                     reply = self._generate_reply("ask_symptoms_retry", {}, user_id,
                         "Could you describe your symptoms or tell me which specialty you need?")
                     return self._reply(user_id, message, reply)
+
+        # ── Handle symptoms already merged by entity extraction ──
+        elif "symptoms" in collected and "specialty" not in collected and state.get("step") == "symptoms":
+            # ── Patient wants to see available specialties ──
+            user_input = message.strip().lower()
+            wants_to_see = (
+                entities.get("_confirm") or
+                entities.get("confirmation") == "yes" or
+                any(phrase in user_input for phrase in [
+                    "yes", "sure", "ok", "okay", "show", "see", "what you have",
+                    "available", "list", "what do you have", "i would", "let me see",
+                    "go ahead", "proceed", "why not", "please"
+                ])
+            )
+
+            if wants_to_see:
+                collected.pop("symptoms", None)  # clear symptoms so Step 1 runs
+                state["step"] = None
+                _user_states[user_id] = state
+        # Fall through to Step 1 (manual specialty list)
+        
+            else:
+                suggested = self._suggest_specialties(collected["symptoms"])
+                backend_to_display = self._get_specialties()
+                specialties_display_normalized = {
+                    d.lower().strip(): d for d in backend_to_display.values()
+                }
+                available = [
+                    specialties_display_normalized[s.lower().strip()]
+                    for s in suggested
+                    if s.lower().strip() in specialties_display_normalized
+                ]
+
+                logger.info(f"[DEBUG FLOW] symptoms from entity merge: '{collected['symptoms']}'")
+                logger.info(f"[DEBUG FLOW] suggested: {suggested} | available: {available}")
+
+                if available:
+                    state["step"] = "suggested_specialty"
+                    state["suggested_specialties"] = available
+                    _user_states[user_id] = state
+                    ctx = {"symptoms": collected["symptoms"], "suggestions": available}
+                    fallback = (
+                        f"Based on your symptoms, I recommend: {', '.join(available)}.\n\n"
+                        f"Would you like to choose one, or type 'all' to see every specialty?"
+                    )
+                    reply = self._generate_reply("suggest_specialty", ctx, user_id, fallback)
+                    return self._reply(user_id, message, reply)
+
+                elif suggested:
+                    not_available = suggested
+                    state["step"] = "symptoms"
+                    state["suggested_specialties_external"] = not_available
+                    _user_states[user_id] = state
+
+                    if len(not_available) == 1:
+                        advice = f"a {not_available[0]} specialist"
+                    else:
+                        advice = f"a specialist in {' or '.join(not_available)}"
+
+                    fallback = (
+                        f"Based on your symptoms, you would need {advice}. "
+                        f"Unfortunately, we don't have that specialty available in our network at the moment. 😔\n\n"
+                        f"We recommend consulting {advice} at a nearby clinic or hospital.\n\n"
+                        f"That said, if you'd like, I can help you book with one of our available specialties instead — "
+                        f"would you like to see what we have?"
+                    )
+                    reply = self._generate_reply(
+                        "specialty_not_available_external_advice",
+                        {
+                            "symptoms": collected["symptoms"],
+                            "recommended_specialties": not_available,
+                            "advice": f"seek {advice} outside our network",
+                        },
+                        user_id,
+                        fallback,
+                    )
+                    return self._reply(user_id, message, reply)
+
+                else:
+                    state["step"] = None
+                    _user_states[user_id] = state
+                    fallback = (
+                        "I wasn't able to match your symptoms to a specialty. "
+                        "Let me show you all available specialties."
+                    )
+                    reply = self._generate_reply("symptoms_not_recognized", {}, user_id, fallback)
+                    return self._reply(user_id, message, reply)
+
+        
 
         # ── Handle suggested_specialty response ──
         if state.get("step") == "suggested_specialty":
@@ -368,7 +559,7 @@ class DialogManager:
 
             if state.get("step") == "doctor_slot_proposal":
                 if entities.get("_confirm") or entities.get("confirmation") == "yes":
-                    state["step"] = None
+                    state["step"] = "None" 
                     _user_states[user_id] = state
                 elif entities.get("_later") or entities.get("navigation") == "later":
                     return self._handle_later_slot(user_id, message, state)
@@ -553,13 +744,23 @@ class DialogManager:
             if not patient_uuid:
                 raise Exception("Could not fetch patient UUID.")
 
+            # Generate AI Summary for the appointment
+            history = conversation_history.get_history(user_id)
+            patient_context = {
+                "symptoms": collected.get("symptoms", "Not specified"),
+                "specialty": collected.get("specialty", "Not specified"),
+                "visit_type": collected.get("visit_type", "CONSULTATION"),
+            }
+            ai_summary = gemini_client.generate_preconsultation_summary(history, patient_context)
+
             payload = {
                 "appointment": {
                     "idPatient": patient_uuid,
                     "idDoctor": collected.get("doctor_id"),
                     "scheduledAt": scheduled_at,
                     "type": collected.get("visit_type", "CONSULTATION"),
-                    "status": "PENDING_DOCTOR_CONFIRMATION"
+                    "status": "PENDING_DOCTOR_CONFIRMATION",
+                    "aiSummary": ai_summary
                 },
                 "createdByRole": "PATIENT"
             }
@@ -715,3 +916,446 @@ class DialogManager:
         reply = self._generate_reply("no_earlier_slots", {}, user_id,
             "Sorry, no earlier slots available.")
         return self._reply(user_id, message, reply)
+    
+    
+    def _handle_cancel_flow(self, user_id: str, message: str, state: dict, entities: dict) -> str:
+    
+        collected = state.setdefault("collected", {})
+
+        # ── Step 1: Fetch upcoming appointments ──
+        if state.get("step") is None:
+            try:
+                appointments = appointment_api.list_appointments_by_patient({"user_id": user_id})
+                upcoming = [
+                    appt for appt in (appointments or [])
+                    if appt.get("status", "").lower() == "scheduled"
+                ]
+            except Exception as e:
+                logger.error(f"Cancel flow — fetch error: {e}")
+                state = {"current_flow": None, "step": None, "collected": {}}
+                _user_states[user_id] = state
+                return self._reply(user_id, message,
+                    "Sorry, I couldn't retrieve your appointments. Please try again later.")
+
+            if not upcoming:
+                state = {"current_flow": None, "step": None, "collected": {}}
+                _user_states[user_id] = state
+                return self._reply(user_id, message,
+                    "You don't have any upcoming appointments to cancel.")
+
+            # Build doctor → appointments map
+            doctors = {}
+            for appt in upcoming:
+                doctor_id = appt.get("idDoctor")
+                doctor_name = appt.get("doctorName") or appt.get("doctor_name")
+                if not doctor_name:
+                   try:
+                        profile = user_api.fetch_doctor_profile({"user_id": user_id}, doctor_id)
+                        if profile:
+                            first = profile.get("firstName", "")
+                            last = profile.get("lastName", "")
+                            doctor_name = f"{first} {last}".strip() or "Unknown Doctor"
+                   except Exception:
+                        doctor_name = "Unknown Doctor"
+                doctors.setdefault(doctor_name, []).append(appt)
+
+            state["step"] = "choose_doctor"
+            state["appointments"] = doctors
+            _user_states[user_id] = state
+
+            doctor_list = ", ".join(doctors.keys())
+            return self._reply(user_id, message,
+                f"You have upcoming appointments with: {doctor_list}.\n\n"
+                f"Which doctor's appointment would you like to cancel?")
+
+        # ── Step 2: Match doctor by name ──
+        if state.get("step") == "choose_doctor":
+            doctors = state.get("appointments", {})
+            user_input = message.strip().lower()
+            
+            # ── Handle contextual questions about appointments ──
+            is_question = any(q in user_input for q in [
+                "when", "what time", "what date", "which day", "how many",
+                "tell me more", "details", "info", "information", "show me",
+                "list", "what appointment", "which appointment"
+            ])
+            if is_question and not entities.get("doctor_name"):
+                # Build a summary of all upcoming appointments
+                summary_lines = []
+                for doctor_name, appts in doctors.items():
+                    for appt in appts:
+                        scheduled_at = appt.get("scheduledAt", "Unknown time")
+                        status = appt.get("status", "")
+                        summary_lines.append(f"• Dr. {doctor_name} — {scheduled_at} ({status})")
+                summary = "\n".join(summary_lines)
+                return self._reply(user_id, message,
+                    f"Here are your upcoming appointments:\n{summary}\n\n"
+                    f"Which doctor's appointment would you like to cancel?")
+
+            # Try to match from LLM-extracted doctor_name entity first
+            extracted_name = entities.get("doctor_name", "")
+
+            matched_doctor = None
+            for doctor_name in doctors:
+                name_lower = doctor_name.lower()
+                if (extracted_name and extracted_name.lower() in name_lower) or \
+                   (user_input in name_lower) or \
+                   (name_lower in user_input):
+                    matched_doctor = doctor_name
+                    break
+
+            if not matched_doctor:
+                doctor_list = ", ".join(doctors.keys())
+                return self._reply(user_id, message,
+                    f"I couldn't match that to a doctor. Your upcoming appointments are with: {doctor_list}.\n"
+                    f"Please type the doctor's name.")
+
+            appts = doctors[matched_doctor]
+
+           # If only one appointment → go straight to confirm
+            if len(appts) == 1:
+                appt = appts[0]
+                collected["appointment_id"] = appt["id"]
+                collected["doctor_name"] = matched_doctor
+                collected["scheduled_at"] = appt.get("scheduledAt", "")
+
+                # Check late cancel
+                try:
+                    appt_dt = datetime.datetime.fromisoformat(
+                        collected["scheduled_at"].replace("Z", ""))
+                    hours_until = (appt_dt - datetime.datetime.now()).total_seconds() / 3600
+                    collected["is_late_cancel"] = hours_until < 24
+                    collected["hours_until"] = round(hours_until, 1)
+                except Exception:
+                    collected["is_late_cancel"] = False
+
+                state["step"] = "cancel_confirm"
+                _user_states[user_id] = state
+
+                late_warning = (
+                    "\n\n⚠️ This is a late cancellation (less than 24h). A penalty may be applied."
+                    if collected["is_late_cancel"] else ""
+                )
+                return self._reply(user_id, message,
+                    f"Are you sure you want to cancel your appointment with Dr. {matched_doctor} "
+                    f"on {collected['scheduled_at']}?{late_warning}\n\n(yes/no)")
+
+            # Multiple appointments → let patient choose
+            state["step"] = "choose_appt"
+            state["chosen_doctor"] = matched_doctor
+            state["doctor_appts"] = appts
+            _user_states[user_id] = state
+
+            listing = "\n".join([f"{i+1}) {a['scheduledAt']}" for i, a in enumerate(appts)])
+            return self._reply(user_id, message,
+                f"You have multiple appointments with Dr. {matched_doctor}:\n{listing}\n\n"
+                f"Please reply with the number of the appointment to cancel.")
+
+        # ── Step 3: Choose appointment number (multiple) ──
+        if state.get("step") == "choose_appt":
+            try:
+                idx = int(message.strip()) - 1
+                appt = state["doctor_appts"][idx]
+            except (ValueError, IndexError):
+                return self._reply(user_id, message,
+                    "Invalid choice. Please reply with the number of the appointment.")
+
+            collected["appointment_id"] = appt["id"]
+            collected["doctor_name"] = state["chosen_doctor"]
+            collected["scheduled_at"] = appt.get("scheduledAt", "")
+
+            try:
+                appt_dt = datetime.datetime.fromisoformat(
+                collected["scheduled_at"].replace("Z", ""))
+                hours_until = (appt_dt - datetime.datetime.now()).total_seconds() / 3600
+                collected["is_late_cancel"] = hours_until < 24
+                collected["hours_until"] = round(hours_until, 1)
+            except Exception:
+                collected["is_late_cancel"] = False
+
+            state["step"] = "cancel_confirm"
+            _user_states[user_id] = state
+
+            late_warning = (
+                "\n\n⚠️ This is a late cancellation (less than 24h). A penalty may be applied."
+                if collected["is_late_cancel"] else ""
+            )
+            return self._reply(user_id, message,
+                f"Are you sure you want to cancel your appointment with Dr. {collected['doctor_name']} "
+                f"on {collected['scheduled_at']}?{late_warning}\n\n(yes/no)")
+
+        # ── Step 4: Confirm cancellation ──
+        if state.get("step") == "cancel_confirm":
+            if entities.get("_deny") or entities.get("confirmation") == "no":
+                state = {"current_flow": None, "step": None, "collected": {}}
+                _user_states[user_id] = state
+                return self._reply(user_id, message,
+                    "No problem! Your appointment has not been cancelled. 😊")
+
+            elif entities.get("_confirm") or entities.get("confirmation") == "yes":
+                # Cancel immediately without asking for reason
+                appointment_id = collected["appointment_id"]
+                try:
+                    result = appointment_api.cancel_appointment(
+                        {"user_id": user_id}, appointment_id)
+                    if not result:
+                        raise Exception("No response from server.")
+                    penalty_note = (
+                        "\n\n⚠️ Because this was a late cancellation, a penalty has been recorded."
+                        if collected.get("is_late_cancel") else ""
+                    )
+                    doctor_name = collected.get("doctor_name", "your doctor")
+                    scheduled_at = collected.get("scheduled_at", "")
+                    state = {"current_flow": None, "step": None, "collected": {}}
+                    _user_states[user_id] = state
+                    return self._reply(user_id, message,
+                        f"Your appointment with Dr. {doctor_name} on {scheduled_at} has been cancelled.{penalty_note}"
+                        f"has been successfully cancelled.{penalty_note} 🗓️")
+                except Exception as e:
+                    logger.error(f"Cancellation error: {e}")
+                    state = {"current_flow": None, "step": None, "collected": {}}
+                    _user_states[user_id] = state
+                    return self._reply(user_id, message,
+                        f"Sorry, I couldn't cancel your appointment due to an error: {e}\nPlease try again later.")
+            else:
+                return self._reply(user_id, message,
+                    "Please confirm cancellation with 'yes' or 'no'.")
+
+    def _handle_reschedule_flow(self, user_id: str, message: str, state: dict, entities: dict) -> str:
+        collected = state.setdefault("collected", {})
+
+        # ── Step 1: Fetch upcoming appointments ──
+        if state.get("step") is None:
+            try:
+                appointments = appointment_api.list_appointments_by_patient({"user_id": user_id})
+                upcoming = [
+                    appt for appt in (appointments or [])
+                    if appt.get("status", "").lower() == "scheduled"
+                ]
+            except Exception as e:
+                logger.error(f"Reschedule flow — fetch error: {e}")
+                state = {"current_flow": None, "step": None, "collected": {}}
+                _user_states[user_id] = state
+                return self._reply(user_id, message,
+                    "Sorry, I couldn't retrieve your appointments. Please try again later.")
+
+            if not upcoming:
+                state = {"current_flow": None, "step": None, "collected": {}}
+                _user_states[user_id] = state
+                return self._reply(user_id, message,
+                    "You don't have any upcoming appointments to reschedule.")
+
+            # Build doctor → appointments map
+            doctors = {}
+            for appt in upcoming:
+                doctor_id = appt.get("idDoctor")
+                doctor_name = appt.get("doctorName") or appt.get("doctor_name")
+                if not doctor_name:
+                    try:
+                        profile = user_api.fetch_doctor_profile({"user_id": user_id}, doctor_id)
+                        if profile:
+                            first = profile.get("firstName", "")
+                            last = profile.get("lastName", "")
+                            doctor_name = f"{first} {last}".strip() or "Unknown Doctor"
+                    except Exception:
+                        doctor_name = "Unknown Doctor"
+                doctors.setdefault(doctor_name, []).append(appt)
+
+            state["step"] = "choose_doctor"
+            state["appointments"] = doctors
+            _user_states[user_id] = state
+
+            doctor_list = ", ".join(doctors.keys())
+            return self._reply(user_id, message,
+                f"You have upcoming appointments with: {doctor_list}.\n\n"
+                f"Which doctor's appointment would you like to reschedule?")
+
+        # ── Step 2: Match doctor by name ──
+        if state.get("step") == "choose_doctor":
+            doctors = state.get("appointments", {})
+            user_input = message.strip().lower()
+            
+            # Try to match from LLM-extracted doctor_name entity first
+            extracted_name = entities.get("doctor_name", "")
+
+            matched_doctor = None
+            for doctor_name in doctors:
+                name_lower = doctor_name.lower()
+                if (extracted_name and extracted_name.lower() in name_lower) or \
+                   (user_input in name_lower) or \
+                   (name_lower in user_input):
+                    matched_doctor = doctor_name
+                    break
+
+            if not matched_doctor:
+                doctor_list = ", ".join(doctors.keys())
+                return self._reply(user_id, message,
+                    f"I couldn't match that to a doctor. Your upcoming appointments are with: {doctor_list}.\n"
+                    f"Please type the doctor's name.")
+
+            appts = doctors[matched_doctor]
+
+            if len(appts) == 1:
+                appt = appts[0]
+                collected["appointment_id"] = appt["id"]
+                collected["doctor_id"] = appt["idDoctor"]
+                collected["doctor_name"] = matched_doctor
+                collected["current_scheduled_at"] = appt.get("scheduledAt", "")
+                collected["ai_summary"] = appt.get("aiSummary", "")
+                
+                state["step"] = "propose_new_slots"
+                _user_states[user_id] = state
+                # Fall through to propose slots
+            else:
+                state["step"] = "choose_appt"
+                state["chosen_doctor"] = matched_doctor
+                state["doctor_appts"] = appts
+                _user_states[user_id] = state
+
+                listing = "\n".join([f"{i+1}) {a['scheduledAt']}" for i, a in enumerate(appts)])
+                return self._reply(user_id, message,
+                    f"You have multiple appointments with Dr. {matched_doctor}:\n{listing}\n\n"
+                    f"Please reply with the number of the appointment to reschedule.")
+
+        # ── Step 3: Choose appointment number (multiple) ──
+        if state.get("step") == "choose_appt":
+            try:
+                idx = int(message.strip()) - 1
+                appt = state["doctor_appts"][idx]
+            except (ValueError, IndexError):
+                return self._reply(user_id, message,
+                    "Invalid choice. Please reply with the number of the appointment.")
+
+            collected["appointment_id"] = appt["id"]
+            collected["doctor_id"] = appt["idDoctor"]
+            collected["doctor_name"] = state["chosen_doctor"]
+            collected["current_scheduled_at"] = appt.get("scheduledAt", "")
+            collected["ai_summary"] = appt.get("aiSummary", "")
+            
+            state["step"] = "propose_new_slots"
+            _user_states[user_id] = state
+            # Fall through
+
+        # ── Step 4: Propose new slots ──
+        if state.get("step") == "propose_new_slots":
+            # Handle confirmation/navigation from entities
+            if entities.get("_confirm") or entities.get("confirmation") == "yes":
+                state["step"] = "get_reason"
+                _user_states[user_id] = state
+                return self._reply(user_id, message,
+                    "Could you please tell me why you're rescheduling? (e.g., 'Work conflict', 'Feeling better', or just type 'none')")
+            
+            elif entities.get("_deny") or entities.get("confirmation") == "no":
+                # Patient refused the proposed slot
+                return self._handle_later_slot(user_id, message, state)
+
+            elif entities.get("_later") or entities.get("navigation") == "later":
+                return self._handle_later_slot(user_id, message, state)
+            
+            elif entities.get("_earlier") or entities.get("navigation") == "earlier":
+                return self._handle_earlier_slot(user_id, message, state)
+
+            # If we don't have a proposed slot yet, find the soonest one
+            if "slot_time" not in collected:
+                import datetime
+                today = datetime.date.today()
+                now = datetime.datetime.now()
+                best_slot = None
+                
+                for offset in range(0, 14):
+                    date_obj = today + datetime.timedelta(days=offset)
+                    date_str = date_obj.isoformat()
+                    slots = appointment_api.list_slots_for_doctor({"user_id": user_id}, collected["doctor_id"], date_str)
+                    
+                    available_slots = []
+                    for slot in slots:
+                        slot_dt = datetime.datetime.strptime(f"{date_str} {slot}", "%Y-%m-%d %H:%M")
+                        # Don't propose the same slot or past slots
+                        if slot_dt > now and f"{date_str}T{slot}:00" != collected["current_scheduled_at"]:
+                            available_slots.append(slot)
+                    
+                    if available_slots:
+                        best_slot = {"date": date_str, "time": available_slots[0]}
+                        break
+                
+                if not best_slot:
+                    state = {"current_flow": None, "step": None, "collected": {}}
+                    _user_states[user_id] = state
+                    return self._reply(user_id, message,
+                        f"I couldn't find any other available slots for Dr. {collected['doctor_name']} in the next 2 weeks. "
+                        "Please try again later or contact the clinic.")
+
+                collected["date"] = best_slot["date"]
+                collected["slot_time"] = best_slot["time"]
+                _user_states[user_id] = state
+                
+                ctx = {
+                    "doctor_name": collected["doctor_name"],
+                    "date": collected["date"],
+                    "time": collected["slot_time"]
+                }
+                fallback = (
+                    f"Dr. {collected['doctor_name']} is available on {collected['date']} at {collected['slot_time']}.\n"
+                    f"Would you like to move your appointment to this time? (yes / later / earlier)"
+                )
+                reply = self._generate_reply("propose_reschedule_slot", ctx, user_id, fallback)
+                return self._reply(user_id, message, reply)
+
+        # ── Step 5: Get reason and finalize ──
+        if state.get("step") == "get_reason":
+            reason = message.strip()
+            if reason.lower() in ("none", "no reason", "n/a", "no"):
+                reason = "Patient requested reschedule via assistant."
+            
+            collected["reason"] = reason
+            new_scheduled_at = f"{collected['date']}T{collected['slot_time']}:00"
+            
+            # Generate updated AI Summary
+            updated_summary = gemini_client.generate_reschedule_summary(
+                collected.get("ai_summary", ""),
+                reason,
+                "", # we could ask for new symptoms but let's keep it simple for now
+                collected.get("current_scheduled_at", ""),
+                collected["date"],
+                collected["slot_time"]
+            )
+
+            try:
+                result = appointment_api.postpone_appointment(
+                    {"user_id": user_id},
+                    collected["appointment_id"],
+                    new_scheduled_at,
+                    reason=reason,
+                    updated_ai_summary=updated_summary
+                )
+                
+                if not result:
+                    raise Exception("No response from appointment service.")
+
+                state = {"current_flow": None, "step": None, "collected": {}}
+                _user_states[user_id] = state
+                
+                ctx = {
+                    "doctor_name": collected["doctor_name"],
+                    "date": collected["date"],
+                    "time": collected["slot_time"]
+                }
+                fallback = (
+                    f"Great! Your request to reschedule your appointment with Dr. {collected['doctor_name']} "
+                    f"to {collected['date']} at {collected['slot_time']} has been sent to the doctor for approval. 🗓️"
+                )
+                reply = self._generate_reply("reschedule_success", ctx, user_id, fallback)
+                return self._reply(user_id, message, reply)
+
+            except Exception as e:
+                logger.error(f"Reschedule error: {e}")
+                state = {"current_flow": None, "step": None, "collected": {}}
+                _user_states[user_id] = state
+                return self._reply(user_id, message,
+                    f"Sorry, I couldn't process your reschedule request: {e}\nPlease try again later.")
+
+        return self._reply(user_id, message, "I'm not sure how to help with that right now.")
+
+                
+
+        
