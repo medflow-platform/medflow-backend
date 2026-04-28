@@ -169,7 +169,7 @@ public class AppointmentService {
         if (doctorId == null) {
             return List.of();
         }
-        return appointmentRepository.findByIdDoctorAndStatusOrderByScheduledAtAsc(doctorId, STATUS_SCHEDULED);
+        return appointmentRepository.findByIdDoctorOrderByScheduledAtAsc(doctorId);
     }
 
     public List<DoctorPatientSummaryDTO> getDoctorPatients(UUID doctorId) {

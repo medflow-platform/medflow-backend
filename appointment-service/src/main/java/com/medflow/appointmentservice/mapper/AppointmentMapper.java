@@ -27,7 +27,12 @@ public class AppointmentMapper {
         dto.setStatus(appointment.getStatus());
         dto.setScheduledAt(appointment.getScheduledAt());
         dto.setCreatedAt(appointment.getCreatedAt());
-        dto.setPreconsultation(toDTO(appointment.getPreconsultation()));
+        try {
+            dto.setPreconsultation(toDTO(appointment.getPreconsultation()));
+        } catch (Exception e) {
+            // Lazy loading might fail outside of transaction
+            dto.setPreconsultation(null);
+        }
         return dto;
     }
 

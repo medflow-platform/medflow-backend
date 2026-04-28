@@ -13,7 +13,7 @@ import java.util.UUID;
 @Repository
 public interface AppointmentRepository extends JpaRepository<Appointment, Long> {
     List<Appointment> findByIdPatient(UUID idPatient);
-    List<Appointment> findByIdDoctorAndStatusOrderByScheduledAtAsc(UUID idDoctor, String status);
+    List<Appointment> findByIdDoctorOrderByScheduledAtAsc(UUID idDoctor);
     boolean existsByIdPatient(UUID idPatient);
     boolean existsByIdPatientAndIdDoctor(UUID idPatient, UUID idDoctor);
 

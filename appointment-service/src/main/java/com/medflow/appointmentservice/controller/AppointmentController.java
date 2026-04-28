@@ -71,7 +71,7 @@ public class AppointmentController {
      * Returns the created appointment with HTTP 201.
      */
     @PostMapping
-    public ResponseEntity<AppointmentDTO> createAppointment(
+    public ResponseEntity<?> createAppointment(
             @RequestBody JsonNode payload,
             @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestHeader(value = "X-User-Id", required = false) String userIdHeader) {
@@ -129,9 +129,19 @@ public class AppointmentController {
             );
         }
 
-        Appointment created = appointmentService.createAppointment(appointment, createdByRole);
-        AppointmentDTO dto = AppointmentMapper.toDTO(created);
-        return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+        try {
+            Appointment created = appointmentService.createAppointment(appointment, createdByRole);
+            AppointmentDTO dto = AppointmentMapper.toDTO(created);
+            return ResponseEntity.status(HttpStatus.CREATED).body(dto);
+        } catch (Exception e) {
+            e.printStackTrace();
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .body(java.util.Map.of(
+                        "message", "Internal Error: " + e.getMessage(),
+                        "details", e.getClass().getName(),
+                        "timestamp", java.time.LocalDateTime.now().toString()
+                    ));
+        }
     }
 
     private UUID parseUuid(String raw) {

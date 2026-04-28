@@ -35,6 +35,22 @@ public class PatientInsuranceRegistration {
     @Builder.Default
     private RegistrationStatus status = RegistrationStatus.PENDING;
 
+    private Double monthlySalary;
+
+    private Double annualSalary;
+
+    private Double insurancePercentage;
+
+    private Double annualCoverage;
+
+    private Integer age;
+
+    private Double bmi;
+
+    private Boolean smoker;
+
+    private String chronicConditions;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
 

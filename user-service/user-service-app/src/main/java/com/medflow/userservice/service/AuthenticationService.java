@@ -18,11 +18,12 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import java.util.UUID;
 
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 @Service
 @RequiredArgsConstructor
@@ -220,27 +221,28 @@ public class AuthenticationService {
             extraClaims.put("role", user.getRole().name());
         }
 
-        // Try to get hospitalId from staff info (if staff record exists)
-        UUID hospitalId = null;
-        StaffJwtInfoResponse staffInfo = hospitalProvisioningClient.getStaffInfoByUserId(user.getId());
-        if (staffInfo != null) {
-            if (staffInfo.getRole() != null) {
-                extraClaims.put("staffRole", staffInfo.getRole());
-            }
-            if (staffInfo.getHospitalId() != null) {
-                hospitalId = staffInfo.getHospitalId();
-            }
-        }
+        // Call hospital-service with a strict 1.5-second timeout to avoid blocking login
+        try {
+            UUID hospitalId = CompletableFuture.supplyAsync(() -> {
+                UUID hid = null;
+                StaffJwtInfoResponse staffInfo = hospitalProvisioningClient.getStaffInfoByUserId(user.getId());
+                if (staffInfo != null) {
+                    if (staffInfo.getRole() != null) {
+                        extraClaims.put("staffRole", staffInfo.getRole());
+                    }
+                    hid = staffInfo.getHospitalId();
+                }
+                if (hid == null) {
+                    hid = hospitalProvisioningClient.getHospitalIdByUserId(user.getId());
+                }
+                return hid;
+            }).get(1500, TimeUnit.MILLISECONDS);
 
-        // Fallback: if no staff info, try to get hospitalId directly from
-        // hospital-service
-        if (hospitalId == null) {
-            hospitalId = hospitalProvisioningClient.getHospitalIdByUserId(user.getId());
-        }
-
-        // Add hospitalId to JWT if available
-        if (hospitalId != null) {
-            extraClaims.put("hospitalId", hospitalId.toString());
+            if (hospitalId != null) {
+                extraClaims.put("hospitalId", hospitalId.toString());
+            }
+        } catch (Exception e) {
+            log.debug("Hospital-service lookup skipped for userId={}: {}", user.getId(), e.getMessage());
         }
 
         return jwtService.generateToken(extraClaims, user);

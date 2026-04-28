@@ -19,4 +19,7 @@ public class OcrResultDto {
     private String extractedCareType;
     private LocalDate extractedDate;
     private String analysisNotes;
+    private String fileUrl;
+    private String extractedDescription;
+    private String extractedDoctorName;
 }

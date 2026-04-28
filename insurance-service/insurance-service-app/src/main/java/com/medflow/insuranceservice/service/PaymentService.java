@@ -4,6 +4,7 @@ import com.stripe.Stripe;
 import com.stripe.exception.StripeException;
 import com.stripe.model.PaymentIntent;
 import com.stripe.param.PaymentIntentCreateParams;
+import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -17,15 +18,25 @@ public class PaymentService {
     @Value("${stripe.api.key}")
     private String stripeApiKey;
 
+    @PostConstruct
+    public void init() {
+        Stripe.apiKey = stripeApiKey;
+    }
+
     /**
      * Creates a Stripe PaymentIntent for the given refund amount.
      * Returns a map containing client_secret and payment_intent_id.
      */
     public Map<String, String> createPaymentIntent(BigDecimal amount, String currency, Long claimId, String patientName) {
-        Stripe.apiKey = stripeApiKey;
+        // Mock Stripe payment for local testing when no real API key is provided
+        if (Stripe.apiKey == null || "sk_test_placeholder".equals(Stripe.apiKey)) {
+            Map<String, String> mockResult = new HashMap<>();
+            mockResult.put("client_secret", "pi_mock_secret_" + claimId + "_" + System.currentTimeMillis());
+            mockResult.put("payment_intent_id", "pi_mock_" + claimId + "_" + System.currentTimeMillis());
+            return mockResult;
+        }
 
         try {
-            // Stripe amounts are in the smallest currency unit (e.g., cents)
             long amountInCents = amount.multiply(BigDecimal.valueOf(100)).longValue();
 
             PaymentIntentCreateParams params = PaymentIntentCreateParams.builder()
