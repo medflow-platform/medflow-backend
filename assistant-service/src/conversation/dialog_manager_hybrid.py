@@ -263,6 +263,35 @@ class DialogManager:
         return self._reply(user_id, message, reply)
 
 
+    def _get_patient_busy_slots(self, user_id: str) -> set:
+        """Fetch patient appointments and return a set of (date_str, time_str) tuples."""
+        try:
+            # Get the correct patient UUID from the profile
+            profile = user_api.fetch_patient_profile({"user_id": user_id}, user_id)
+            patient_uuid = profile.get("id") if profile else user_id
+            
+            session = {"user_id": user_id, "patient_uuid": patient_uuid}
+            patient_appts = appointment_api.list_appointments_by_patient(session)
+            
+            busy = set()
+            for appt in (patient_appts or []):
+                # Only consider active appointments
+                status = appt.get("status", "").upper()
+                # Consider almost any status except explicitly cancelled/rejected as "busy"
+                if status not in ("CANCELLED", "REJECTED", "MISSED", "CANCEL_REQUESTED"):
+                    s_at = appt.get("scheduledAt")
+                    if s_at:
+                        parts = s_at.split("T")
+                        if len(parts) >= 2:
+                            d_part = parts[0]
+                            t_part = parts[1][:5] # HH:MM
+                            busy.add((d_part, t_part))
+            return busy
+        except Exception as e:
+            logger.error(f"Error fetching patient busy slots: {e}")
+            return set()
+
+
     def _handle_book_flow(self, user_id: str, message: str, state: dict, entities: dict) -> str:
         collected = state["collected"]
         # ── Step 0: Collect symptoms / specialty ──
@@ -477,7 +506,7 @@ class DialogManager:
         if state.get("step") == "suggested_specialty":
             suggestions = state.get("suggested_specialties", [])
 
-            if entities.get("refuse_suggestion") or collected.get("_refuse"):
+            if entities.get("refuse_suggestion") or collected.get("_refuse") or entities.get("_deny"):
                 collected.pop("_refuse", None)
                 collected.pop("symptoms", None)
                 collected.pop("specialty", None)
@@ -489,6 +518,11 @@ class DialogManager:
 
             if entities.get("specialty"):
                 collected["specialty"] = entities["specialty"]
+                state["step"] = None
+                _user_states[user_id] = state
+            elif entities.get("_confirm") and len(suggestions) == 1:
+                # User said "yes" to a single suggestion
+                collected["specialty"] = suggestions[0]
                 state["step"] = None
                 _user_states[user_id] = state
             else:
@@ -554,19 +588,21 @@ class DialogManager:
                 return self._reply(user_id, message, reply)
 
         # ── Step 2: Doctor & slot proposal ──
+        if state.get("step") == "doctor_slot_proposal":
+            if entities.get("_confirm") or entities.get("confirmation") == "yes":
+                state["step"] = None 
+                _user_states[user_id] = state
+            elif entities.get("_later") or entities.get("navigation") == "later":
+                return self._handle_later_slot(user_id, message, state)
+            elif entities.get("_earlier") or entities.get("navigation") == "earlier":
+                return self._handle_earlier_slot(user_id, message, state)
+            elif entities.get("_deny") or entities.get("confirmation") == "no":
+                # Clear the problematic slot so we search for a new one
+                collected.pop("slot_time", None)
+                return self._handle_later_slot(user_id, message, state)
+
         if "doctor_id" not in collected or "slot_time" not in collected:
             import datetime
-
-            if state.get("step") == "doctor_slot_proposal":
-                if entities.get("_confirm") or entities.get("confirmation") == "yes":
-                    state["step"] = "None" 
-                    _user_states[user_id] = state
-                elif entities.get("_later") or entities.get("navigation") == "later":
-                    return self._handle_later_slot(user_id, message, state)
-                elif entities.get("_earlier") or entities.get("navigation") == "earlier":
-                    return self._handle_earlier_slot(user_id, message, state)
-                elif entities.get("_deny") or entities.get("confirmation") == "no":
-                    return self._handle_later_slot(user_id, message, state)
 
             state["step"] = "doctor_slot_proposal"
             try:
@@ -597,6 +633,10 @@ class DialogManager:
 
             today = datetime.date.today()
             now = datetime.datetime.now()
+            
+            # Fetch patient busy slots once before searching
+            patient_busy_slots = self._get_patient_busy_slots(user_id)
+
             best_doctor = None
             best_slot = None
             for d in doctors_sorted:
@@ -604,11 +644,11 @@ class DialogManager:
                     date_obj = today + datetime.timedelta(days=offset)
                     date_str = date_obj.isoformat()
                     slots = appointment_api.list_slots_for_doctor({"user_id": user_id}, d["id"], date_str)
-                    # Only consider slots that are in the future
+                    # Only consider slots that are in the future AND not conflicting with patient
                     available_slots = []
                     for slot in slots:
                         slot_dt = datetime.datetime.strptime(f"{date_str} {slot}", "%Y-%m-%d %H:%M")
-                        if slot_dt > now:
+                        if slot_dt > now and (date_str, slot) not in patient_busy_slots:
                             available_slots.append(slot)
                     if available_slots:
                         best_doctor = d
@@ -773,10 +813,14 @@ class DialogManager:
                 raise Exception(error_msg)
         except Exception as e:
             logger.error(f"Booking error: {e}")
-            state = {"current_flow": None, "step": None, "collected": {}}
+            # Keep context to allow retrying with another slot/time
+            collected.pop("confirmed", None)
+            collected.pop("slot_time", None)
+            state["step"] = None  # Allow fresh slot search in the next turn
             _user_states[user_id] = state
+            
             reply = self._generate_reply("booking_error", {"error": str(e)}, user_id,
-                f"Sorry, the booking failed: {e}\nPlease try again later.")
+                f"Sorry, the booking failed: {e}\nWould you like to try finding another time slot?")
             return self._reply(user_id, message, reply)
 
         # ── Success ──
@@ -810,6 +854,9 @@ class DialogManager:
         Suggère des spécialités basées sur les symptômes.
         Supporte le matching partiel (ex: 'j'ai mal à la tête' → 'headache').
         """
+        if not symptoms_text.strip():
+            return []
+
         user_symptoms = [
             s.strip().lower()
             for s in symptoms_text.replace("/", ",").split(",")
@@ -817,6 +864,10 @@ class DialogManager:
         ]
         all_words = symptoms_text.lower().split()
         suggested = []
+        
+        # Always allow General Medicine for any symptoms
+        suggested.append("General Medicine")
+
         for key, specs in self.SYMPTOM_SPECIALTY_MAP.items():
             key_lower = key.lower()
             # Match exact sur symptôme complet
@@ -831,6 +882,7 @@ class DialogManager:
             key_words = key_lower.split()
             if len(key_words) > 1 and all(w in all_words for w in key_words):
                 suggested.extend(specs)
+        
         return list(dict.fromkeys(suggested))  # dédoublonner en gardant l'ordre
 
     def _handle_later_slot(self, user_id: str, message: str, state: dict) -> str:
@@ -842,8 +894,9 @@ class DialogManager:
         cur_date = datetime.datetime.strptime(cur_date_str, "%Y-%m-%d").date()
 
         # First: check remaining slots on the SAME day (after current time)
+        patient_busy_slots = self._get_patient_busy_slots(user_id)
         same_day_slots = appointment_api.list_slots_for_doctor({"user_id": user_id}, collected["doctor_id"], cur_date_str)
-        later_slots = [s for s in same_day_slots if s > cur_time]
+        later_slots = [s for s in same_day_slots if s > cur_time and (cur_date_str, s) not in patient_busy_slots]
         if later_slots:
             collected["date"] = cur_date_str
             collected["slot_time"] = later_slots[0]
@@ -857,12 +910,13 @@ class DialogManager:
         for offset in range(1, 15):
             date_str = (cur_date + datetime.timedelta(days=offset)).isoformat()
             slots = appointment_api.list_slots_for_doctor({"user_id": user_id}, collected["doctor_id"], date_str)
-            if slots:
+            available_slots = [s for s in slots if (date_str, s) not in patient_busy_slots]
+            if available_slots:
                 collected["date"] = date_str
-                collected["slot_time"] = slots[0]
+                collected["slot_time"] = available_slots[0]
                 _user_states[user_id] = state
-                ctx = {"doctor_name": collected["doctor_name"], "date": date_str, "time": slots[0]}
-                fallback = f"Next available: Dr. {collected['doctor_name']} on {date_str} at {slots[0]}. Accept? (yes/later/earlier)"
+                ctx = {"doctor_name": collected["doctor_name"], "date": date_str, "time": available_slots[0]}
+                fallback = f"Next available: Dr. {collected['doctor_name']} on {date_str} at {available_slots[0]}. Accept? (yes/later/earlier)"
                 reply = self._generate_reply("propose_later_slot", ctx, user_id, fallback)
                 return self._reply(user_id, message, reply)
 
@@ -887,8 +941,9 @@ class DialogManager:
         today = datetime.date.today()
 
         # First: check earlier slots on the SAME day (before current time)
+        patient_busy_slots = self._get_patient_busy_slots(user_id)
         same_day_slots = appointment_api.list_slots_for_doctor({"user_id": user_id}, collected["doctor_id"], cur_date_str)
-        earlier_slots = [s for s in same_day_slots if s < cur_time]
+        earlier_slots = [s for s in same_day_slots if s < cur_time and (cur_date_str, s) not in patient_busy_slots]
         if earlier_slots:
             collected["date"] = cur_date_str
             collected["slot_time"] = earlier_slots[-1]  # latest of the earlier slots
@@ -905,12 +960,13 @@ class DialogManager:
                 break
             date_str = check_date.isoformat()
             slots = appointment_api.list_slots_for_doctor({"user_id": user_id}, collected["doctor_id"], date_str)
-            if slots:
+            available_slots = [s for s in slots if (date_str, s) not in patient_busy_slots]
+            if available_slots:
                 collected["date"] = date_str
-                collected["slot_time"] = slots[-1]  # latest slot on the earlier day
+                collected["slot_time"] = available_slots[-1]  # latest slot on the earlier day
                 _user_states[user_id] = state
-                ctx = {"doctor_name": collected["doctor_name"], "date": date_str, "time": slots[-1]}
-                fallback = f"Earlier slot: Dr. {collected['doctor_name']} on {date_str} at {slots[-1]}. Accept? (yes/later/earlier)"
+                ctx = {"doctor_name": collected["doctor_name"], "date": date_str, "time": available_slots[-1]}
+                fallback = f"Earlier slot: Dr. {collected['doctor_name']} on {date_str} at {available_slots[-1]}. Accept? (yes/later/earlier)"
                 reply = self._generate_reply("propose_earlier_slot", ctx, user_id, fallback)
                 return self._reply(user_id, message, reply)
         reply = self._generate_reply("no_earlier_slots", {}, user_id,
