@@ -34,7 +34,7 @@ class DialogManager:
         "shortness of breath": ["Pulmonology", "Cardiology"],
         "cough": ["Pulmonology"],
         "wheezing": ["Pulmonology"],
-        "headache": ["Neurology"],
+        "headache": ["Neurology","General Medicine"],
         "dizziness": ["Neurology", "ENT"],
         "vertigo": ["ENT", "Neurology"],
         "seizures": ["Neurology"],
