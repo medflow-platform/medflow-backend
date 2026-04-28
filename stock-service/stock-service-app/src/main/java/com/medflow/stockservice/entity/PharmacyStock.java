@@ -4,6 +4,7 @@ import jakarta.persistence.*;
 import lombok.*;
 
 import java.time.LocalDateTime;
+import java.util.UUID;
 
 @Entity
 @Data
@@ -28,4 +29,6 @@ public class PharmacyStock {
     @OneToOne
     @JoinColumn(name = "product_id", unique = true)
     private PharmacyProduct product;
+
+    private UUID pharmacistId; // 🔥 AJOUT
 }

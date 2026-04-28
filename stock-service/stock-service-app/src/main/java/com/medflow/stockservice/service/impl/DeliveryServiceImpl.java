@@ -1,12 +1,14 @@
 package com.medflow.stockservice.service.impl;
 
 import com.medflow.stockservice.entity.Delivery;
+import com.medflow.stockservice.entity.enums.DeliveryStatus;
 import com.medflow.stockservice.repository.DeliveryRepository;
 import com.medflow.stockservice.service.DeliveryService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.UUID;
 
 @Service
 @RequiredArgsConstructor
@@ -50,5 +52,27 @@ public class DeliveryServiceImpl implements DeliveryService {
     @Override
     public void delete(Long id) {
         repository.deleteById(id);
+    }
+
+
+    @Override
+    public List<Delivery> getByDeliveryAgent(UUID agentId) {
+        return repository.findByDeliveryAgentId(agentId);
+    }
+
+    public Delivery acceptDelivery(Long id) {
+        Delivery delivery = getById(id);
+
+        delivery.setDeliveryStatus(DeliveryStatus.IN_PROGRESS);
+
+        return repository.save(delivery);
+    }
+
+    public Delivery completeDelivery(Long id) {
+        Delivery delivery = getById(id);
+
+        delivery.setDeliveryStatus(DeliveryStatus.DELIVERED);
+
+        return repository.save(delivery);
     }
 }

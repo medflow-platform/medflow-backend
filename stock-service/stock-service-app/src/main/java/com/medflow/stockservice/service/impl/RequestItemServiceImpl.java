@@ -23,19 +23,29 @@ public class RequestItemServiceImpl implements RequestItemService {
     @Override
     public RequestItem create(RequestItem item) {
 
-        // 🔥 récupérer produit réel depuis DB
+        if (item.getProduct() == null || item.getProduct().getId() == null) {
+            throw new RuntimeException("Product ID is required");
+        }
+
+        if (item.getRequest() == null || item.getRequest().getId() == null) {
+            throw new RuntimeException("Request ID is required");
+        }
+
         PharmacyProduct product = productRepository.findById(
                 item.getProduct().getId()
         ).orElseThrow(() -> new RuntimeException("Product not found"));
 
-        // 🔥 récupérer request réelle depuis DB
         StockRequest request = requestRepository.findById(
                 item.getRequest().getId()
         ).orElseThrow(() -> new RuntimeException("Request not found"));
 
-        // 🔥 SET les vraies entités
         item.setProduct(product);
         item.setRequest(request);
+
+        // ✅ IMPORTANT : ajouter dans la liste
+        if (request.getItems() != null) {
+            request.getItems().add(item);
+        }
 
         return repository.save(item);
     }
@@ -74,5 +84,11 @@ public class RequestItemServiceImpl implements RequestItemService {
     @Override
     public void delete(Long id) {
         repository.deleteById(id);
+    }
+
+
+    @Override
+    public List<RequestItem> getByRequestId(Long requestId) {
+        return repository.findByRequestId(requestId);
     }
 }
