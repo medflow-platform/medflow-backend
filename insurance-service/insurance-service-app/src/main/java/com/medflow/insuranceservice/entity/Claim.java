@@ -1,15 +1,26 @@
 package com.medflow.insuranceservice.entity;
 
+import com.medflow.insuranceservice.entity.enums.CareType;
 import com.medflow.insuranceservice.entity.enums.ClaimStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(name = "claims")
+@Table(name = "claims", indexes = {
+    @Index(name = "idx_claim_patient_id", columnList = "patientId"),
+    @Index(name = "idx_claim_doctor_id", columnList = "doctorId"),
+    @Index(name = "idx_claim_status", columnList = "status"),
+    @Index(name = "idx_claim_insurance_company", columnList = "insuranceCompany"),
+    @Index(name = "idx_claim_created_at", columnList = "createdAt")
+})
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -34,6 +45,9 @@ public class Claim {
     private String patientEmail;
     private String patientPhone;
 
+    private String dependentName;
+    private String dependentRelationship;
+
     @Column(nullable = false)
     private String insuranceCompany;
 
@@ -51,6 +65,37 @@ public class Claim {
     private String rejectionReason;
 
     private LocalDateTime paymentDate;
+
+    @ElementCollection
+    @Builder.Default
+    private List<String> attachmentUrls = new ArrayList<>();
+
+    @Enumerated(EnumType.STRING)
+    private CareType careType;
+
+    private LocalDate careDate;
+
+    private String serviceCode;
+    private String serviceName;
+
+    @Column(columnDefinition = "TEXT")
+    private String agentNotes;
+
+    private Double aiRiskScore;
+    private String aiFraudReason;
+
+    private BigDecimal coveredAmount;
+    private BigDecimal refundAmount;
+    private BigDecimal refundableAmount;
+    private BigDecimal approvedAmount;
+    private BigDecimal ticketModerateur;
+
+    @Builder.Default
+    private Boolean isPaid = false;
+    private String stripePaymentIntentId;
+
+    @Version
+    private Long version;
 
     @CreationTimestamp
     private LocalDateTime createdAt;

@@ -6,12 +6,17 @@ import com.medflow.insuranceservice.exception.ClaimNotFoundException;
 import com.medflow.insuranceservice.repository.ClaimRepository;
 import com.medflow.insuranceservice.service.ClaimService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
 import java.time.LocalDateTime;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional
 public class ClaimServiceImpl implements ClaimService {
 
     private final ClaimRepository claimRepository;
@@ -19,6 +24,14 @@ public class ClaimServiceImpl implements ClaimService {
     @Override
     public Claim createClaim(Claim claim) {
         claim.setStatus(ClaimStatus.PENDING);
+        if (claim.getIsPaid() == null) {
+            claim.setIsPaid(false);
+        }
+        return claimRepository.save(claim);
+    }
+
+    @Override
+    public Claim save(Claim claim) {
         return claimRepository.save(claim);
     }
 
@@ -32,6 +45,9 @@ public class ClaimServiceImpl implements ClaimService {
         existing.setInsuranceCompany(updated.getInsuranceCompany());
         existing.setDescription(updated.getDescription());
         existing.setAmount(updated.getAmount());
+        existing.setCareType(updated.getCareType());
+        existing.setServiceCode(updated.getServiceCode());
+        existing.setServiceName(updated.getServiceName());
         return claimRepository.save(existing);
     }
 
@@ -55,26 +71,41 @@ public class ClaimServiceImpl implements ClaimService {
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Claim> getAllClaims() { return claimRepository.findAll(); }
 
     @Override
+    @Transactional(readOnly = true)
+    public Page<Claim> getAllClaims(Pageable pageable) { return claimRepository.findAll(pageable); }
+
+    @Override
+    @Transactional(readOnly = true)
     public Claim getClaimById(Long id) {
         return claimRepository.findById(id)
                 .orElseThrow(() -> new ClaimNotFoundException(id));
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Claim> getClaimsByPatient(String patientId) {
         return claimRepository.findByPatientId(patientId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Claim> getClaimsByDoctor(String doctorId) {
         return claimRepository.findByDoctorId(doctorId);
     }
 
     @Override
+    @Transactional(readOnly = true)
     public List<Claim> getClaimsByStatus(ClaimStatus status) {
         return claimRepository.findByStatus(status);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Claim> getClaimsByInsuranceCompany(String company) {
+        return claimRepository.findByInsuranceCompanyContainingIgnoreCase(company);
     }
 }

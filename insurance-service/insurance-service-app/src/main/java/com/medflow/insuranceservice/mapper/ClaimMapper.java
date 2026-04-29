@@ -49,7 +49,7 @@ public class ClaimMapper {
                 .coveredAmount(claim.getCoveredAmount())
                 .refundAmount(claim.getRefundAmount())
                 .ticketModerateur(claim.getTicketModerateur())
-                .isPaid(claim.isPaid())
+                .isPaid(claim.getIsPaid() != null ? claim.getIsPaid() : false)
                 .stripePaymentIntentId(claim.getStripePaymentIntentId())
                 .description(claim.getDescription())
                 .agentNotes(claim.getAgentNotes())

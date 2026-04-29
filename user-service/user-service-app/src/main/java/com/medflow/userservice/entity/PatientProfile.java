@@ -35,6 +35,7 @@ public class PatientProfile {
 
     private Double height;
     private Double weight;
+    private Boolean smoker;
     private String emergencyContactName;
     private String emergencyContactPhone;
     private Long insuranceId;

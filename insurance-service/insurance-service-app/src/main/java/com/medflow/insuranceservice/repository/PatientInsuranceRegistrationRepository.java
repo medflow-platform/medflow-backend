@@ -9,5 +9,7 @@ public interface PatientInsuranceRegistrationRepository extends JpaRepository<Pa
     List<PatientInsuranceRegistration> findByInsuranceCompany_Code(String companyCode);
     List<PatientInsuranceRegistration> findByInsuranceCompany_CodeAndStatus(String companyCode, RegistrationStatus status);
     List<PatientInsuranceRegistration> findByPatientId(String patientId);
+    List<PatientInsuranceRegistration> findByStatus(RegistrationStatus status);
     boolean existsByPatientIdAndInsuranceCompany_CodeAndStatus(String patientId, String companyCode, RegistrationStatus status);
+    List<PatientInsuranceRegistration> findByInsuranceCompany_UserIdAndStatus(String userId, RegistrationStatus status);
 }

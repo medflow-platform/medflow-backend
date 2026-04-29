@@ -79,7 +79,7 @@ public class AppointmentController {
      * Returns the created appointment with HTTP 201.
      */
     @PostMapping
-    public ResponseEntity<AppointmentDTO> createAppointment(
+    public ResponseEntity<?> createAppointment(
             @RequestBody JsonNode payload,
             @RequestHeader(value = "Authorization", required = false) String authHeader,
             @RequestHeader(value = "X-User-Id", required = false) String userIdHeader) {
