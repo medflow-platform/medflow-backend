@@ -110,33 +110,6 @@ public class PatientPenaltyService {
         penaltyEventRepository.save(event);
     }
 
-    @Transactional
-    public PatientPenaltyProfileResponse waiveOffense(UUID patientId, Long eventId, String reason) {
-        PenaltyEvent event = penaltyEventRepository.findById(eventId)
-                .orElseThrow(() -> new IllegalArgumentException("Penalty event not found."));
-
-        if (event.getPatientId() == null || !event.getPatientId().equals(patientId)) {
-            throw new IllegalArgumentException("Penalty event does not belong to this patient.");
-        }
-
-        if (event.isWaived()) {
-            return getPatientPenaltyProfile(patientId);
-        }
-
-        if (event.getEventType() != PenaltyEventType.LATE_CANCEL
-                && event.getEventType() != PenaltyEventType.NO_SHOW
-                && event.getEventType() != PenaltyEventType.WARNING_NO_PENALTY) {
-            throw new IllegalArgumentException("Only offense events can be waived.");
-        }
-
-        event.setWaived(true);
-        String reasonText = StringUtils.hasText(reason) ? reason.trim() : "No reason provided";
-        event.setNotes((event.getNotes() == null ? "" : event.getNotes() + " ") + "[WAIVED] " + reasonText);
-        penaltyEventRepository.save(event);
-
-        return getPatientPenaltyProfile(patientId);
-    }
-
     // -------------------------------------------------------------------------
     // Appeal flow
     // -------------------------------------------------------------------------
@@ -224,10 +197,8 @@ public class PatientPenaltyService {
         penaltyAppealRepository.save(appeal);
 
         if (approved) {
-            // Waive the underlying penalty event
             penaltyEventRepository.findById(appeal.getPenaltyEventId()).ifPresent(event -> {
-                event.setWaived(true);
-                String note = "[WAIVED via appeal] " + (StringUtils.hasText(adminNote) ? adminNote.trim() : "Approved by admin");
+                String note = "[APPEAL APPROVED] " + (StringUtils.hasText(adminNote) ? adminNote.trim() : "Approved by admin");
                 event.setNotes((event.getNotes() == null ? "" : event.getNotes() + " ") + note);
                 penaltyEventRepository.save(event);
             });
@@ -296,6 +267,19 @@ public class PatientPenaltyService {
                 .filter(event -> !event.isWaived())
                 .mapToInt(PenaltyEvent::getScoreDelta)
                 .sum();
+        
+        // Automatic reduction: if attended appointments > missed/late-cancelled appointments, reduce score by 50%
+        long attendedCount = recentWindowEvents.stream()
+                .filter(e -> e.getEventType() == PenaltyEventType.ATTENDED)
+                .count();
+        long missedCount = recentWindowEvents.stream()
+                .filter(e -> e.getEventType() == PenaltyEventType.NO_SHOW || e.getEventType() == PenaltyEventType.LATE_CANCEL)
+                .count();
+        
+        if (attendedCount > missedCount && score > 0) {
+            score = score / 2.0;
+        }
+
         score = Math.max(0, score);
 
         String tier = classifyTier(score);
@@ -395,31 +379,6 @@ public class PatientPenaltyService {
                 .toList();
     }
 
-    public List<PatientPenaltyProfileResponse.PenaltyEventView> getWaivableEvents(UUID patientId) {
-            return penaltyEventRepository
-                .findByPatientIdAndEventTypeInAndWaivedFalseOrderByOccurredAtDesc(
-                    patientId,
-                    List.of(PenaltyEventType.LATE_CANCEL, PenaltyEventType.NO_SHOW, PenaltyEventType.WARNING_NO_PENALTY)
-                )
-                .stream()
-                .map(event -> {
-                    PenaltyAppeal appeal = penaltyAppealRepository
-                            .findByPenaltyEventIdAndPatientId(event.getId(), patientId)
-                            .orElse(null);
-                    return PatientPenaltyProfileResponse.PenaltyEventView.builder()
-                        .id(event.getId())
-                        .appointmentId(event.getAppointmentId())
-                        .eventType(event.getEventType())
-                        .scoreDelta(event.getScoreDelta())
-                        .occurredAt(event.getOccurredAt())
-                        .waived(event.isWaived())
-                        .notes(event.getNotes())
-                        .appealStatus(appeal != null ? appeal.getStatus() : null)
-                        .patientExplanation(appeal != null ? appeal.getExplanation() : null)
-                        .build();
-                })
-                .toList();
-            }
 
     private void registerOffense(Appointment appointment, PenaltyEventType type, int scoreDelta, String notes) {
         if (appointment == null || appointment.getIdPatient() == null) {

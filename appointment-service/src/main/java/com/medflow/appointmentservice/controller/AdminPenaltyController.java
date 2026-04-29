@@ -24,45 +24,16 @@ import java.util.UUID;
 public class AdminPenaltyController {
 
     private final PatientPenaltyService patientPenaltyService;
-
-    public static class WaivePenaltyRequest {
-        private String reason;
-        public String getReason() { return reason; }
-        public void setReason(String reason) { this.reason = reason; }
-    }
-
+    
     public static class AppealDecisionRequest {
         private String adminNote;
         public String getAdminNote() { return adminNote; }
         public void setAdminNote(String adminNote) { this.adminNote = adminNote; }
     }
 
-    // ---- Patient flagging & penalties ----
-
     @GetMapping("/penalties/flagged")
     public ResponseEntity<List<FlaggedPatientSummary>> getFlaggedPatients() {
         return ResponseEntity.ok(patientPenaltyService.getFlaggedPatients());
-    }
-
-    @GetMapping("/{patientId}/penalties/waivable")
-    public ResponseEntity<List<PatientPenaltyProfileResponse.PenaltyEventView>> getWaivablePenaltyEvents(
-            @PathVariable UUID patientId
-    ) {
-        return ResponseEntity.ok(patientPenaltyService.getWaivableEvents(patientId));
-    }
-
-    @PostMapping("/{patientId}/penalties/{eventId}/waive")
-    public ResponseEntity<PatientPenaltyProfileResponse> waivePenalty(
-            @PathVariable UUID patientId,
-            @PathVariable Long eventId,
-            @RequestBody(required = false) WaivePenaltyRequest request
-    ) {
-        String reason = request != null ? request.getReason() : null;
-        try {
-            return ResponseEntity.ok(patientPenaltyService.waiveOffense(patientId, eventId, reason));
-        } catch (IllegalArgumentException ex) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, ex.getMessage());
-        }
     }
 
     // ---- Appeals ----

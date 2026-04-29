@@ -32,9 +32,15 @@ def create_appointment(session, data):
             resp.raise_for_status()
         except requests.HTTPError as e:
             if resp.status_code == 409:
-                # Slot was taken by another patient (double-booking prevented)
+                # Slot conflict (double-booking or patient conflict)
                 print(f"[appointment_api] Slot conflict (409): {resp.text}")
-                return {"error": "slot_conflict", "message": "This time slot was just booked by another patient. Please select a different time."}
+                error_data = {}
+                try:
+                    error_data = resp.json()
+                except:
+                    pass
+                msg = error_data.get("message", "This time slot is no longer available. Please select a different time.")
+                return {"error": "slot_conflict", "message": msg}
             print(f"[appointment_api] create_appointment error: {e}")
             print(f"[appointment_api] Response status: {resp.status_code}")
             print(f"[appointment_api] Response body: {resp.text}")

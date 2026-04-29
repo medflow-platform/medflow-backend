@@ -97,6 +97,17 @@ def generate_response(step: str, context: dict, conversation_history: list[dict]
     context: dict with relevant info for this step
     conversation_history: list of {"role": "user"|"assistant", "content": "..."} messages
     """
+    # ── Steps where the hardcoded fallback MUST be used, LLM must not override ──
+    FORCED_FALLBACK_STEPS = {
+        "specialty_not_available_external_advice",  # specialty mapped but not in DB → external advice
+        "no_specialty_available",                   # specialty mapped but no doctors available
+        "symptoms_not_recognized",                   # symptoms not in mapping → show full list
+        "confirm_booking", 
+        "booking_success",
+        "reschedule_success",                
+    }
+    if step in FORCED_FALLBACK_STEPS:
+        return None  # dialog manager will use the hardcoded fallback string
     messages = []
 
     system_msg = """You are a friendly, warm medical booking assistant. Generate a short, natural response for the current step.
