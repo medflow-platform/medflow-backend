@@ -48,6 +48,7 @@ public class NotificationService {
         notification.setPendingScheduledAt(request.getPendingScheduledAt());
         notification.setStatus(normalizeWorkflowStatus(normalizedEventType, request.getStatus(), request.getPendingStatus()));
         notification.setPendingStatus(request.getPendingStatus());
+        notification.setReason(request.getReason());
 
         Notification saved = notificationRepository.save(notification);
         return toResponse(saved);
@@ -136,6 +137,7 @@ public class NotificationService {
         response.setPendingScheduledAt(notification.getPendingScheduledAt());
         response.setStatus(normalizeWorkflowStatus(normalizedEventType, notification.getStatus(), notification.getPendingStatus()));
         response.setPendingStatus(notification.getPendingStatus());
+        response.setReason(notification.getReason());
         response.setCreatedAt(notification.getCreatedAt());
         return response;
     }
@@ -242,7 +244,13 @@ public class NotificationService {
         String generated = switch (eventType) {
             case "PATIENT_CANCEL_REQUEST" -> patientName + " requested to cancel the appointment scheduled for " + scheduledAt + ". Please confirm.";
             case "DOCTOR_CANCEL_REQUEST" -> doctorDisplay + " requested to cancel your appointment scheduled for " + scheduledAt + ". Please confirm.";
-            case "PATIENT_POSTPONE_REQUEST" -> patientName + " requested to reschedule the appointment from " + scheduledAt + " to " + pendingScheduledAt + ".";
+            case "PATIENT_POSTPONE_REQUEST" -> {
+                String msg = patientName + " requested to reschedule the appointment from " + scheduledAt + " to " + pendingScheduledAt + ".";
+                if (request.getReason() != null && !request.getReason().isBlank()) {
+                    msg += " Reason: " + request.getReason() + ".";
+                }
+                yield msg;
+            }
             case "DOCTOR_POSTPONE_REQUEST" -> doctorDisplay + " proposed to reschedule your appointment to " + pendingScheduledAt + ".";
             case "DOCTOR_COUNTER_PROPOSAL" -> doctorDisplay + " rejected your requested time (" + scheduledAt + ") and suggested " + pendingScheduledAt + ".";
             case "PATIENT_ACCEPTED_POSTPONE" -> patientName + " accepted the postponement proposal.";

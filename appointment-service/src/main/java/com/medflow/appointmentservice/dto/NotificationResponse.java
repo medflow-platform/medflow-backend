@@ -26,5 +26,6 @@ public class NotificationResponse {
     private LocalDateTime pendingScheduledAt;
     private String status;
     private String pendingStatus;
+    private String reason;
     private LocalDateTime createdAt;
 }

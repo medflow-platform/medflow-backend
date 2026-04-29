@@ -34,6 +34,7 @@ public interface AppointmentRepository extends JpaRepository<Appointment, Long> 
     boolean existsByIdDoctorAndScheduledAtAndStatusNotIn(UUID idDoctor, LocalDateTime scheduledAt, List<String> statuses);
     List<Appointment> findByIdPatient(UUID idPatient);
     List<Appointment> findByIdDoctorAndStatusOrderByScheduledAtAsc(UUID idDoctor, String status);
+    List<Appointment> findByIdDoctorAndStatusInOrderByScheduledAtAsc(UUID idDoctor, List<String> statuses);
     List<Appointment> findByIdDoctorAndScheduledAtBetween(UUID idDoctor, LocalDateTime start, LocalDateTime end);
     List<Appointment> findByScheduledAtBetween(LocalDateTime start, LocalDateTime end);
     List<Appointment> findByStatusAndScheduledAtBefore(String status, LocalDateTime time);

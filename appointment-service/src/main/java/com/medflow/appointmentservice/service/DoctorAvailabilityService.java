@@ -58,13 +58,19 @@ public class DoctorAvailabilityService {
         Set<LocalDateTime> bookedSlots = appointmentRepository
                 .findByIdDoctorAndScheduledAtBetween(doctorId, dayStart, dayEnd)
                 .stream()
-                .filter(a -> !"CANCELLED".equalsIgnoreCase(a.getStatus()))
+                .filter(a -> !"CANCELLED".equalsIgnoreCase(a.getStatus()) && !"REJECTED_BY_DOCTOR".equalsIgnoreCase(a.getStatus()))
                 .map(a -> a.getScheduledAt().withSecond(0).withNano(0))
                 .collect(Collectors.toSet());
 
         List<String> slots = new ArrayList<>();
         LocalDateTime cursor = dayStart;
+        LocalDateTime now = LocalDateTime.now();
         while (!cursor.isAfter(dayEnd.minusMinutes(SLOT_MINUTES))) {
+            // If the date is today, skip slots before now
+            if (!date.isAfter(now.toLocalDate()) && cursor.isBefore(now)) {
+                cursor = cursor.plusMinutes(SLOT_MINUTES);
+                continue;
+            }
             if (!bookedSlots.contains(cursor)) {
                 slots.add(cursor.toLocalTime().format(TIME_FMT));
             }

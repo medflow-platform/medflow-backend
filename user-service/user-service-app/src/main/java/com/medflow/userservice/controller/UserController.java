@@ -12,6 +12,7 @@ import com.medflow.userservice.dto.CreateStaffAccountRequest;
 import com.medflow.userservice.dto.CreateStaffAccountResponse;
 import com.medflow.userservice.dto.ActivationActionResponse;
 import com.medflow.userservice.dto.InternalUserEmailUpdateRequest;
+import com.medflow.userservice.dto.UpdateAdminUserRequest;
 import com.medflow.userservice.dto.OnUpdate;
 import com.medflow.userservice.entity.Role;
 import com.medflow.userservice.entity.User;
@@ -119,6 +120,15 @@ public class UserController {
             log.error("Error retrieving user profile for ID {}: {}", id, e.getMessage());
             throw e;
         }
+    }
+
+    @PutMapping("/{id}")
+    @org.springframework.security.access.prepost.PreAuthorize("hasRole('ADMIN')")
+    public ResponseEntity<AdminUserResponse> updateAdminUser(
+            @PathVariable UUID id,
+            @RequestBody UpdateAdminUserRequest request) {
+        log.debug("Received request to update admin user: {}", id);
+        return ResponseEntity.ok(userService.updateAdminUser(id, request));
     }
 
     @GetMapping("/doctors")

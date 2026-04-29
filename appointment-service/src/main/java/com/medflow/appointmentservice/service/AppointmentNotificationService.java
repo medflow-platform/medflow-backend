@@ -33,7 +33,7 @@ public class AppointmentNotificationService {
         this.restTemplate = restTemplateBuilder.build();
     }
 
-    public void sendNotification(UUID recipientId, String recipientRole, String eventType, String message, Appointment appointment) {
+    public void sendNotification(UUID recipientId, String recipientRole, String eventType, String message, Appointment appointment, String reason) {
         if (!enabled) {
             return;
         }
@@ -55,6 +55,9 @@ public class AppointmentNotificationService {
         payload.put("pendingScheduledAt", appointment.getPendingScheduledAt());
         payload.put("status", appointment.getStatus());
         payload.put("pendingStatus", appointment.getPendingStatus());
+        if (reason != null) {
+            payload.put("reason", reason);
+        }
 
         try {
             ResponseEntity<Void> response = restTemplate.postForEntity(url, payload, Void.class);

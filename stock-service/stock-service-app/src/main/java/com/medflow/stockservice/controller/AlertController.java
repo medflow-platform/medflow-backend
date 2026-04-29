@@ -2,7 +2,9 @@ package com.medflow.stockservice.controller;
 
 import com.medflow.stockservice.entity.Alert;
 import com.medflow.stockservice.repository.AlertRepository;
+import com.medflow.stockservice.service.AlertService;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -25,5 +27,16 @@ public class AlertController {
     @GetMapping
     public List<Alert> getAllAlerts() {
         return alertRepository.findAll();
+    }
+
+    @Autowired
+    private AlertService alertService;
+
+    @GetMapping("/check-expiration")
+    public String checkExpiration(@RequestHeader("userId") UUID userId) {
+
+        alertService.generateExpirationAlerts(userId);
+
+        return "Alerts generated";
     }
 }

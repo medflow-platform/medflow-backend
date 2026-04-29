@@ -13,6 +13,8 @@ import java.util.UUID;
 public interface DepartmentRepository extends JpaRepository<Department, UUID> {
     List<Department> findByHospital(Hospital hospital);
 
+    Optional<Department> findByNameAndHospital(String name, Hospital hospital);
+
     Optional<Department> findByIdAndHospital(UUID id, Hospital hospital);
 
     // Hospital isolation methods

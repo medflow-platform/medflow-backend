@@ -4,6 +4,9 @@ import com.medflow.dmrservice.dto.*;
 import com.medflow.dmrservice.service.FileStorageService;
 import com.medflow.dmrservice.service.DmrService;
 import com.medflow.dmrservice.service.InternalSoapDraftService;
+import com.medflow.dmrservice.service.LabImageTextExtractionService;
+import com.medflow.dmrservice.service.LabImageValidationService;
+import com.medflow.dmrservice.service.LabResultTextGenerationService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -25,6 +28,9 @@ public class DmrController {
     private final DmrService dmrService;
     private final FileStorageService fileStorageService;
     private final InternalSoapDraftService internalSoapDraftService;
+    private final LabImageTextExtractionService labImageTextExtractionService;
+    private final LabImageValidationService labImageValidationService;
+    private final LabResultTextGenerationService labResultTextGenerationService;
 
     @PostMapping("/internal/ai/soap-draft")
     public ResponseEntity<InternalSoapDraftResponse> generateSoapDraft(@RequestBody InternalSoapDraftRequest request) {
@@ -248,6 +254,66 @@ public class DmrController {
         request.setResultFileUrl(uploadedPath);
 
         return new ResponseEntity<>(Map.of("id", dmrService.createLabResult(medicalCaseId, request)), HttpStatus.CREATED);
+    }
+
+    @PostMapping("/medical-cases/{medicalCaseId}/lab-results/validate-upload")
+    public ResponseEntity<LabDocumentValidationResponse> validateLabDocumentUpload(
+            @PathVariable UUID medicalCaseId,
+            @RequestParam("file") MultipartFile file
+    ) {
+        if (file == null || file.isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Result file is required");
+        }
+
+        String extractedText = "";
+        LabImageValidationService.ValidationResult validationResult = null;
+
+        try {
+            // Step 1: Extract text from image
+            extractedText = labImageTextExtractionService.extractTextFromLabImage(file);
+
+            // Step 2: Validate if it's a medical document
+            validationResult = labImageValidationService.validateMedicalDocument(extractedText);
+
+        } catch (Exception ex) {
+            // If extraction or model access failed, return a graceful validation response
+            String reason = "Could not validate document: " + ex.getMessage();
+            LabDocumentValidationResponse response = LabDocumentValidationResponse.builder()
+                .valid(false)
+                .reason(reason)
+                .extractedText("")
+                .manuallyOverridden(false)
+                .build();
+
+            return ResponseEntity.ok(response);
+        }
+
+        // Step 3: Store file and return validation response
+        String uploadedPath = fileStorageService.storeFile(file);
+
+        LabDocumentValidationResponse response = LabDocumentValidationResponse.builder()
+            .valid(validationResult.isValid())
+            .reason(validationResult.getReason())
+            .extractedText(extractedText)
+            .manuallyOverridden(false)
+            .build();
+
+        return ResponseEntity.ok(response);
+    }
+
+    @PostMapping("/medical-cases/{medicalCaseId}/lab-results/generate-ai-text")
+    public ResponseEntity<LabAIGeneratedTextResponse> generateLabResultText(
+            @PathVariable UUID medicalCaseId,
+            @RequestParam String extractedText,
+            @RequestParam(required = false) String target
+    ) {
+        if (extractedText == null || extractedText.trim().isEmpty()) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Extracted text is required");
+        }
+
+        String generatedText = labResultTextGenerationService.generateLabResultText(extractedText, target);
+
+        return ResponseEntity.ok(new LabAIGeneratedTextResponse(generatedText));
     }
 
     @PostMapping("/medical-cases/{medicalCaseId}/prescriptions")

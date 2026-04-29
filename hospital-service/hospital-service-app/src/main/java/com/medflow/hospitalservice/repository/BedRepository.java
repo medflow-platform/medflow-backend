@@ -39,6 +39,9 @@ public interface BedRepository extends JpaRepository<Bed, UUID> {
 
     List<Bed> findByRoomIdAndStatus(UUID roomId, BedStatus status);
 
+    // return all occupied beds in a department, 
+    // ordered by room number and bed label 
+    // for consistent display in assignment UIs
     @org.springframework.data.jpa.repository.Query("SELECT b FROM Bed b " +
             "JOIN b.room r " +
             "JOIN r.department d " +

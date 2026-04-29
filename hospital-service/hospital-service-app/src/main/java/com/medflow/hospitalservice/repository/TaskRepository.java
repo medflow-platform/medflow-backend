@@ -24,8 +24,12 @@ public interface TaskRepository extends JpaRepository<Task, UUID> {
 
     long countByAssignedStaffId(UUID staffId);
 
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
     void deleteByAssignedStaff(Staff staff);
 
+    @org.springframework.data.jpa.repository.Modifying
+    @org.springframework.transaction.annotation.Transactional
     void deleteByAssignedStaffAndStatus(Staff staff, TaskStatus status);
 
     long deleteByAssignedStaffAndRoomIdAndOriginAndTitleStartingWith(
