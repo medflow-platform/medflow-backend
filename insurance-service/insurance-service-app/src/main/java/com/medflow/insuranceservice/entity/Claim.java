@@ -1,5 +1,6 @@
 package com.medflow.insuranceservice.entity;
 
+import com.medflow.insuranceservice.entity.enums.CareType;
 import com.medflow.insuranceservice.entity.enums.ClaimStatus;
 import jakarta.persistence.*;
 import lombok.*;
@@ -41,6 +42,32 @@ public class Claim {
     private String description;
 
     private BigDecimal amount;
+
+    // Calculation fields
+    private BigDecimal refundableAmount;
+    private BigDecimal approvedAmount;
+    private BigDecimal coveredAmount;
+    private BigDecimal refundAmount;
+    private BigDecimal ticketModerateur;
+
+    @Builder.Default
+    private boolean isPaid = false;
+    private String stripePaymentIntentId;
+
+    @Column(columnDefinition = "TEXT")
+    private String agentNotes;
+
+    @Enumerated(EnumType.STRING)
+    private CareType careType;
+
+    private String serviceCode;
+    private String serviceName;
+    private java.time.LocalDate careDate;
+
+    @ElementCollection
+    @CollectionTable(name = "claim_attachments", joinColumns = @JoinColumn(name = "claim_id"))
+    @Column(name = "attachment_url")
+    private java.util.List<String> attachmentUrls;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)

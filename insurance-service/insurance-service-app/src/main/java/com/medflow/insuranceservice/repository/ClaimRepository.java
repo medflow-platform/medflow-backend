@@ -11,4 +11,7 @@ public interface ClaimRepository extends JpaRepository<Claim, Long> {
     List<Claim> findByPatientId(String patientId);
     List<Claim> findByDoctorId(String doctorId);
     List<Claim> findByStatus(ClaimStatus status);
+    
+    boolean existsByPatientIdAndDoctorIdAndAmountAndCreatedAtAfter(
+        String patientId, String doctorId, java.math.BigDecimal amount, java.time.LocalDateTime createdAt);
 }
