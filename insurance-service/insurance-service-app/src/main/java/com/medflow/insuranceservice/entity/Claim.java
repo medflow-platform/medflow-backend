@@ -6,11 +6,21 @@ import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
+
 import java.math.BigDecimal;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
-@Table(name = "claims")
+@Table(name = "claims", indexes = {
+    @Index(name = "idx_claim_patient_id", columnList = "patientId"),
+    @Index(name = "idx_claim_doctor_id", columnList = "doctorId"),
+    @Index(name = "idx_claim_status", columnList = "status"),
+    @Index(name = "idx_claim_insurance_company", columnList = "insuranceCompany"),
+    @Index(name = "idx_claim_created_at", columnList = "createdAt")
+})
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
@@ -35,6 +45,9 @@ public class Claim {
     private String patientEmail;
     private String patientPhone;
 
+    private String dependentName;
+    private String dependentRelationship;
+
     @Column(nullable = false)
     private String insuranceCompany;
 
@@ -51,7 +64,7 @@ public class Claim {
     private BigDecimal ticketModerateur;
 
     @Builder.Default
-    private boolean isPaid = false;
+    private Boolean isPaid = false;
     private String stripePaymentIntentId;
 
     @Column(columnDefinition = "TEXT")
@@ -62,12 +75,13 @@ public class Claim {
 
     private String serviceCode;
     private String serviceName;
-    private java.time.LocalDate careDate;
+    private LocalDate careDate;
 
     @ElementCollection
     @CollectionTable(name = "claim_attachments", joinColumns = @JoinColumn(name = "claim_id"))
     @Column(name = "attachment_url")
-    private java.util.List<String> attachmentUrls;
+    @Builder.Default
+    private List<String> attachmentUrls = new ArrayList<>();
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
@@ -78,6 +92,12 @@ public class Claim {
     private String rejectionReason;
 
     private LocalDateTime paymentDate;
+
+    private Double aiRiskScore;
+    private String aiFraudReason;
+
+    @Version
+    private Long version;
 
     @CreationTimestamp
     private LocalDateTime createdAt;

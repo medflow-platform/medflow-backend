@@ -93,27 +93,26 @@ public class UserService {
         return userRepository.save(user).getEmail();
     }
 
-    public List<DoctorUserResponse> getDoctors(Role role, UserStatus status) {
-        if (role != Role.DOCTOR) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Only role=DOCTOR is supported for listing");
-        }
-
+    public List<BaseUserResponse> getUsersByRole(Role role, UserStatus status) {
         List<User> users = status == null
                 ? userRepository.findByRole(role)
                 : userRepository.findByRoleAndStatus(role, status);
 
         return users.stream()
-                .filter(user -> user.getDoctorProfile() != null)
-                .map(this::toDoctorUserResponse)
+                .map(this::toBaseUserResponse)
                 .toList();
     }
 
     public List<DoctorUserResponse> getDoctorsBySpecialty(String specialty) {
         List<User> users = userRepository.findByRoleAndSpecialty(Role.DOCTOR, specialty);
         return users.stream()
-            .filter(user -> user.getDoctorProfile() != null)
-            .map(this::toDoctorUserResponse)
-            .toList();
+                .filter(user -> user.getDoctorProfile() != null)
+                .map(this::toDoctorUserResponse)
+                .toList();
+    }
+
+    private BaseUserResponse toBaseUserResponse(User user) {
+        return getUserProfileById(user.getId());
     }
 
     public BaseUserResponse getPatientProfile(UUID id) {

@@ -49,10 +49,10 @@ public class UserController {
     }
 
     @GetMapping(params = "role")
-    public ResponseEntity<List<DoctorUserResponse>> getUsersByRole(
+    public ResponseEntity<List<BaseUserResponse>> getUsersByRole(
             @RequestParam Role role,
             @RequestParam(required = false) UserStatus status) {
-        return ResponseEntity.ok(userService.getDoctors(role, status));
+        return ResponseEntity.ok(userService.getUsersByRole(role, status));
     }
 
     @GetMapping
