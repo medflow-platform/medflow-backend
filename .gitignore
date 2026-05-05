@@ -58,3 +58,5 @@ error_log.txt
 ### OS ###
 .DS_Store
 Thumbs.db
+dmr-service/dmr-service-app/target/
+hospital-service/hospital-service-app/target/
