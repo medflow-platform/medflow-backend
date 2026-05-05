@@ -1,0 +1,214 @@
+﻿[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< com.medflow:gateway-service >---------------------
+[INFO] Building gateway-service 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.3.5:run (default-cli) > test-compile @ gateway-service >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ gateway-service ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ gateway-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ gateway-service ---
+[INFO] skip non existing resourceDirectory D:\DEV\medflow-backend\gateway-service\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ gateway-service ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] <<< spring-boot:3.3.5:run (default-cli) < test-compile @ gateway-service <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.3.5:run (default-cli) @ gateway-service ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-05-05T19:59:11.966+01:00  INFO 43160 --- [gateway-service] [           main] c.m.gateway.GatewayServiceApplication    : Starting GatewayServiceApplication using Java 20.0.2 with PID 43160 (D:\DEV\medflow-backend\gateway-service\target\classes started by awild in D:\DEV\medflow-backend\gateway-service)
+2026-05-05T19:59:11.969+01:00 DEBUG 43160 --- [gateway-service] [           main] c.m.gateway.GatewayServiceApplication    : Running with Spring Boot v3.3.5, Spring v6.1.14
+2026-05-05T19:59:11.971+01:00  INFO 43160 --- [gateway-service] [           main] c.m.gateway.GatewayServiceApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-05-05T19:59:12.753+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayReactiveLoadBalancerClientAutoConfiguration#gatewayLoadBalancerClientFilter matched
+2026-05-05T19:59:12.756+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayReactiveLoadBalancerClientAutoConfiguration#loadBalancerServiceInstanceCookieFilter matched
+2026-05-05T19:59:12.764+01:00 TRACE 43160 --- [gateway-service] [           main] Configuration$OnVerboseDisabledCondition : Condition GatewayAutoConfiguration.OnVerboseDisabledCondition on org.springframework.cloud.gateway.config.GatewayAutoConfiguration$GatewayActuatorConfiguration#gatewayLegacyControllerEndpoint did not match due to NoneNestedConditions 1 matched 0 did not; NestedCondition on GatewayAutoConfiguration.OnVerboseDisabledCondition.VerboseDisabled @ConditionalOnProperty (spring.cloud.gateway.actuator.verbose.enabled) matched
+2026-05-05T19:59:12.775+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration$NettyConfiguration#routingFilter matched
+2026-05-05T19:59:12.776+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration$NettyConfiguration#nettyWriteResponseFilter matched
+2026-05-05T19:59:12.776+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration$NettyConfiguration#reactorNettyWebSocketClient matched
+2026-05-05T19:59:12.776+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration$NettyConfiguration#reactorNettyRequestUpgradeStrategy matched
+2026-05-05T19:59:12.805+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#adaptCachedBodyGlobalFilter matched
+2026-05-05T19:59:12.806+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#removeCachedBodyFilter matched
+2026-05-05T19:59:12.807+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#routeToRequestUrlFilter matched
+2026-05-05T19:59:12.807+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#forwardRoutingFilter matched
+2026-05-05T19:59:12.807+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#forwardPathFilter matched
+2026-05-05T19:59:12.807+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#webSocketService matched
+2026-05-05T19:59:12.808+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#websocketRoutingFilter matched
+2026-05-05T19:59:12.808+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#weightCalculatorWebFilter matched
+2026-05-05T19:59:12.808+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#afterRoutePredicateFactory matched
+2026-05-05T19:59:12.808+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#beforeRoutePredicateFactory matched
+2026-05-05T19:59:12.808+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#betweenRoutePredicateFactory matched
+2026-05-05T19:59:12.809+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#cookieRoutePredicateFactory matched
+2026-05-05T19:59:12.809+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#headerRoutePredicateFactory matched
+2026-05-05T19:59:12.810+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#hostRoutePredicateFactory matched
+2026-05-05T19:59:12.810+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#methodRoutePredicateFactory matched
+2026-05-05T19:59:12.810+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#pathRoutePredicateFactory matched
+2026-05-05T19:59:12.810+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#queryRoutePredicateFactory matched
+2026-05-05T19:59:12.810+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#readBodyPredicateFactory matched
+2026-05-05T19:59:12.810+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#remoteAddrRoutePredicateFactory matched
+2026-05-05T19:59:12.811+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#xForwardedRemoteAddrRoutePredicateFactory matched
+2026-05-05T19:59:12.811+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#weightRoutePredicateFactory matched
+2026-05-05T19:59:12.811+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#cloudFoundryRouteServiceRoutePredicateFactory matched
+2026-05-05T19:59:12.812+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#addRequestHeaderGatewayFilterFactory matched
+2026-05-05T19:59:12.812+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#addRequestHeadersIfNotPresentGatewayFilterFactory matched
+2026-05-05T19:59:12.812+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#mapRequestHeaderGatewayFilterFactory matched
+2026-05-05T19:59:12.812+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#addRequestParameterGatewayFilterFactory matched
+2026-05-05T19:59:12.812+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#addResponseHeaderGatewayFilterFactory matched
+2026-05-05T19:59:12.812+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#modifyRequestBodyGatewayFilterFactory matched
+2026-05-05T19:59:12.812+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#dedupeResponseHeaderGatewayFilterFactory matched
+2026-05-05T19:59:12.814+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#modifyResponseBodyGatewayFilterFactory matched
+2026-05-05T19:59:12.814+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#cacheRequestBodyGatewayFilterFactory matched
+2026-05-05T19:59:12.814+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#prefixPathGatewayFilterFactory matched
+2026-05-05T19:59:12.814+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#preserveHostHeaderGatewayFilterFactory matched
+2026-05-05T19:59:12.814+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#redirectToGatewayFilterFactory matched
+2026-05-05T19:59:12.814+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#removeJsonAttributesResponseBodyGatewayFilterFactory matched
+2026-05-05T19:59:12.815+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#removeRequestHeaderGatewayFilterFactory matched
+2026-05-05T19:59:12.815+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#removeRequestParameterGatewayFilterFactory matched
+2026-05-05T19:59:12.815+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#removeResponseHeaderGatewayFilterFactory matched
+2026-05-05T19:59:12.822+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#rewritePathGatewayFilterFactory matched
+2026-05-05T19:59:12.822+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#retryGatewayFilterFactory matched
+2026-05-05T19:59:12.822+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#setPathGatewayFilterFactory matched
+2026-05-05T19:59:12.822+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#secureHeadersGatewayFilterFactory matched
+2026-05-05T19:59:12.823+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#setRequestHeaderGatewayFilterFactory matched
+2026-05-05T19:59:12.823+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#setRequestHostHeaderGatewayFilterFactory matched
+2026-05-05T19:59:12.823+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#setResponseHeaderGatewayFilterFactory matched
+2026-05-05T19:59:12.823+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#rewriteResponseHeaderGatewayFilterFactory matched
+2026-05-05T19:59:12.823+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#rewriteLocationResponseHeaderGatewayFilterFactory matched
+2026-05-05T19:59:12.823+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#setStatusGatewayFilterFactory matched
+2026-05-05T19:59:12.823+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#saveSessionGatewayFilterFactory matched
+2026-05-05T19:59:12.823+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#stripPrefixGatewayFilterFactory matched
+2026-05-05T19:59:12.825+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#requestHeaderToRequestUriGatewayFilterFactory matched
+2026-05-05T19:59:12.825+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#requestSizeGatewayFilterFactory matched
+2026-05-05T19:59:12.825+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#requestHeaderSizeGatewayFilterFactory matched
+2026-05-05T19:59:12.825+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#rewriteRequestParameterGatewayFilterFactory matched
+2026-05-05T19:59:13.105+01:00 TRACE 43160 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.LocalResponseCacheAutoConfiguration matched
+2026-05-05T19:59:13.106+01:00 TRACE 43160 --- [gateway-service] [           main] tion$OnGlobalLocalResponseCacheCondition : Condition LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition on org.springframework.cloud.gateway.config.LocalResponseCacheAutoConfiguration#globalLocalResponseCacheGatewayFilter did not match due to AllNestedConditions 2 matched 1 did not; NestedCondition on LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition.OnGlobalLocalResponseCachePropertyEnabled @ConditionalOnProperty (spring.cloud.gateway.global-filter.local-response-cache.enabled=true) matched; NestedCondition on LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition.OnLocalResponseCachePropertyEnabled @ConditionalOnProperty (spring.cloud.gateway.filter.local-response-cache.enabled=true) did not find property 'spring.cloud.gateway.filter.local-response-cache.enabled'; NestedCondition on LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition.OnGatewayPropertyEnabled @ConditionalOnProperty (spring.cloud.gateway.enabled=true) matched
+2026-05-05T19:59:13.106+01:00 TRACE 43160 --- [gateway-service] [           main] tion$OnGlobalLocalResponseCacheCondition : Condition LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition on org.springframework.cloud.gateway.config.LocalResponseCacheAutoConfiguration#gatewayCacheManager did not match due to AllNestedConditions 2 matched 1 did not; NestedCondition on LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition.OnGlobalLocalResponseCachePropertyEnabled @ConditionalOnProperty (spring.cloud.gateway.global-filter.local-response-cache.enabled=true) matched; NestedCondition on LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition.OnLocalResponseCachePropertyEnabled @ConditionalOnProperty (spring.cloud.gateway.filter.local-response-cache.enabled=true) did not find property 'spring.cloud.gateway.filter.local-response-cache.enabled'; NestedCondition on LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition.OnGatewayPropertyEnabled @ConditionalOnProperty (spring.cloud.gateway.enabled=true) matched
+2026-05-05T19:59:13.203+01:00  INFO 43160 --- [gateway-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=d0347efa-c108-3a61-b1cf-f85e5a9343ec
+2026-05-05T19:59:14.560+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.gateway.config.GatewayProperties   : Routes supplied from Gateway Properties: [RouteDefinition{id='user-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/v1/users/**, _genkey_1=/api/v1/auth/**, _genkey_2=/api/v1/internal/**}}], filters=[], uri=lb://USER-SERVICE, order=0, metadata={}}, RouteDefinition{id='appointment-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/v1/patients/**, _genkey_1=/api/v1/notifications/**, _genkey_2=/api/v1/doctors/**, _genkey_3=/api/v1/admin/**, _genkey_4=/question-templates/**, _genkey_5=/api/v1/appointments/**}}], filters=[], uri=lb://APPOINTMENT-SERVICE, order=0, metadata={}}, RouteDefinition{id='dmr-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/v1/dmr/**, _genkey_1=/api/categories/**}}], filters=[], uri=lb://DMR-SERVICE, order=0, metadata={}}, RouteDefinition{id='insurance-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/v1/insurance/**}}], filters=[], uri=lb://INSURANCE-SERVICE, order=0, metadata={}}, RouteDefinition{id='blog-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/v1/blogs/**, _genkey_1=/api/v1/comments/**, _genkey_2=/api/v1/reposts/**, _genkey_3=/api/reposts/**}}], filters=[], uri=lb://BLOG-SERVICE, order=0, metadata={}}, RouteDefinition{id='stock-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/drugs/**, _genkey_1=/api/stock/**, _genkey_2=/api/requests/**, _genkey_3=/api/request-items/**, _genkey_4=/api/products/**, _genkey_5=/api/stats/**, _genkey_6=/api/scan/**, _genkey_7=/api/deliveries/**, _genkey_8=/api/alerts/**, _genkey_9=/api/ai/**}}], filters=[], uri=lb://STOCK-SERVICE, order=0, metadata={}}, RouteDefinition{id='hospital-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/rooms/**, _genkey_1=/api/beds/**, _genkey_2=/api/hospitals/**, _genkey_3=/api/departments/**, _genkey_4=/api/floors/**, _genkey_5=/api/notifications/**, _genkey_6=/api/tasks/**, _genkey_7=/api/staff/**, _genkey_8=/api/staff-load-config/**, _genkey_9=/api/hospital/smart-import/**, _genkey_10=/api/admin/**, _genkey_11=/api/dashboard/**, _genkey_12=/api/chat/**, _genkey_13=/api/explain-assignment/**, _genkey_14=/api/assignment-analysis/**}}], filters=[], uri=lb://HOSPITAL-SERVICE, order=0, metadata={}}, RouteDefinition{id='user-uploads', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/uploads/**}}], filters=[], uri=lb://USER-SERVICE, order=0, metadata={}}, RouteDefinition{id='user-service-alias', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/user-api/**}}], filters=[FilterDefinition{name='StripPrefix', args={_genkey_0=1}}], uri=lb://USER-SERVICE, order=0, metadata={}}, RouteDefinition{id='dmr-service-alias', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/dmr-api/**}}], filters=[FilterDefinition{name='StripPrefix', args={_genkey_0=1}}], uri=lb://DMR-SERVICE, order=0, metadata={}}, RouteDefinition{id='hospital-service-alias', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/hospital-api/**}}], filters=[FilterDefinition{name='RewritePath', args={_genkey_0=/hospital-api(?<segment>/?.*), _genkey_1=/api$\{segment}}}], uri=lb://HOSPITAL-SERVICE, order=0, metadata={}}, RouteDefinition{id='conversation-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/conversation/**}}], filters=[], uri=http://localhost:8000, order=0, metadata={}}, RouteDefinition{id='hospital-voice-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/hospital/voice/**}}], filters=[], uri=http://localhost:8006, order=0, metadata={}}, RouteDefinition{id='openfda', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/openfda/**}}], filters=[FilterDefinition{name='RewritePath', args={_genkey_0=/openfda(?<segment>/?.*), _genkey_1=$\{segment}}}], uri=https://api.fda.gov, order=0, metadata={}}]
+2026-05-05T19:59:14.660+01:00 DEBUG 43160 --- [gateway-service] [           main] s.c.g.f.f.c.LocalResponseCacheProperties : No TTL configuration found. Default TTL will be applied for cache entries: PT5M minutes
+2026-05-05T19:59:14.813+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [After]
+2026-05-05T19:59:14.813+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Before]
+2026-05-05T19:59:14.813+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Between]
+2026-05-05T19:59:14.813+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Cookie]
+2026-05-05T19:59:14.813+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Header]
+2026-05-05T19:59:14.813+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Host]
+2026-05-05T19:59:14.813+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Method]
+2026-05-05T19:59:14.813+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Path]
+2026-05-05T19:59:14.813+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Query]
+2026-05-05T19:59:14.813+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [ReadBody]
+2026-05-05T19:59:14.813+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [RemoteAddr]
+2026-05-05T19:59:14.813+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [XForwardedRemoteAddr]
+2026-05-05T19:59:14.814+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Weight]
+2026-05-05T19:59:14.814+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [CloudFoundryRouteService]
+2026-05-05T19:59:16.251+01:00  INFO 43160 --- [gateway-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 18 endpoints beneath base path '/actuator'
+2026-05-05T19:59:16.337+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.w.s.adapter.HttpWebHandlerAdapter    : enableLoggingRequestDetails='false': form data and headers will be masked to prevent unsafe logging of potentially sensitive data
+2026-05-05T19:59:16.428+01:00  INFO 43160 --- [gateway-service] [           main] DiscoveryClientOptionalArgsConfiguration : Eureka HTTP Client uses RestTemplate.
+2026-05-05T19:59:16.502+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.n.eureka.InstanceInfoFactory       : Setting initial instance status as: STARTING
+2026-05-05T19:59:16.522+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Initializing Eureka in region us-east-1
+2026-05-05T19:59:16.526+01:00  INFO 43160 --- [gateway-service] [           main] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-05-05T19:59:16.534+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-05-05T19:59:16.534+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-05-05T19:59:16.534+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-05-05T19:59:16.534+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-05-05T19:59:16.534+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-05-05T19:59:16.534+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
+2026-05-05T19:59:16.534+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-05-05T19:59:16.816+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-05-05T19:59:16.818+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Starting heartbeat executor: renew interval is: 30
+2026-05-05T19:59:16.819+01:00  INFO 43160 --- [gateway-service] [           main] c.n.discovery.InstanceInfoReplicator     : InstanceInfoReplicator onDemand update allowed rate per min is 4
+2026-05-05T19:59:16.821+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Discovery Client initialized at timestamp 1778007556820 with initial instances count: 0
+2026-05-05T19:59:16.823+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.n.e.s.EurekaServiceRegistry        : Registering application GATEWAY-SERVICE with eureka with status UP
+2026-05-05T19:59:16.824+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Saw local status change event StatusChangeEvent [timestamp=1778007556824, current=UP, previous=STARTING]
+2026-05-05T19:59:16.825+01:00  INFO 43160 --- [gateway-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088: registering service...
+2026-05-05T19:59:16.855+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service applying {_genkey_0=/api/v1/users/**, _genkey_1=/api/v1/auth/**, _genkey_2=/api/v1/internal/**} to Path
+2026-05-05T19:59:16.869+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service
+2026-05-05T19:59:16.869+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition appointment-service applying {_genkey_0=/api/v1/patients/**, _genkey_1=/api/v1/notifications/**, _genkey_2=/api/v1/doctors/**, _genkey_3=/api/v1/admin/**, _genkey_4=/question-templates/**, _genkey_5=/api/v1/appointments/**} to Path
+2026-05-05T19:59:16.870+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: appointment-service
+2026-05-05T19:59:16.870+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service applying {_genkey_0=/api/v1/dmr/**, _genkey_1=/api/categories/**} to Path
+2026-05-05T19:59:16.871+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service
+2026-05-05T19:59:16.871+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition insurance-service applying {_genkey_0=/api/v1/insurance/**} to Path
+2026-05-05T19:59:16.872+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: insurance-service
+2026-05-05T19:59:16.872+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition blog-service applying {_genkey_0=/api/v1/blogs/**, _genkey_1=/api/v1/comments/**, _genkey_2=/api/v1/reposts/**, _genkey_3=/api/reposts/**} to Path
+2026-05-05T19:59:16.873+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: blog-service
+2026-05-05T19:59:16.873+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition stock-service applying {_genkey_0=/api/drugs/**, _genkey_1=/api/stock/**, _genkey_2=/api/requests/**, _genkey_3=/api/request-items/**, _genkey_4=/api/products/**, _genkey_5=/api/stats/**, _genkey_6=/api/scan/**, _genkey_7=/api/deliveries/**, _genkey_8=/api/alerts/**, _genkey_9=/api/ai/**} to Path
+2026-05-05T19:59:16.874+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: stock-service
+2026-05-05T19:59:16.874+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service applying {_genkey_0=/api/rooms/**, _genkey_1=/api/beds/**, _genkey_2=/api/hospitals/**, _genkey_3=/api/departments/**, _genkey_4=/api/floors/**, _genkey_5=/api/notifications/**, _genkey_6=/api/tasks/**, _genkey_7=/api/staff/**, _genkey_8=/api/staff-load-config/**, _genkey_9=/api/hospital/smart-import/**, _genkey_10=/api/admin/**, _genkey_11=/api/dashboard/**, _genkey_12=/api/chat/**, _genkey_13=/api/explain-assignment/**, _genkey_14=/api/assignment-analysis/**} to Path
+2026-05-05T19:59:16.874+01:00  INFO 43160 --- [gateway-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088 - registration status: 204
+2026-05-05T19:59:16.875+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service
+2026-05-05T19:59:16.875+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-uploads applying {_genkey_0=/uploads/**} to Path
+2026-05-05T19:59:16.875+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-uploads
+2026-05-05T19:59:16.875+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying {_genkey_0=/user-api/**} to Path
+2026-05-05T19:59:16.876+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:59:16.881+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service-alias
+2026-05-05T19:59:16.881+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying {_genkey_0=/dmr-api/**} to Path
+2026-05-05T19:59:16.882+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:59:16.882+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service-alias
+2026-05-05T19:59:16.882+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying {_genkey_0=/hospital-api/**} to Path
+2026-05-05T19:59:16.883+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying filter {_genkey_0=/hospital-api(?<segment>/?.*), _genkey_1=/api$\{segment}} to RewritePath
+2026-05-05T19:59:16.887+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service-alias
+2026-05-05T19:59:16.887+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition conversation-service applying {_genkey_0=/conversation/**} to Path
+2026-05-05T19:59:16.889+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: conversation-service
+2026-05-05T19:59:16.889+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-voice-service applying {_genkey_0=/hospital/voice/**} to Path
+2026-05-05T19:59:16.890+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-voice-service
+2026-05-05T19:59:16.890+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying {_genkey_0=/openfda/**} to Path
+2026-05-05T19:59:16.891+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying filter {_genkey_0=/openfda(?<segment>/?.*), _genkey_1=$\{segment}} to RewritePath
+2026-05-05T19:59:16.892+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: openfda
+2026-05-05T19:59:16.898+01:00 DEBUG 43160 --- [gateway-service] [           main] o.s.c.g.filter.GatewayMetricsFilter      : New routes count: 14
+2026-05-05T19:59:19.267+01:00  INFO 43160 --- [gateway-service] [           main] o.s.c.n.e.s.EurekaServiceRegistry        : Unregistering application GATEWAY-SERVICE with eureka with status DOWN
+2026-05-05T19:59:19.267+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Saw local status change event StatusChangeEvent [timestamp=1778007559267, current=DOWN, previous=UP]
+2026-05-05T19:59:19.267+01:00  INFO 43160 --- [gateway-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088: registering service...
+2026-05-05T19:59:19.267+01:00  WARN 43160 --- [gateway-service] [           main] onfigReactiveWebServerApplicationContext : Exception encountered during context initialization - cancelling refresh attempt: org.springframework.context.ApplicationContextException: Failed to start bean 'webServerStartStop'
+2026-05-05T19:59:19.270+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Shutting down DiscoveryClient ...
+2026-05-05T19:59:19.285+01:00  INFO 43160 --- [gateway-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088 - registration status: 204
+2026-05-05T19:59:19.285+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Unregistering ...
+2026-05-05T19:59:19.290+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088 - deregister  status: 200
+2026-05-05T19:59:19.291+01:00  INFO 43160 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Completed shut down of DiscoveryClient
+2026-05-05T19:59:19.302+01:00  INFO 43160 --- [gateway-service] [           main] .s.b.a.l.ConditionEvaluationReportLogger : 
+
+Error starting ApplicationContext. To display the condition evaluation report re-run your application with 'debug' enabled.
+2026-05-05T19:59:19.315+01:00 ERROR 43160 --- [gateway-service] [           main] o.s.b.d.LoggingFailureAnalysisReporter   : 
+
+***************************
+APPLICATION FAILED TO START
+***************************
+
+Description:
+
+Web server failed to start. Port 8088 was already in use.
+
+Action:
+
+Identify and stop the process that's listening on port 8088 or configure this application to listen on another port.
+
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  13.166 s
+[INFO] Finished at: 2026-05-05T19:59:19+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.3.5:run (default-cli) on project gateway-service: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

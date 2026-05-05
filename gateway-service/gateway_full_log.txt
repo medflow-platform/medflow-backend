@@ -1,0 +1,972 @@
+﻿[INFO] Scanning for projects...
+[INFO] 
+[INFO] --------------------< com.medflow:gateway-service >---------------------
+[INFO] Building gateway-service 0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:3.3.5:run (default-cli) > test-compile @ gateway-service >>>
+[INFO] 
+[INFO] --- resources:3.3.1:resources (default-resources) @ gateway-service ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 0 resource from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.13.0:compile (default-compile) @ gateway-service ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.3.1:testResources (default-testResources) @ gateway-service ---
+[INFO] skip non existing resourceDirectory D:\DEV\medflow-backend\gateway-service\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.13.0:testCompile (default-testCompile) @ gateway-service ---
+[INFO] No sources to compile
+[INFO] 
+[INFO] <<< spring-boot:3.3.5:run (default-cli) < test-compile @ gateway-service <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:3.3.5:run (default-cli) @ gateway-service ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v3.3.5)
+
+2026-05-05T19:58:39.440+01:00  INFO 35996 --- [gateway-service] [           main] c.m.gateway.GatewayServiceApplication    : Starting GatewayServiceApplication using Java 20.0.2 with PID 35996 (D:\DEV\medflow-backend\gateway-service\target\classes started by awild in D:\DEV\medflow-backend\gateway-service)
+2026-05-05T19:58:39.443+01:00 DEBUG 35996 --- [gateway-service] [           main] c.m.gateway.GatewayServiceApplication    : Running with Spring Boot v3.3.5, Spring v6.1.14
+2026-05-05T19:58:39.444+01:00  INFO 35996 --- [gateway-service] [           main] c.m.gateway.GatewayServiceApplication    : No active profile set, falling back to 1 default profile: "default"
+2026-05-05T19:58:40.432+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayReactiveLoadBalancerClientAutoConfiguration#gatewayLoadBalancerClientFilter matched
+2026-05-05T19:58:40.434+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayReactiveLoadBalancerClientAutoConfiguration#loadBalancerServiceInstanceCookieFilter matched
+2026-05-05T19:58:40.445+01:00 TRACE 35996 --- [gateway-service] [           main] Configuration$OnVerboseDisabledCondition : Condition GatewayAutoConfiguration.OnVerboseDisabledCondition on org.springframework.cloud.gateway.config.GatewayAutoConfiguration$GatewayActuatorConfiguration#gatewayLegacyControllerEndpoint did not match due to NoneNestedConditions 1 matched 0 did not; NestedCondition on GatewayAutoConfiguration.OnVerboseDisabledCondition.VerboseDisabled @ConditionalOnProperty (spring.cloud.gateway.actuator.verbose.enabled) matched
+2026-05-05T19:58:40.460+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration$NettyConfiguration#routingFilter matched
+2026-05-05T19:58:40.462+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration$NettyConfiguration#nettyWriteResponseFilter matched
+2026-05-05T19:58:40.462+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration$NettyConfiguration#reactorNettyWebSocketClient matched
+2026-05-05T19:58:40.464+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration$NettyConfiguration#reactorNettyRequestUpgradeStrategy matched
+2026-05-05T19:58:40.506+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#adaptCachedBodyGlobalFilter matched
+2026-05-05T19:58:40.506+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#removeCachedBodyFilter matched
+2026-05-05T19:58:40.508+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#routeToRequestUrlFilter matched
+2026-05-05T19:58:40.508+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#forwardRoutingFilter matched
+2026-05-05T19:58:40.508+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#forwardPathFilter matched
+2026-05-05T19:58:40.509+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#webSocketService matched
+2026-05-05T19:58:40.510+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledGlobalFilter        : Condition OnEnabledGlobalFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#websocketRoutingFilter matched
+2026-05-05T19:58:40.510+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#weightCalculatorWebFilter matched
+2026-05-05T19:58:40.511+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#afterRoutePredicateFactory matched
+2026-05-05T19:58:40.511+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#beforeRoutePredicateFactory matched
+2026-05-05T19:58:40.511+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#betweenRoutePredicateFactory matched
+2026-05-05T19:58:40.511+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#cookieRoutePredicateFactory matched
+2026-05-05T19:58:40.511+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#headerRoutePredicateFactory matched
+2026-05-05T19:58:40.512+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#hostRoutePredicateFactory matched
+2026-05-05T19:58:40.512+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#methodRoutePredicateFactory matched
+2026-05-05T19:58:40.512+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#pathRoutePredicateFactory matched
+2026-05-05T19:58:40.512+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#queryRoutePredicateFactory matched
+2026-05-05T19:58:40.513+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#readBodyPredicateFactory matched
+2026-05-05T19:58:40.513+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#remoteAddrRoutePredicateFactory matched
+2026-05-05T19:58:40.513+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#xForwardedRemoteAddrRoutePredicateFactory matched
+2026-05-05T19:58:40.513+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#weightRoutePredicateFactory matched
+2026-05-05T19:58:40.514+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.c.OnEnabledPredicate           : Condition OnEnabledPredicate on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#cloudFoundryRouteServiceRoutePredicateFactory matched
+2026-05-05T19:58:40.516+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#addRequestHeaderGatewayFilterFactory matched
+2026-05-05T19:58:40.516+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#addRequestHeadersIfNotPresentGatewayFilterFactory matched
+2026-05-05T19:58:40.517+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#mapRequestHeaderGatewayFilterFactory matched
+2026-05-05T19:58:40.517+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#addRequestParameterGatewayFilterFactory matched
+2026-05-05T19:58:40.517+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#addResponseHeaderGatewayFilterFactory matched
+2026-05-05T19:58:40.517+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#modifyRequestBodyGatewayFilterFactory matched
+2026-05-05T19:58:40.517+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#dedupeResponseHeaderGatewayFilterFactory matched
+2026-05-05T19:58:40.518+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#modifyResponseBodyGatewayFilterFactory matched
+2026-05-05T19:58:40.518+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#cacheRequestBodyGatewayFilterFactory matched
+2026-05-05T19:58:40.518+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#prefixPathGatewayFilterFactory matched
+2026-05-05T19:58:40.518+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#preserveHostHeaderGatewayFilterFactory matched
+2026-05-05T19:58:40.519+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#redirectToGatewayFilterFactory matched
+2026-05-05T19:58:40.519+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#removeJsonAttributesResponseBodyGatewayFilterFactory matched
+2026-05-05T19:58:40.519+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#removeRequestHeaderGatewayFilterFactory matched
+2026-05-05T19:58:40.519+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#removeRequestParameterGatewayFilterFactory matched
+2026-05-05T19:58:40.520+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#removeResponseHeaderGatewayFilterFactory matched
+2026-05-05T19:58:40.531+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#rewritePathGatewayFilterFactory matched
+2026-05-05T19:58:40.531+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#retryGatewayFilterFactory matched
+2026-05-05T19:58:40.532+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#setPathGatewayFilterFactory matched
+2026-05-05T19:58:40.533+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#secureHeadersGatewayFilterFactory matched
+2026-05-05T19:58:40.534+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#setRequestHeaderGatewayFilterFactory matched
+2026-05-05T19:58:40.534+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#setRequestHostHeaderGatewayFilterFactory matched
+2026-05-05T19:58:40.534+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#setResponseHeaderGatewayFilterFactory matched
+2026-05-05T19:58:40.535+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#rewriteResponseHeaderGatewayFilterFactory matched
+2026-05-05T19:58:40.535+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#rewriteLocationResponseHeaderGatewayFilterFactory matched
+2026-05-05T19:58:40.535+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#setStatusGatewayFilterFactory matched
+2026-05-05T19:58:40.535+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#saveSessionGatewayFilterFactory matched
+2026-05-05T19:58:40.535+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#stripPrefixGatewayFilterFactory matched
+2026-05-05T19:58:40.537+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#requestHeaderToRequestUriGatewayFilterFactory matched
+2026-05-05T19:58:40.537+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#requestSizeGatewayFilterFactory matched
+2026-05-05T19:58:40.537+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#requestHeaderSizeGatewayFilterFactory matched
+2026-05-05T19:58:40.537+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.GatewayAutoConfiguration#rewriteRequestParameterGatewayFilterFactory matched
+2026-05-05T19:58:41.072+01:00 TRACE 35996 --- [gateway-service] [           main] o.s.c.g.c.conditional.OnEnabledFilter    : Condition OnEnabledFilter on org.springframework.cloud.gateway.config.LocalResponseCacheAutoConfiguration matched
+2026-05-05T19:58:41.075+01:00 TRACE 35996 --- [gateway-service] [           main] tion$OnGlobalLocalResponseCacheCondition : Condition LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition on org.springframework.cloud.gateway.config.LocalResponseCacheAutoConfiguration#globalLocalResponseCacheGatewayFilter did not match due to AllNestedConditions 2 matched 1 did not; NestedCondition on LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition.OnGlobalLocalResponseCachePropertyEnabled @ConditionalOnProperty (spring.cloud.gateway.global-filter.local-response-cache.enabled=true) matched; NestedCondition on LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition.OnLocalResponseCachePropertyEnabled @ConditionalOnProperty (spring.cloud.gateway.filter.local-response-cache.enabled=true) did not find property 'spring.cloud.gateway.filter.local-response-cache.enabled'; NestedCondition on LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition.OnGatewayPropertyEnabled @ConditionalOnProperty (spring.cloud.gateway.enabled=true) matched
+2026-05-05T19:58:41.076+01:00 TRACE 35996 --- [gateway-service] [           main] tion$OnGlobalLocalResponseCacheCondition : Condition LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition on org.springframework.cloud.gateway.config.LocalResponseCacheAutoConfiguration#gatewayCacheManager did not match due to AllNestedConditions 2 matched 1 did not; NestedCondition on LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition.OnGlobalLocalResponseCachePropertyEnabled @ConditionalOnProperty (spring.cloud.gateway.global-filter.local-response-cache.enabled=true) matched; NestedCondition on LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition.OnLocalResponseCachePropertyEnabled @ConditionalOnProperty (spring.cloud.gateway.filter.local-response-cache.enabled=true) did not find property 'spring.cloud.gateway.filter.local-response-cache.enabled'; NestedCondition on LocalResponseCacheAutoConfiguration.OnGlobalLocalResponseCacheCondition.OnGatewayPropertyEnabled @ConditionalOnProperty (spring.cloud.gateway.enabled=true) matched
+2026-05-05T19:58:41.218+01:00  INFO 35996 --- [gateway-service] [           main] o.s.cloud.context.scope.GenericScope     : BeanFactory id=d0347efa-c108-3a61-b1cf-f85e5a9343ec
+2026-05-05T19:58:43.502+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.gateway.config.GatewayProperties   : Routes supplied from Gateway Properties: [RouteDefinition{id='user-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/v1/users/**, _genkey_1=/api/v1/auth/**, _genkey_2=/api/v1/internal/**}}], filters=[], uri=lb://USER-SERVICE, order=0, metadata={}}, RouteDefinition{id='appointment-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/v1/patients/**, _genkey_1=/api/v1/notifications/**, _genkey_2=/api/v1/doctors/**, _genkey_3=/api/v1/admin/**, _genkey_4=/question-templates/**, _genkey_5=/api/v1/appointments/**}}], filters=[], uri=lb://APPOINTMENT-SERVICE, order=0, metadata={}}, RouteDefinition{id='dmr-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/v1/dmr/**, _genkey_1=/api/categories/**}}], filters=[], uri=lb://DMR-SERVICE, order=0, metadata={}}, RouteDefinition{id='insurance-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/v1/insurance/**}}], filters=[], uri=lb://INSURANCE-SERVICE, order=0, metadata={}}, RouteDefinition{id='blog-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/v1/blogs/**, _genkey_1=/api/v1/comments/**, _genkey_2=/api/v1/reposts/**, _genkey_3=/api/reposts/**}}], filters=[], uri=lb://BLOG-SERVICE, order=0, metadata={}}, RouteDefinition{id='stock-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/drugs/**, _genkey_1=/api/stock/**, _genkey_2=/api/requests/**, _genkey_3=/api/request-items/**, _genkey_4=/api/products/**, _genkey_5=/api/stats/**, _genkey_6=/api/scan/**, _genkey_7=/api/deliveries/**, _genkey_8=/api/alerts/**, _genkey_9=/api/ai/**}}], filters=[], uri=lb://STOCK-SERVICE, order=0, metadata={}}, RouteDefinition{id='hospital-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/api/rooms/**, _genkey_1=/api/beds/**, _genkey_2=/api/hospitals/**, _genkey_3=/api/departments/**, _genkey_4=/api/floors/**, _genkey_5=/api/notifications/**, _genkey_6=/api/tasks/**, _genkey_7=/api/staff/**, _genkey_8=/api/staff-load-config/**, _genkey_9=/api/hospital/smart-import/**, _genkey_10=/api/admin/**, _genkey_11=/api/dashboard/**, _genkey_12=/api/chat/**, _genkey_13=/api/explain-assignment/**, _genkey_14=/api/assignment-analysis/**}}], filters=[], uri=lb://HOSPITAL-SERVICE, order=0, metadata={}}, RouteDefinition{id='user-uploads', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/uploads/**}}], filters=[], uri=lb://USER-SERVICE, order=0, metadata={}}, RouteDefinition{id='user-service-alias', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/user-api/**}}], filters=[FilterDefinition{name='StripPrefix', args={_genkey_0=1}}], uri=lb://USER-SERVICE, order=0, metadata={}}, RouteDefinition{id='dmr-service-alias', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/dmr-api/**}}], filters=[FilterDefinition{name='StripPrefix', args={_genkey_0=1}}], uri=lb://DMR-SERVICE, order=0, metadata={}}, RouteDefinition{id='hospital-service-alias', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/hospital-api/**}}], filters=[FilterDefinition{name='RewritePath', args={_genkey_0=/hospital-api(?<segment>/?.*), _genkey_1=/api$\{segment}}}], uri=lb://HOSPITAL-SERVICE, order=0, metadata={}}, RouteDefinition{id='conversation-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/conversation/**}}], filters=[], uri=http://localhost:8000, order=0, metadata={}}, RouteDefinition{id='hospital-voice-service', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/hospital/voice/**}}], filters=[], uri=http://localhost:8006, order=0, metadata={}}, RouteDefinition{id='openfda', predicates=[PredicateDefinition{name='Path', args={_genkey_0=/openfda/**}}], filters=[FilterDefinition{name='RewritePath', args={_genkey_0=/openfda(?<segment>/?.*), _genkey_1=$\{segment}}}], uri=https://api.fda.gov, order=0, metadata={}}]
+2026-05-05T19:58:43.720+01:00 DEBUG 35996 --- [gateway-service] [           main] s.c.g.f.f.c.LocalResponseCacheProperties : No TTL configuration found. Default TTL will be applied for cache entries: PT5M minutes
+2026-05-05T19:58:44.028+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [After]
+2026-05-05T19:58:44.028+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Before]
+2026-05-05T19:58:44.028+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Between]
+2026-05-05T19:58:44.028+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Cookie]
+2026-05-05T19:58:44.028+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Header]
+2026-05-05T19:58:44.028+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Host]
+2026-05-05T19:58:44.032+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Method]
+2026-05-05T19:58:44.032+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Path]
+2026-05-05T19:58:44.032+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Query]
+2026-05-05T19:58:44.032+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [ReadBody]
+2026-05-05T19:58:44.032+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [RemoteAddr]
+2026-05-05T19:58:44.032+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [XForwardedRemoteAddr]
+2026-05-05T19:58:44.032+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [Weight]
+2026-05-05T19:58:44.032+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : Loaded RoutePredicateFactory [CloudFoundryRouteService]
+2026-05-05T19:58:47.068+01:00  INFO 35996 --- [gateway-service] [           main] o.s.b.a.e.web.EndpointLinksResolver      : Exposing 18 endpoints beneath base path '/actuator'
+2026-05-05T19:58:47.276+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.w.s.adapter.HttpWebHandlerAdapter    : enableLoggingRequestDetails='false': form data and headers will be masked to prevent unsafe logging of potentially sensitive data
+2026-05-05T19:58:47.455+01:00  INFO 35996 --- [gateway-service] [           main] DiscoveryClientOptionalArgsConfiguration : Eureka HTTP Client uses RestTemplate.
+2026-05-05T19:58:47.611+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.n.eureka.InstanceInfoFactory       : Setting initial instance status as: STARTING
+2026-05-05T19:58:47.642+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Initializing Eureka in region us-east-1
+2026-05-05T19:58:47.650+01:00  INFO 35996 --- [gateway-service] [           main] c.n.d.s.r.aws.ConfigClusterResolver      : Resolving eureka endpoints via configuration
+2026-05-05T19:58:47.668+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-05-05T19:58:47.668+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-05-05T19:58:47.669+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-05-05T19:58:47.669+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-05-05T19:58:47.669+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-05-05T19:58:47.669+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
+2026-05-05T19:58:47.669+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-05-05T19:58:48.190+01:00  INFO 35996 --- [gateway-service] [           main] c.n.d.s.t.d.RedirectingEurekaHttpClient  : Request execution error. endpoint=DefaultEndpoint{ serviceUrl='http://localhost:8761/eureka/}, exception=I/O error on GET request for "http://localhost:8761/eureka/apps/": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information stacktrace=org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:8761/eureka/apps/": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+	at org.springframework.web.client.RestTemplate.createResourceAccessException(RestTemplate.java:915)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:895)
+	at org.springframework.web.client.RestTemplate.execute(RestTemplate.java:830)
+	at org.springframework.web.client.RestTemplate.exchange(RestTemplate.java:691)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateEurekaHttpClient.getApplicationsInternal(RestTemplateEurekaHttpClient.java:170)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateEurekaHttpClient.getApplications(RestTemplateEurekaHttpClient.java:158)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.executeOnNewServer(RedirectingEurekaHttpClient.java:121)
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.execute(RedirectingEurekaHttpClient.java:80)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:120)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.DiscoveryClient.getAndStoreFullRegistry(DiscoveryClient.java:1046)
+	at com.netflix.discovery.DiscoveryClient.fetchRegistry(DiscoveryClient.java:961)
+	at com.netflix.discovery.DiscoveryClient.<init>(DiscoveryClient.java:410)
+	at com.netflix.discovery.DiscoveryClient.<init>(DiscoveryClient.java:245)
+	at com.netflix.discovery.DiscoveryClient.<init>(DiscoveryClient.java:240)
+	at org.springframework.cloud.netflix.eureka.CloudEurekaClient.<init>(CloudEurekaClient.java:68)
+	at org.springframework.cloud.netflix.eureka.EurekaClientAutoConfiguration$RefreshableEurekaClientConfiguration.eurekaClient(EurekaClientAutoConfiguration.java:324)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:578)
+	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.instantiate(SimpleInstantiationStrategy.java:146)
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiate(ConstructorResolver.java:644)
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiateUsingFactoryMethod(ConstructorResolver.java:636)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.instantiateUsingFactoryMethod(AbstractAutowireCapableBeanFactory.java:1355)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBeanInstance(AbstractAutowireCapableBeanFactory.java:1185)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:562)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:522)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$1(AbstractBeanFactory.java:376)
+	at org.springframework.cloud.context.scope.GenericScope$BeanLifecycleWrapper.getBean(GenericScope.java:375)
+	at org.springframework.cloud.context.scope.GenericScope.get(GenericScope.java:179)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:373)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:200)
+	at org.springframework.aop.target.SimpleBeanTargetSource.getTarget(SimpleBeanTargetSource.java:35)
+	at org.springframework.cloud.netflix.eureka.serviceregistry.EurekaRegistration.getTargetObject(EurekaRegistration.java:128)
+	at org.springframework.cloud.netflix.eureka.serviceregistry.EurekaRegistration.getEurekaClient(EurekaRegistration.java:116)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:578)
+	at org.springframework.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:281)
+	at org.springframework.cloud.context.scope.GenericScope$LockedScopedProxyFactoryBean.invoke(GenericScope.java:482)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720)
+	at org.springframework.cloud.netflix.eureka.serviceregistry.EurekaRegistration$$SpringCGLIB$$0.getEurekaClient(<generated>)
+	at org.springframework.cloud.netflix.eureka.serviceregistry.EurekaServiceRegistry.maybeInitializeClient(EurekaServiceRegistry.java:83)
+	at org.springframework.cloud.netflix.eureka.serviceregistry.EurekaServiceRegistry.register(EurekaServiceRegistry.java:66)
+	at org.springframework.cloud.netflix.eureka.serviceregistry.EurekaAutoServiceRegistration.start(EurekaAutoServiceRegistration.java:89)
+	at org.springframework.context.support.DefaultLifecycleProcessor.doStart(DefaultLifecycleProcessor.java:285)
+	at org.springframework.context.support.DefaultLifecycleProcessor$LifecycleGroup.start(DefaultLifecycleProcessor.java:472)
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75)
+	at org.springframework.context.support.DefaultLifecycleProcessor.startBeans(DefaultLifecycleProcessor.java:257)
+	at org.springframework.context.support.DefaultLifecycleProcessor.onRefresh(DefaultLifecycleProcessor.java:202)
+	at org.springframework.context.support.AbstractApplicationContext.finishRefresh(AbstractApplicationContext.java:990)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:628)
+	at org.springframework.boot.web.reactive.context.ReactiveWebServerApplicationContext.refresh(ReactiveWebServerApplicationContext.java:66)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:754)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:456)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:335)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1363)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1352)
+	at com.medflow.gateway.GatewayServiceApplication.main(GatewayServiceApplication.java:10)
+Caused by: org.apache.hc.client5.http.HttpHostConnectException: Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:673)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:540)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:590)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:666)
+	at org.apache.hc.client5.http.socket.PlainConnectionSocketFactory.lambda$connectSocket$0(PlainConnectionSocketFactory.java:91)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571)
+	at org.apache.hc.client5.http.socket.PlainConnectionSocketFactory.connectSocket(PlainConnectionSocketFactory.java:90)
+	at org.apache.hc.client5.http.socket.ConnectionSocketFactory.connectSocket(ConnectionSocketFactory.java:123)
+	at org.apache.hc.client5.http.impl.io.DefaultHttpClientConnectionOperator.connect(DefaultHttpClientConnectionOperator.java:189)
+	at org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager.connect(PoolingHttpClientConnectionManager.java:450)
+	at org.apache.hc.client5.http.impl.classic.InternalExecRuntime.connectEndpoint(InternalExecRuntime.java:162)
+	at org.apache.hc.client5.http.impl.classic.InternalExecRuntime.connectEndpoint(InternalExecRuntime.java:172)
+	at org.apache.hc.client5.http.impl.classic.ConnectExec.execute(ConnectExec.java:142)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.ProtocolExec.execute(ProtocolExec.java:192)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.HttpRequestRetryExec.execute(HttpRequestRetryExec.java:113)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.ContentCompressionExec.execute(ContentCompressionExec.java:152)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.RedirectExec.execute(RedirectExec.java:116)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.InternalHttpClient.doExecute(InternalHttpClient.java:170)
+	at org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:87)
+	at org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:55)
+	at org.apache.hc.client5.http.classic.HttpClient.executeOpen(HttpClient.java:183)
+	at org.springframework.http.client.HttpComponentsClientHttpRequest.executeInternal(HttpComponentsClientHttpRequest.java:99)
+	at org.springframework.http.client.AbstractStreamingClientHttpRequest.executeInternal(AbstractStreamingClientHttpRequest.java:70)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:66)
+	at org.springframework.http.client.InterceptingClientHttpRequest$InterceptingRequestExecution.execute(InterceptingClientHttpRequest.java:112)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateTransportClientFactory.lambda$restTemplate$3(RestTemplateTransportClientFactory.java:170)
+	at org.springframework.http.client.InterceptingClientHttpRequest$InterceptingRequestExecution.execute(InterceptingClientHttpRequest.java:88)
+	at org.springframework.http.client.InterceptingClientHttpRequest.executeInternal(InterceptingClientHttpRequest.java:72)
+	at org.springframework.http.client.AbstractBufferingClientHttpRequest.executeInternal(AbstractBufferingClientHttpRequest.java:48)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:66)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:889)
+	... 63 more
+
+2026-05-05T19:58:48.191+01:00  WARN 35996 --- [gateway-service] [           main] c.n.d.s.t.d.RetryableEurekaHttpClient    : Request execution failed with message: I/O error on GET request for "http://localhost:8761/eureka/apps/": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+2026-05-05T19:58:48.192+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088 - was unable to refresh its cache! This periodic background refresh will be retried in 5 seconds. status = Cannot execute request on any known server stacktrace = com.netflix.discovery.shared.transport.TransportException: Cannot execute request on any known server
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:112)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.DiscoveryClient.getAndStoreFullRegistry(DiscoveryClient.java:1046)
+	at com.netflix.discovery.DiscoveryClient.fetchRegistry(DiscoveryClient.java:961)
+	at com.netflix.discovery.DiscoveryClient.<init>(DiscoveryClient.java:410)
+	at com.netflix.discovery.DiscoveryClient.<init>(DiscoveryClient.java:245)
+	at com.netflix.discovery.DiscoveryClient.<init>(DiscoveryClient.java:240)
+	at org.springframework.cloud.netflix.eureka.CloudEurekaClient.<init>(CloudEurekaClient.java:68)
+	at org.springframework.cloud.netflix.eureka.EurekaClientAutoConfiguration$RefreshableEurekaClientConfiguration.eurekaClient(EurekaClientAutoConfiguration.java:324)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:578)
+	at org.springframework.beans.factory.support.SimpleInstantiationStrategy.instantiate(SimpleInstantiationStrategy.java:146)
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiate(ConstructorResolver.java:644)
+	at org.springframework.beans.factory.support.ConstructorResolver.instantiateUsingFactoryMethod(ConstructorResolver.java:636)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.instantiateUsingFactoryMethod(AbstractAutowireCapableBeanFactory.java:1355)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBeanInstance(AbstractAutowireCapableBeanFactory.java:1185)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.doCreateBean(AbstractAutowireCapableBeanFactory.java:562)
+	at org.springframework.beans.factory.support.AbstractAutowireCapableBeanFactory.createBean(AbstractAutowireCapableBeanFactory.java:522)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.lambda$doGetBean$1(AbstractBeanFactory.java:376)
+	at org.springframework.cloud.context.scope.GenericScope$BeanLifecycleWrapper.getBean(GenericScope.java:375)
+	at org.springframework.cloud.context.scope.GenericScope.get(GenericScope.java:179)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.doGetBean(AbstractBeanFactory.java:373)
+	at org.springframework.beans.factory.support.AbstractBeanFactory.getBean(AbstractBeanFactory.java:200)
+	at org.springframework.aop.target.SimpleBeanTargetSource.getTarget(SimpleBeanTargetSource.java:35)
+	at org.springframework.cloud.netflix.eureka.serviceregistry.EurekaRegistration.getTargetObject(EurekaRegistration.java:128)
+	at org.springframework.cloud.netflix.eureka.serviceregistry.EurekaRegistration.getEurekaClient(EurekaRegistration.java:116)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:578)
+	at org.springframework.util.ReflectionUtils.invokeMethod(ReflectionUtils.java:281)
+	at org.springframework.cloud.context.scope.GenericScope$LockedScopedProxyFactoryBean.invoke(GenericScope.java:482)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:184)
+	at org.springframework.aop.framework.CglibAopProxy$CglibMethodInvocation.proceed(CglibAopProxy.java:768)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:720)
+	at org.springframework.cloud.netflix.eureka.serviceregistry.EurekaRegistration$$SpringCGLIB$$0.getEurekaClient(<generated>)
+	at org.springframework.cloud.netflix.eureka.serviceregistry.EurekaServiceRegistry.maybeInitializeClient(EurekaServiceRegistry.java:83)
+	at org.springframework.cloud.netflix.eureka.serviceregistry.EurekaServiceRegistry.register(EurekaServiceRegistry.java:66)
+	at org.springframework.cloud.netflix.eureka.serviceregistry.EurekaAutoServiceRegistration.start(EurekaAutoServiceRegistration.java:89)
+	at org.springframework.context.support.DefaultLifecycleProcessor.doStart(DefaultLifecycleProcessor.java:285)
+	at org.springframework.context.support.DefaultLifecycleProcessor$LifecycleGroup.start(DefaultLifecycleProcessor.java:472)
+	at java.base/java.lang.Iterable.forEach(Iterable.java:75)
+	at org.springframework.context.support.DefaultLifecycleProcessor.startBeans(DefaultLifecycleProcessor.java:257)
+	at org.springframework.context.support.DefaultLifecycleProcessor.onRefresh(DefaultLifecycleProcessor.java:202)
+	at org.springframework.context.support.AbstractApplicationContext.finishRefresh(AbstractApplicationContext.java:990)
+	at org.springframework.context.support.AbstractApplicationContext.refresh(AbstractApplicationContext.java:628)
+	at org.springframework.boot.web.reactive.context.ReactiveWebServerApplicationContext.refresh(ReactiveWebServerApplicationContext.java:66)
+	at org.springframework.boot.SpringApplication.refresh(SpringApplication.java:754)
+	at org.springframework.boot.SpringApplication.refreshContext(SpringApplication.java:456)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:335)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1363)
+	at org.springframework.boot.SpringApplication.run(SpringApplication.java:1352)
+	at com.medflow.gateway.GatewayServiceApplication.main(GatewayServiceApplication.java:10)
+
+2026-05-05T19:58:48.192+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Initial registry fetch from primary servers failed
+2026-05-05T19:58:48.192+01:00  WARN 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Using default backup registry implementation which does not do anything.
+2026-05-05T19:58:48.192+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Initial registry fetch from backup servers failed
+2026-05-05T19:58:48.193+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Starting heartbeat executor: renew interval is: 30
+2026-05-05T19:58:48.197+01:00  INFO 35996 --- [gateway-service] [           main] c.n.discovery.InstanceInfoReplicator     : InstanceInfoReplicator onDemand update allowed rate per min is 4
+2026-05-05T19:58:48.199+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Discovery Client initialized at timestamp 1778007528199 with initial instances count: 0
+2026-05-05T19:58:48.205+01:00  INFO 35996 --- [gateway-service] [           main] o.s.c.n.e.s.EurekaServiceRegistry        : Registering application GATEWAY-SERVICE with eureka with status UP
+2026-05-05T19:58:48.206+01:00  INFO 35996 --- [gateway-service] [           main] com.netflix.discovery.DiscoveryClient    : Saw local status change event StatusChangeEvent [timestamp=1778007528206, current=UP, previous=STARTING]
+2026-05-05T19:58:48.215+01:00  INFO 35996 --- [gateway-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088: registering service...
+2026-05-05T19:58:48.304+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service applying {_genkey_0=/api/v1/users/**, _genkey_1=/api/v1/auth/**, _genkey_2=/api/v1/internal/**} to Path
+2026-05-05T19:58:48.353+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service
+2026-05-05T19:58:48.353+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition appointment-service applying {_genkey_0=/api/v1/patients/**, _genkey_1=/api/v1/notifications/**, _genkey_2=/api/v1/doctors/**, _genkey_3=/api/v1/admin/**, _genkey_4=/question-templates/**, _genkey_5=/api/v1/appointments/**} to Path
+2026-05-05T19:58:48.355+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: appointment-service
+2026-05-05T19:58:48.355+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service applying {_genkey_0=/api/v1/dmr/**, _genkey_1=/api/categories/**} to Path
+2026-05-05T19:58:48.357+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service
+2026-05-05T19:58:48.358+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition insurance-service applying {_genkey_0=/api/v1/insurance/**} to Path
+2026-05-05T19:58:48.361+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: insurance-service
+2026-05-05T19:58:48.362+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition blog-service applying {_genkey_0=/api/v1/blogs/**, _genkey_1=/api/v1/comments/**, _genkey_2=/api/v1/reposts/**, _genkey_3=/api/reposts/**} to Path
+2026-05-05T19:58:48.365+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: blog-service
+2026-05-05T19:58:48.366+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition stock-service applying {_genkey_0=/api/drugs/**, _genkey_1=/api/stock/**, _genkey_2=/api/requests/**, _genkey_3=/api/request-items/**, _genkey_4=/api/products/**, _genkey_5=/api/stats/**, _genkey_6=/api/scan/**, _genkey_7=/api/deliveries/**, _genkey_8=/api/alerts/**, _genkey_9=/api/ai/**} to Path
+2026-05-05T19:58:48.369+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: stock-service
+2026-05-05T19:58:48.370+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service applying {_genkey_0=/api/rooms/**, _genkey_1=/api/beds/**, _genkey_2=/api/hospitals/**, _genkey_3=/api/departments/**, _genkey_4=/api/floors/**, _genkey_5=/api/notifications/**, _genkey_6=/api/tasks/**, _genkey_7=/api/staff/**, _genkey_8=/api/staff-load-config/**, _genkey_9=/api/hospital/smart-import/**, _genkey_10=/api/admin/**, _genkey_11=/api/dashboard/**, _genkey_12=/api/chat/**, _genkey_13=/api/explain-assignment/**, _genkey_14=/api/assignment-analysis/**} to Path
+2026-05-05T19:58:48.374+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service
+2026-05-05T19:58:48.376+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-uploads applying {_genkey_0=/uploads/**} to Path
+2026-05-05T19:58:48.380+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-uploads
+2026-05-05T19:58:48.383+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying {_genkey_0=/user-api/**} to Path
+2026-05-05T19:58:48.385+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:58:48.387+01:00  INFO 35996 --- [gateway-service] [foReplicator-%d] c.n.d.s.t.d.RedirectingEurekaHttpClient  : Request execution error. endpoint=DefaultEndpoint{ serviceUrl='http://localhost:8761/eureka/}, exception=I/O error on POST request for "http://localhost:8761/eureka/apps/GATEWAY-SERVICE": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information stacktrace=org.springframework.web.client.ResourceAccessException: I/O error on POST request for "http://localhost:8761/eureka/apps/GATEWAY-SERVICE": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+	at org.springframework.web.client.RestTemplate.createResourceAccessException(RestTemplate.java:915)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:895)
+	at org.springframework.web.client.RestTemplate.execute(RestTemplate.java:830)
+	at org.springframework.web.client.RestTemplate.exchange(RestTemplate.java:691)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateEurekaHttpClient.register(RestTemplateEurekaHttpClient.java:83)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59)
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.executeOnNewServer(RedirectingEurekaHttpClient.java:121)
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.execute(RedirectingEurekaHttpClient.java:80)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59)
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:120)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59)
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56)
+	at com.netflix.discovery.DiscoveryClient.register(DiscoveryClient.java:828)
+	at com.netflix.discovery.InstanceInfoReplicator.run(InstanceInfoReplicator.java:125)
+	at com.netflix.discovery.InstanceInfoReplicator$2.run(InstanceInfoReplicator.java:105)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:577)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1623)
+Caused by: org.apache.hc.client5.http.HttpHostConnectException: Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:673)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:540)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:590)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:666)
+	at org.apache.hc.client5.http.socket.PlainConnectionSocketFactory.lambda$connectSocket$0(PlainConnectionSocketFactory.java:91)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571)
+	at org.apache.hc.client5.http.socket.PlainConnectionSocketFactory.connectSocket(PlainConnectionSocketFactory.java:90)
+	at org.apache.hc.client5.http.socket.ConnectionSocketFactory.connectSocket(ConnectionSocketFactory.java:123)
+	at org.apache.hc.client5.http.impl.io.DefaultHttpClientConnectionOperator.connect(DefaultHttpClientConnectionOperator.java:189)
+	at org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager.connect(PoolingHttpClientConnectionManager.java:450)
+	at org.apache.hc.client5.http.impl.classic.InternalExecRuntime.connectEndpoint(InternalExecRuntime.java:162)
+	at org.apache.hc.client5.http.impl.classic.InternalExecRuntime.connectEndpoint(InternalExecRuntime.java:172)
+	at org.apache.hc.client5.http.impl.classic.ConnectExec.execute(ConnectExec.java:142)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.ProtocolExec.execute(ProtocolExec.java:192)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.HttpRequestRetryExec.execute(HttpRequestRetryExec.java:113)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.ContentCompressionExec.execute(ContentCompressionExec.java:152)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.RedirectExec.execute(RedirectExec.java:116)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.InternalHttpClient.doExecute(InternalHttpClient.java:170)
+	at org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:87)
+	at org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:55)
+	at org.apache.hc.client5.http.classic.HttpClient.executeOpen(HttpClient.java:183)
+	at org.springframework.http.client.HttpComponentsClientHttpRequest.executeInternal(HttpComponentsClientHttpRequest.java:99)
+	at org.springframework.http.client.AbstractStreamingClientHttpRequest.executeInternal(AbstractStreamingClientHttpRequest.java:70)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:66)
+	at org.springframework.http.client.InterceptingClientHttpRequest$InterceptingRequestExecution.execute(InterceptingClientHttpRequest.java:112)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateTransportClientFactory.lambda$restTemplate$3(RestTemplateTransportClientFactory.java:170)
+	at org.springframework.http.client.InterceptingClientHttpRequest$InterceptingRequestExecution.execute(InterceptingClientHttpRequest.java:88)
+	at org.springframework.http.client.InterceptingClientHttpRequest.executeInternal(InterceptingClientHttpRequest.java:72)
+	at org.springframework.http.client.AbstractBufferingClientHttpRequest.executeInternal(AbstractBufferingClientHttpRequest.java:48)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:66)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:889)
+	... 22 more
+
+2026-05-05T19:58:48.389+01:00  WARN 35996 --- [gateway-service] [foReplicator-%d] c.n.d.s.t.d.RetryableEurekaHttpClient    : Request execution failed with message: I/O error on POST request for "http://localhost:8761/eureka/apps/GATEWAY-SERVICE": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+2026-05-05T19:58:48.395+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service-alias
+2026-05-05T19:58:48.395+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying {_genkey_0=/dmr-api/**} to Path
+2026-05-05T19:58:48.397+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:58:48.399+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service-alias
+2026-05-05T19:58:48.399+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying {_genkey_0=/hospital-api/**} to Path
+2026-05-05T19:58:48.402+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying filter {_genkey_0=/hospital-api(?<segment>/?.*), _genkey_1=/api$\{segment}} to RewritePath
+2026-05-05T19:58:48.389+01:00  WARN 35996 --- [gateway-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088 - registration failed Cannot execute request on any known server
+
+com.netflix.discovery.shared.transport.TransportException: Cannot execute request on any known server
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:112) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.DiscoveryClient.register(DiscoveryClient.java:828) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.InstanceInfoReplicator.run(InstanceInfoReplicator.java:125) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.InstanceInfoReplicator$2.run(InstanceInfoReplicator.java:105) ~[eureka-client-2.0.4.jar:2.0.4]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:577) ~[na:na]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1623) ~[na:na]
+
+2026-05-05T19:58:48.403+01:00  WARN 35996 --- [gateway-service] [foReplicator-%d] c.n.discovery.InstanceInfoReplicator     : There was a problem with the instance info replicator
+
+com.netflix.discovery.shared.transport.TransportException: Cannot execute request on any known server
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:112) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$1.execute(EurekaHttpClientDecorator.java:59) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.register(EurekaHttpClientDecorator.java:56) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.DiscoveryClient.register(DiscoveryClient.java:828) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.InstanceInfoReplicator.run(InstanceInfoReplicator.java:125) ~[eureka-client-2.0.4.jar:2.0.4]
+	at com.netflix.discovery.InstanceInfoReplicator$2.run(InstanceInfoReplicator.java:105) ~[eureka-client-2.0.4.jar:2.0.4]
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:577) ~[na:na]
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317) ~[na:na]
+	at java.base/java.util.concurrent.ScheduledThreadPoolExecutor$ScheduledFutureTask.run(ScheduledThreadPoolExecutor.java:304) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144) ~[na:na]
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642) ~[na:na]
+	at java.base/java.lang.Thread.run(Thread.java:1623) ~[na:na]
+
+2026-05-05T19:58:48.416+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service-alias
+2026-05-05T19:58:48.417+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition conversation-service applying {_genkey_0=/conversation/**} to Path
+2026-05-05T19:58:48.426+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: conversation-service
+2026-05-05T19:58:48.426+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-voice-service applying {_genkey_0=/hospital/voice/**} to Path
+2026-05-05T19:58:48.428+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-voice-service
+2026-05-05T19:58:48.431+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying {_genkey_0=/openfda/**} to Path
+2026-05-05T19:58:48.433+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying filter {_genkey_0=/openfda(?<segment>/?.*), _genkey_1=$\{segment}} to RewritePath
+2026-05-05T19:58:48.437+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: openfda
+2026-05-05T19:58:48.484+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.filter.GatewayMetricsFilter      : New routes count: 14
+2026-05-05T19:58:49.251+01:00  INFO 35996 --- [gateway-service] [           main] o.s.b.web.embedded.netty.NettyWebServer  : Netty started on port 8088 (http)
+2026-05-05T19:58:49.253+01:00  INFO 35996 --- [gateway-service] [           main] .s.c.n.e.s.EurekaAutoServiceRegistration : Updating port to 8088
+2026-05-05T19:58:53.057+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service applying {_genkey_0=/api/v1/users/**, _genkey_1=/api/v1/auth/**, _genkey_2=/api/v1/internal/**} to Path
+2026-05-05T19:58:53.060+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service
+2026-05-05T19:58:53.061+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition appointment-service applying {_genkey_0=/api/v1/patients/**, _genkey_1=/api/v1/notifications/**, _genkey_2=/api/v1/doctors/**, _genkey_3=/api/v1/admin/**, _genkey_4=/question-templates/**, _genkey_5=/api/v1/appointments/**} to Path
+2026-05-05T19:58:53.063+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: appointment-service
+2026-05-05T19:58:53.063+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service applying {_genkey_0=/api/v1/dmr/**, _genkey_1=/api/categories/**} to Path
+2026-05-05T19:58:53.064+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service
+2026-05-05T19:58:53.067+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition insurance-service applying {_genkey_0=/api/v1/insurance/**} to Path
+2026-05-05T19:58:53.070+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: insurance-service
+2026-05-05T19:58:53.070+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition blog-service applying {_genkey_0=/api/v1/blogs/**, _genkey_1=/api/v1/comments/**, _genkey_2=/api/v1/reposts/**, _genkey_3=/api/reposts/**} to Path
+2026-05-05T19:58:53.071+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: blog-service
+2026-05-05T19:58:53.072+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition stock-service applying {_genkey_0=/api/drugs/**, _genkey_1=/api/stock/**, _genkey_2=/api/requests/**, _genkey_3=/api/request-items/**, _genkey_4=/api/products/**, _genkey_5=/api/stats/**, _genkey_6=/api/scan/**, _genkey_7=/api/deliveries/**, _genkey_8=/api/alerts/**, _genkey_9=/api/ai/**} to Path
+2026-05-05T19:58:53.074+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: stock-service
+2026-05-05T19:58:53.074+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service applying {_genkey_0=/api/rooms/**, _genkey_1=/api/beds/**, _genkey_2=/api/hospitals/**, _genkey_3=/api/departments/**, _genkey_4=/api/floors/**, _genkey_5=/api/notifications/**, _genkey_6=/api/tasks/**, _genkey_7=/api/staff/**, _genkey_8=/api/staff-load-config/**, _genkey_9=/api/hospital/smart-import/**, _genkey_10=/api/admin/**, _genkey_11=/api/dashboard/**, _genkey_12=/api/chat/**, _genkey_13=/api/explain-assignment/**, _genkey_14=/api/assignment-analysis/**} to Path
+2026-05-05T19:58:53.076+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service
+2026-05-05T19:58:53.077+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-uploads applying {_genkey_0=/uploads/**} to Path
+2026-05-05T19:58:53.078+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-uploads
+2026-05-05T19:58:53.078+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying {_genkey_0=/user-api/**} to Path
+2026-05-05T19:58:53.080+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:58:53.081+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service-alias
+2026-05-05T19:58:53.081+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying {_genkey_0=/dmr-api/**} to Path
+2026-05-05T19:58:53.082+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:58:53.083+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service-alias
+2026-05-05T19:58:53.083+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying {_genkey_0=/hospital-api/**} to Path
+2026-05-05T19:58:53.085+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying filter {_genkey_0=/hospital-api(?<segment>/?.*), _genkey_1=/api$\{segment}} to RewritePath
+2026-05-05T19:58:53.087+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service-alias
+2026-05-05T19:58:53.087+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition conversation-service applying {_genkey_0=/conversation/**} to Path
+2026-05-05T19:58:53.091+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: conversation-service
+2026-05-05T19:58:53.092+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-voice-service applying {_genkey_0=/hospital/voice/**} to Path
+2026-05-05T19:58:53.095+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-voice-service
+2026-05-05T19:58:53.095+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying {_genkey_0=/openfda/**} to Path
+2026-05-05T19:58:53.096+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying filter {_genkey_0=/openfda(?<segment>/?.*), _genkey_1=$\{segment}} to RewritePath
+2026-05-05T19:58:53.098+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: openfda
+2026-05-05T19:58:53.099+01:00 DEBUG 35996 --- [gateway-service] [           main] o.s.c.g.filter.GatewayMetricsFilter      : New routes count: 14
+2026-05-05T19:58:53.104+01:00  INFO 35996 --- [gateway-service] [           main] c.m.gateway.GatewayServiceApplication    : Started GatewayServiceApplication in 15.508 seconds (process running for 16.054)
+2026-05-05T19:58:53.210+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-05-05T19:58:53.210+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-05-05T19:58:53.210+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-05-05T19:58:53.210+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-05-05T19:58:53.210+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-05-05T19:58:53.210+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
+2026-05-05T19:58:53.210+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-05-05T19:58:53.257+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] c.n.d.s.t.d.RedirectingEurekaHttpClient  : Request execution error. endpoint=DefaultEndpoint{ serviceUrl='http://localhost:8761/eureka/}, exception=I/O error on GET request for "http://localhost:8761/eureka/apps/": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information stacktrace=org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:8761/eureka/apps/": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+	at org.springframework.web.client.RestTemplate.createResourceAccessException(RestTemplate.java:915)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:895)
+	at org.springframework.web.client.RestTemplate.execute(RestTemplate.java:830)
+	at org.springframework.web.client.RestTemplate.exchange(RestTemplate.java:691)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateEurekaHttpClient.getApplicationsInternal(RestTemplateEurekaHttpClient.java:170)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateEurekaHttpClient.getApplications(RestTemplateEurekaHttpClient.java:158)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.executeOnNewServer(RedirectingEurekaHttpClient.java:121)
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.execute(RedirectingEurekaHttpClient.java:80)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:120)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.DiscoveryClient.getAndStoreFullRegistry(DiscoveryClient.java:1046)
+	at com.netflix.discovery.DiscoveryClient.fetchRegistry(DiscoveryClient.java:961)
+	at com.netflix.discovery.DiscoveryClient.refreshRegistry(DiscoveryClient.java:1473)
+	at com.netflix.discovery.DiscoveryClient$CacheRefreshThread.run(DiscoveryClient.java:1441)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:577)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1623)
+Caused by: org.apache.hc.client5.http.HttpHostConnectException: Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:673)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:540)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:590)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:666)
+	at org.apache.hc.client5.http.socket.PlainConnectionSocketFactory.lambda$connectSocket$0(PlainConnectionSocketFactory.java:91)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571)
+	at org.apache.hc.client5.http.socket.PlainConnectionSocketFactory.connectSocket(PlainConnectionSocketFactory.java:90)
+	at org.apache.hc.client5.http.socket.ConnectionSocketFactory.connectSocket(ConnectionSocketFactory.java:123)
+	at org.apache.hc.client5.http.impl.io.DefaultHttpClientConnectionOperator.connect(DefaultHttpClientConnectionOperator.java:189)
+	at org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager.connect(PoolingHttpClientConnectionManager.java:450)
+	at org.apache.hc.client5.http.impl.classic.InternalExecRuntime.connectEndpoint(InternalExecRuntime.java:162)
+	at org.apache.hc.client5.http.impl.classic.InternalExecRuntime.connectEndpoint(InternalExecRuntime.java:172)
+	at org.apache.hc.client5.http.impl.classic.ConnectExec.execute(ConnectExec.java:142)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.ProtocolExec.execute(ProtocolExec.java:192)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.HttpRequestRetryExec.execute(HttpRequestRetryExec.java:113)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.ContentCompressionExec.execute(ContentCompressionExec.java:152)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.RedirectExec.execute(RedirectExec.java:116)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.InternalHttpClient.doExecute(InternalHttpClient.java:170)
+	at org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:87)
+	at org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:55)
+	at org.apache.hc.client5.http.classic.HttpClient.executeOpen(HttpClient.java:183)
+	at org.springframework.http.client.HttpComponentsClientHttpRequest.executeInternal(HttpComponentsClientHttpRequest.java:99)
+	at org.springframework.http.client.AbstractStreamingClientHttpRequest.executeInternal(AbstractStreamingClientHttpRequest.java:70)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:66)
+	at org.springframework.http.client.InterceptingClientHttpRequest$InterceptingRequestExecution.execute(InterceptingClientHttpRequest.java:112)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateTransportClientFactory.lambda$restTemplate$3(RestTemplateTransportClientFactory.java:170)
+	at org.springframework.http.client.InterceptingClientHttpRequest$InterceptingRequestExecution.execute(InterceptingClientHttpRequest.java:88)
+	at org.springframework.http.client.InterceptingClientHttpRequest.executeInternal(InterceptingClientHttpRequest.java:72)
+	at org.springframework.http.client.AbstractBufferingClientHttpRequest.executeInternal(AbstractBufferingClientHttpRequest.java:48)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:66)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:889)
+	... 23 more
+
+2026-05-05T19:58:53.257+01:00  WARN 35996 --- [gateway-service] [reshExecutor-%d] c.n.d.s.t.d.RetryableEurekaHttpClient    : Request execution failed with message: I/O error on GET request for "http://localhost:8761/eureka/apps/": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+2026-05-05T19:58:53.258+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088 - was unable to refresh its cache! This periodic background refresh will be retried in 5 seconds. status = Cannot execute request on any known server stacktrace = com.netflix.discovery.shared.transport.TransportException: Cannot execute request on any known server
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:112)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.DiscoveryClient.getAndStoreFullRegistry(DiscoveryClient.java:1046)
+	at com.netflix.discovery.DiscoveryClient.fetchRegistry(DiscoveryClient.java:961)
+	at com.netflix.discovery.DiscoveryClient.refreshRegistry(DiscoveryClient.java:1473)
+	at com.netflix.discovery.DiscoveryClient$CacheRefreshThread.run(DiscoveryClient.java:1441)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:577)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1623)
+
+2026-05-05T19:58:58.272+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-05-05T19:58:58.273+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-05-05T19:58:58.273+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-05-05T19:58:58.273+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-05-05T19:58:58.273+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-05-05T19:58:58.273+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
+2026-05-05T19:58:58.273+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-05-05T19:58:58.316+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] c.n.d.s.t.d.RedirectingEurekaHttpClient  : Request execution error. endpoint=DefaultEndpoint{ serviceUrl='http://localhost:8761/eureka/}, exception=I/O error on GET request for "http://localhost:8761/eureka/apps/": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information stacktrace=org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:8761/eureka/apps/": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+	at org.springframework.web.client.RestTemplate.createResourceAccessException(RestTemplate.java:915)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:895)
+	at org.springframework.web.client.RestTemplate.execute(RestTemplate.java:830)
+	at org.springframework.web.client.RestTemplate.exchange(RestTemplate.java:691)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateEurekaHttpClient.getApplicationsInternal(RestTemplateEurekaHttpClient.java:170)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateEurekaHttpClient.getApplications(RestTemplateEurekaHttpClient.java:158)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.executeOnNewServer(RedirectingEurekaHttpClient.java:121)
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.execute(RedirectingEurekaHttpClient.java:80)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:120)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.DiscoveryClient.getAndStoreFullRegistry(DiscoveryClient.java:1046)
+	at com.netflix.discovery.DiscoveryClient.fetchRegistry(DiscoveryClient.java:961)
+	at com.netflix.discovery.DiscoveryClient.refreshRegistry(DiscoveryClient.java:1473)
+	at com.netflix.discovery.DiscoveryClient$CacheRefreshThread.run(DiscoveryClient.java:1441)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:577)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1623)
+Caused by: org.apache.hc.client5.http.HttpHostConnectException: Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:673)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:540)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:590)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:666)
+	at org.apache.hc.client5.http.socket.PlainConnectionSocketFactory.lambda$connectSocket$0(PlainConnectionSocketFactory.java:91)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571)
+	at org.apache.hc.client5.http.socket.PlainConnectionSocketFactory.connectSocket(PlainConnectionSocketFactory.java:90)
+	at org.apache.hc.client5.http.socket.ConnectionSocketFactory.connectSocket(ConnectionSocketFactory.java:123)
+	at org.apache.hc.client5.http.impl.io.DefaultHttpClientConnectionOperator.connect(DefaultHttpClientConnectionOperator.java:189)
+	at org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager.connect(PoolingHttpClientConnectionManager.java:450)
+	at org.apache.hc.client5.http.impl.classic.InternalExecRuntime.connectEndpoint(InternalExecRuntime.java:162)
+	at org.apache.hc.client5.http.impl.classic.InternalExecRuntime.connectEndpoint(InternalExecRuntime.java:172)
+	at org.apache.hc.client5.http.impl.classic.ConnectExec.execute(ConnectExec.java:142)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.ProtocolExec.execute(ProtocolExec.java:192)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.HttpRequestRetryExec.execute(HttpRequestRetryExec.java:113)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.ContentCompressionExec.execute(ContentCompressionExec.java:152)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.RedirectExec.execute(RedirectExec.java:116)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.InternalHttpClient.doExecute(InternalHttpClient.java:170)
+	at org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:87)
+	at org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:55)
+	at org.apache.hc.client5.http.classic.HttpClient.executeOpen(HttpClient.java:183)
+	at org.springframework.http.client.HttpComponentsClientHttpRequest.executeInternal(HttpComponentsClientHttpRequest.java:99)
+	at org.springframework.http.client.AbstractStreamingClientHttpRequest.executeInternal(AbstractStreamingClientHttpRequest.java:70)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:66)
+	at org.springframework.http.client.InterceptingClientHttpRequest$InterceptingRequestExecution.execute(InterceptingClientHttpRequest.java:112)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateTransportClientFactory.lambda$restTemplate$3(RestTemplateTransportClientFactory.java:170)
+	at org.springframework.http.client.InterceptingClientHttpRequest$InterceptingRequestExecution.execute(InterceptingClientHttpRequest.java:88)
+	at org.springframework.http.client.InterceptingClientHttpRequest.executeInternal(InterceptingClientHttpRequest.java:72)
+	at org.springframework.http.client.AbstractBufferingClientHttpRequest.executeInternal(AbstractBufferingClientHttpRequest.java:48)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:66)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:889)
+	... 23 more
+
+2026-05-05T19:58:58.316+01:00  WARN 35996 --- [gateway-service] [reshExecutor-%d] c.n.d.s.t.d.RetryableEurekaHttpClient    : Request execution failed with message: I/O error on GET request for "http://localhost:8761/eureka/apps/": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+2026-05-05T19:58:58.316+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088 - was unable to refresh its cache! This periodic background refresh will be retried in 5 seconds. status = Cannot execute request on any known server stacktrace = com.netflix.discovery.shared.transport.TransportException: Cannot execute request on any known server
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:112)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.DiscoveryClient.getAndStoreFullRegistry(DiscoveryClient.java:1046)
+	at com.netflix.discovery.DiscoveryClient.fetchRegistry(DiscoveryClient.java:961)
+	at com.netflix.discovery.DiscoveryClient.refreshRegistry(DiscoveryClient.java:1473)
+	at com.netflix.discovery.DiscoveryClient$CacheRefreshThread.run(DiscoveryClient.java:1441)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:577)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1623)
+
+2026-05-05T19:59:03.332+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-05-05T19:59:03.332+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-05-05T19:59:03.332+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-05-05T19:59:03.332+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-05-05T19:59:03.332+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-05-05T19:59:03.332+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
+2026-05-05T19:59:03.332+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-05-05T19:59:03.351+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] c.n.d.s.t.d.RedirectingEurekaHttpClient  : Request execution error. endpoint=DefaultEndpoint{ serviceUrl='http://localhost:8761/eureka/}, exception=I/O error on GET request for "http://localhost:8761/eureka/apps/": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information stacktrace=org.springframework.web.client.ResourceAccessException: I/O error on GET request for "http://localhost:8761/eureka/apps/": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+	at org.springframework.web.client.RestTemplate.createResourceAccessException(RestTemplate.java:915)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:895)
+	at org.springframework.web.client.RestTemplate.execute(RestTemplate.java:830)
+	at org.springframework.web.client.RestTemplate.exchange(RestTemplate.java:691)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateEurekaHttpClient.getApplicationsInternal(RestTemplateEurekaHttpClient.java:170)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateEurekaHttpClient.getApplications(RestTemplateEurekaHttpClient.java:158)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.executeOnNewServer(RedirectingEurekaHttpClient.java:121)
+	at com.netflix.discovery.shared.transport.decorator.RedirectingEurekaHttpClient.execute(RedirectingEurekaHttpClient.java:80)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:120)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.DiscoveryClient.getAndStoreFullRegistry(DiscoveryClient.java:1046)
+	at com.netflix.discovery.DiscoveryClient.fetchRegistry(DiscoveryClient.java:961)
+	at com.netflix.discovery.DiscoveryClient.refreshRegistry(DiscoveryClient.java:1473)
+	at com.netflix.discovery.DiscoveryClient$CacheRefreshThread.run(DiscoveryClient.java:1441)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:577)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1623)
+Caused by: org.apache.hc.client5.http.HttpHostConnectException: Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+	at java.base/sun.nio.ch.Net.pollConnect(Native Method)
+	at java.base/sun.nio.ch.Net.pollConnectNow(Net.java:673)
+	at java.base/sun.nio.ch.NioSocketImpl.timedFinishConnect(NioSocketImpl.java:540)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:590)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:666)
+	at org.apache.hc.client5.http.socket.PlainConnectionSocketFactory.lambda$connectSocket$0(PlainConnectionSocketFactory.java:91)
+	at java.base/java.security.AccessController.doPrivileged(AccessController.java:571)
+	at org.apache.hc.client5.http.socket.PlainConnectionSocketFactory.connectSocket(PlainConnectionSocketFactory.java:90)
+	at org.apache.hc.client5.http.socket.ConnectionSocketFactory.connectSocket(ConnectionSocketFactory.java:123)
+	at org.apache.hc.client5.http.impl.io.DefaultHttpClientConnectionOperator.connect(DefaultHttpClientConnectionOperator.java:189)
+	at org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager.connect(PoolingHttpClientConnectionManager.java:450)
+	at org.apache.hc.client5.http.impl.classic.InternalExecRuntime.connectEndpoint(InternalExecRuntime.java:162)
+	at org.apache.hc.client5.http.impl.classic.InternalExecRuntime.connectEndpoint(InternalExecRuntime.java:172)
+	at org.apache.hc.client5.http.impl.classic.ConnectExec.execute(ConnectExec.java:142)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.ProtocolExec.execute(ProtocolExec.java:192)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.HttpRequestRetryExec.execute(HttpRequestRetryExec.java:113)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.ContentCompressionExec.execute(ContentCompressionExec.java:152)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.RedirectExec.execute(RedirectExec.java:116)
+	at org.apache.hc.client5.http.impl.classic.ExecChainElement.execute(ExecChainElement.java:51)
+	at org.apache.hc.client5.http.impl.classic.InternalHttpClient.doExecute(InternalHttpClient.java:170)
+	at org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:87)
+	at org.apache.hc.client5.http.impl.classic.CloseableHttpClient.execute(CloseableHttpClient.java:55)
+	at org.apache.hc.client5.http.classic.HttpClient.executeOpen(HttpClient.java:183)
+	at org.springframework.http.client.HttpComponentsClientHttpRequest.executeInternal(HttpComponentsClientHttpRequest.java:99)
+	at org.springframework.http.client.AbstractStreamingClientHttpRequest.executeInternal(AbstractStreamingClientHttpRequest.java:70)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:66)
+	at org.springframework.http.client.InterceptingClientHttpRequest$InterceptingRequestExecution.execute(InterceptingClientHttpRequest.java:112)
+	at org.springframework.cloud.netflix.eureka.http.RestTemplateTransportClientFactory.lambda$restTemplate$3(RestTemplateTransportClientFactory.java:170)
+	at org.springframework.http.client.InterceptingClientHttpRequest$InterceptingRequestExecution.execute(InterceptingClientHttpRequest.java:88)
+	at org.springframework.http.client.InterceptingClientHttpRequest.executeInternal(InterceptingClientHttpRequest.java:72)
+	at org.springframework.http.client.AbstractBufferingClientHttpRequest.executeInternal(AbstractBufferingClientHttpRequest.java:48)
+	at org.springframework.http.client.AbstractClientHttpRequest.execute(AbstractClientHttpRequest.java:66)
+	at org.springframework.web.client.RestTemplate.doExecute(RestTemplate.java:889)
+	... 23 more
+
+2026-05-05T19:59:03.352+01:00  WARN 35996 --- [gateway-service] [reshExecutor-%d] c.n.d.s.t.d.RetryableEurekaHttpClient    : Request execution failed with message: I/O error on GET request for "http://localhost:8761/eureka/apps/": Connect to http://localhost:8761 [localhost/127.0.0.1, localhost/0:0:0:0:0:0:0:1] failed: Connection refused: no further information
+2026-05-05T19:59:03.352+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088 - was unable to refresh its cache! This periodic background refresh will be retried in 5 seconds. status = Cannot execute request on any known server stacktrace = com.netflix.discovery.shared.transport.TransportException: Cannot execute request on any known server
+	at com.netflix.discovery.shared.transport.decorator.RetryableEurekaHttpClient.execute(RetryableEurekaHttpClient.java:112)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator$6.execute(EurekaHttpClientDecorator.java:137)
+	at com.netflix.discovery.shared.transport.decorator.SessionedEurekaHttpClient.execute(SessionedEurekaHttpClient.java:76)
+	at com.netflix.discovery.shared.transport.decorator.EurekaHttpClientDecorator.getApplications(EurekaHttpClientDecorator.java:134)
+	at com.netflix.discovery.DiscoveryClient.getAndStoreFullRegistry(DiscoveryClient.java:1046)
+	at com.netflix.discovery.DiscoveryClient.fetchRegistry(DiscoveryClient.java:961)
+	at com.netflix.discovery.DiscoveryClient.refreshRegistry(DiscoveryClient.java:1473)
+	at com.netflix.discovery.DiscoveryClient$CacheRefreshThread.run(DiscoveryClient.java:1441)
+	at java.base/java.util.concurrent.Executors$RunnableAdapter.call(Executors.java:577)
+	at java.base/java.util.concurrent.FutureTask.run(FutureTask.java:317)
+	at java.base/java.util.concurrent.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:1144)
+	at java.base/java.util.concurrent.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:642)
+	at java.base/java.lang.Thread.run(Thread.java:1623)
+
+2026-05-05T19:59:08.360+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-05-05T19:59:08.361+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-05-05T19:59:08.361+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-05-05T19:59:08.361+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-05-05T19:59:08.361+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-05-05T19:59:08.361+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: true
+2026-05-05T19:59:08.361+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-05-05T19:59:08.804+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-05-05T19:59:08.807+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service applying {_genkey_0=/api/v1/users/**, _genkey_1=/api/v1/auth/**, _genkey_2=/api/v1/internal/**} to Path
+2026-05-05T19:59:08.810+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service
+2026-05-05T19:59:08.811+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition appointment-service applying {_genkey_0=/api/v1/patients/**, _genkey_1=/api/v1/notifications/**, _genkey_2=/api/v1/doctors/**, _genkey_3=/api/v1/admin/**, _genkey_4=/question-templates/**, _genkey_5=/api/v1/appointments/**} to Path
+2026-05-05T19:59:08.813+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: appointment-service
+2026-05-05T19:59:08.813+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service applying {_genkey_0=/api/v1/dmr/**, _genkey_1=/api/categories/**} to Path
+2026-05-05T19:59:08.814+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service
+2026-05-05T19:59:08.814+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition insurance-service applying {_genkey_0=/api/v1/insurance/**} to Path
+2026-05-05T19:59:08.815+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: insurance-service
+2026-05-05T19:59:08.815+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition blog-service applying {_genkey_0=/api/v1/blogs/**, _genkey_1=/api/v1/comments/**, _genkey_2=/api/v1/reposts/**, _genkey_3=/api/reposts/**} to Path
+2026-05-05T19:59:08.816+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: blog-service
+2026-05-05T19:59:08.816+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition stock-service applying {_genkey_0=/api/drugs/**, _genkey_1=/api/stock/**, _genkey_2=/api/requests/**, _genkey_3=/api/request-items/**, _genkey_4=/api/products/**, _genkey_5=/api/stats/**, _genkey_6=/api/scan/**, _genkey_7=/api/deliveries/**, _genkey_8=/api/alerts/**, _genkey_9=/api/ai/**} to Path
+2026-05-05T19:59:08.817+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: stock-service
+2026-05-05T19:59:08.818+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service applying {_genkey_0=/api/rooms/**, _genkey_1=/api/beds/**, _genkey_2=/api/hospitals/**, _genkey_3=/api/departments/**, _genkey_4=/api/floors/**, _genkey_5=/api/notifications/**, _genkey_6=/api/tasks/**, _genkey_7=/api/staff/**, _genkey_8=/api/staff-load-config/**, _genkey_9=/api/hospital/smart-import/**, _genkey_10=/api/admin/**, _genkey_11=/api/dashboard/**, _genkey_12=/api/chat/**, _genkey_13=/api/explain-assignment/**, _genkey_14=/api/assignment-analysis/**} to Path
+2026-05-05T19:59:08.819+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service
+2026-05-05T19:59:08.819+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-uploads applying {_genkey_0=/uploads/**} to Path
+2026-05-05T19:59:08.820+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-uploads
+2026-05-05T19:59:08.820+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying {_genkey_0=/user-api/**} to Path
+2026-05-05T19:59:08.823+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:59:08.825+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service-alias
+2026-05-05T19:59:08.825+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying {_genkey_0=/dmr-api/**} to Path
+2026-05-05T19:59:08.827+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:59:08.828+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service-alias
+2026-05-05T19:59:08.829+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying {_genkey_0=/hospital-api/**} to Path
+2026-05-05T19:59:08.830+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying filter {_genkey_0=/hospital-api(?<segment>/?.*), _genkey_1=/api$\{segment}} to RewritePath
+2026-05-05T19:59:08.832+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service-alias
+2026-05-05T19:59:08.832+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition conversation-service applying {_genkey_0=/conversation/**} to Path
+2026-05-05T19:59:08.833+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: conversation-service
+2026-05-05T19:59:08.834+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-voice-service applying {_genkey_0=/hospital/voice/**} to Path
+2026-05-05T19:59:08.835+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-voice-service
+2026-05-05T19:59:08.835+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying {_genkey_0=/openfda/**} to Path
+2026-05-05T19:59:08.837+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying filter {_genkey_0=/openfda(?<segment>/?.*), _genkey_1=$\{segment}} to RewritePath
+2026-05-05T19:59:08.838+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: openfda
+2026-05-05T19:59:08.839+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.filter.GatewayMetricsFilter      : New routes count: 14
+2026-05-05T19:59:13.841+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-05-05T19:59:13.841+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-05-05T19:59:13.841+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-05-05T19:59:13.841+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-05-05T19:59:13.841+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-05-05T19:59:13.841+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
+2026-05-05T19:59:13.841+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-05-05T19:59:13.860+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-05-05T19:59:13.862+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service applying {_genkey_0=/api/v1/users/**, _genkey_1=/api/v1/auth/**, _genkey_2=/api/v1/internal/**} to Path
+2026-05-05T19:59:13.862+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service
+2026-05-05T19:59:13.862+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition appointment-service applying {_genkey_0=/api/v1/patients/**, _genkey_1=/api/v1/notifications/**, _genkey_2=/api/v1/doctors/**, _genkey_3=/api/v1/admin/**, _genkey_4=/question-templates/**, _genkey_5=/api/v1/appointments/**} to Path
+2026-05-05T19:59:13.862+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: appointment-service
+2026-05-05T19:59:13.862+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service applying {_genkey_0=/api/v1/dmr/**, _genkey_1=/api/categories/**} to Path
+2026-05-05T19:59:13.864+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service
+2026-05-05T19:59:13.864+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition insurance-service applying {_genkey_0=/api/v1/insurance/**} to Path
+2026-05-05T19:59:13.864+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: insurance-service
+2026-05-05T19:59:13.864+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition blog-service applying {_genkey_0=/api/v1/blogs/**, _genkey_1=/api/v1/comments/**, _genkey_2=/api/v1/reposts/**, _genkey_3=/api/reposts/**} to Path
+2026-05-05T19:59:13.864+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: blog-service
+2026-05-05T19:59:13.864+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition stock-service applying {_genkey_0=/api/drugs/**, _genkey_1=/api/stock/**, _genkey_2=/api/requests/**, _genkey_3=/api/request-items/**, _genkey_4=/api/products/**, _genkey_5=/api/stats/**, _genkey_6=/api/scan/**, _genkey_7=/api/deliveries/**, _genkey_8=/api/alerts/**, _genkey_9=/api/ai/**} to Path
+2026-05-05T19:59:13.865+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: stock-service
+2026-05-05T19:59:13.865+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service applying {_genkey_0=/api/rooms/**, _genkey_1=/api/beds/**, _genkey_2=/api/hospitals/**, _genkey_3=/api/departments/**, _genkey_4=/api/floors/**, _genkey_5=/api/notifications/**, _genkey_6=/api/tasks/**, _genkey_7=/api/staff/**, _genkey_8=/api/staff-load-config/**, _genkey_9=/api/hospital/smart-import/**, _genkey_10=/api/admin/**, _genkey_11=/api/dashboard/**, _genkey_12=/api/chat/**, _genkey_13=/api/explain-assignment/**, _genkey_14=/api/assignment-analysis/**} to Path
+2026-05-05T19:59:13.865+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service
+2026-05-05T19:59:13.865+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-uploads applying {_genkey_0=/uploads/**} to Path
+2026-05-05T19:59:13.865+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-uploads
+2026-05-05T19:59:13.865+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying {_genkey_0=/user-api/**} to Path
+2026-05-05T19:59:13.865+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:59:13.866+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service-alias
+2026-05-05T19:59:13.866+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying {_genkey_0=/dmr-api/**} to Path
+2026-05-05T19:59:13.867+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:59:13.867+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service-alias
+2026-05-05T19:59:13.867+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying {_genkey_0=/hospital-api/**} to Path
+2026-05-05T19:59:13.867+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying filter {_genkey_0=/hospital-api(?<segment>/?.*), _genkey_1=/api$\{segment}} to RewritePath
+2026-05-05T19:59:13.868+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service-alias
+2026-05-05T19:59:13.868+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition conversation-service applying {_genkey_0=/conversation/**} to Path
+2026-05-05T19:59:13.868+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: conversation-service
+2026-05-05T19:59:13.868+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-voice-service applying {_genkey_0=/hospital/voice/**} to Path
+2026-05-05T19:59:13.868+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-voice-service
+2026-05-05T19:59:13.868+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying {_genkey_0=/openfda/**} to Path
+2026-05-05T19:59:13.869+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying filter {_genkey_0=/openfda(?<segment>/?.*), _genkey_1=$\{segment}} to RewritePath
+2026-05-05T19:59:13.869+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: openfda
+2026-05-05T19:59:13.869+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.filter.GatewayMetricsFilter      : New routes count: 14
+2026-05-05T19:59:18.406+01:00  INFO 35996 --- [gateway-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088: registering service...
+2026-05-05T19:59:18.413+01:00  INFO 35996 --- [gateway-service] [foReplicator-%d] com.netflix.discovery.DiscoveryClient    : DiscoveryClient_GATEWAY-SERVICE/Sameur:gateway-service:8088 - registration status: 204
+2026-05-05T19:59:18.873+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-05-05T19:59:18.873+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-05-05T19:59:18.873+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-05-05T19:59:18.873+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-05-05T19:59:18.873+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-05-05T19:59:18.873+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
+2026-05-05T19:59:18.873+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-05-05T19:59:18.892+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-05-05T19:59:18.892+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service applying {_genkey_0=/api/v1/users/**, _genkey_1=/api/v1/auth/**, _genkey_2=/api/v1/internal/**} to Path
+2026-05-05T19:59:18.893+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service
+2026-05-05T19:59:18.893+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition appointment-service applying {_genkey_0=/api/v1/patients/**, _genkey_1=/api/v1/notifications/**, _genkey_2=/api/v1/doctors/**, _genkey_3=/api/v1/admin/**, _genkey_4=/question-templates/**, _genkey_5=/api/v1/appointments/**} to Path
+2026-05-05T19:59:18.894+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: appointment-service
+2026-05-05T19:59:18.894+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service applying {_genkey_0=/api/v1/dmr/**, _genkey_1=/api/categories/**} to Path
+2026-05-05T19:59:18.894+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service
+2026-05-05T19:59:18.894+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition insurance-service applying {_genkey_0=/api/v1/insurance/**} to Path
+2026-05-05T19:59:18.895+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: insurance-service
+2026-05-05T19:59:18.895+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition blog-service applying {_genkey_0=/api/v1/blogs/**, _genkey_1=/api/v1/comments/**, _genkey_2=/api/v1/reposts/**, _genkey_3=/api/reposts/**} to Path
+2026-05-05T19:59:18.895+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: blog-service
+2026-05-05T19:59:18.895+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition stock-service applying {_genkey_0=/api/drugs/**, _genkey_1=/api/stock/**, _genkey_2=/api/requests/**, _genkey_3=/api/request-items/**, _genkey_4=/api/products/**, _genkey_5=/api/stats/**, _genkey_6=/api/scan/**, _genkey_7=/api/deliveries/**, _genkey_8=/api/alerts/**, _genkey_9=/api/ai/**} to Path
+2026-05-05T19:59:18.895+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: stock-service
+2026-05-05T19:59:18.895+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service applying {_genkey_0=/api/rooms/**, _genkey_1=/api/beds/**, _genkey_2=/api/hospitals/**, _genkey_3=/api/departments/**, _genkey_4=/api/floors/**, _genkey_5=/api/notifications/**, _genkey_6=/api/tasks/**, _genkey_7=/api/staff/**, _genkey_8=/api/staff-load-config/**, _genkey_9=/api/hospital/smart-import/**, _genkey_10=/api/admin/**, _genkey_11=/api/dashboard/**, _genkey_12=/api/chat/**, _genkey_13=/api/explain-assignment/**, _genkey_14=/api/assignment-analysis/**} to Path
+2026-05-05T19:59:18.896+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service
+2026-05-05T19:59:18.896+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-uploads applying {_genkey_0=/uploads/**} to Path
+2026-05-05T19:59:18.896+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-uploads
+2026-05-05T19:59:18.896+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying {_genkey_0=/user-api/**} to Path
+2026-05-05T19:59:18.897+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:59:18.897+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service-alias
+2026-05-05T19:59:18.897+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying {_genkey_0=/dmr-api/**} to Path
+2026-05-05T19:59:18.898+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:59:18.898+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service-alias
+2026-05-05T19:59:18.898+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying {_genkey_0=/hospital-api/**} to Path
+2026-05-05T19:59:18.898+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying filter {_genkey_0=/hospital-api(?<segment>/?.*), _genkey_1=/api$\{segment}} to RewritePath
+2026-05-05T19:59:18.899+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service-alias
+2026-05-05T19:59:18.899+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition conversation-service applying {_genkey_0=/conversation/**} to Path
+2026-05-05T19:59:18.899+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: conversation-service
+2026-05-05T19:59:18.899+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-voice-service applying {_genkey_0=/hospital/voice/**} to Path
+2026-05-05T19:59:18.899+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-voice-service
+2026-05-05T19:59:18.899+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying {_genkey_0=/openfda/**} to Path
+2026-05-05T19:59:18.899+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying filter {_genkey_0=/openfda(?<segment>/?.*), _genkey_1=$\{segment}} to RewritePath
+2026-05-05T19:59:18.900+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: openfda
+2026-05-05T19:59:18.900+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.filter.GatewayMetricsFilter      : New routes count: 14
+2026-05-05T19:59:23.906+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-05-05T19:59:23.906+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-05-05T19:59:23.906+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-05-05T19:59:23.906+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-05-05T19:59:23.906+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-05-05T19:59:23.906+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
+2026-05-05T19:59:23.906+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-05-05T19:59:23.924+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-05-05T19:59:23.924+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service applying {_genkey_0=/api/v1/users/**, _genkey_1=/api/v1/auth/**, _genkey_2=/api/v1/internal/**} to Path
+2026-05-05T19:59:23.924+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service
+2026-05-05T19:59:23.924+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition appointment-service applying {_genkey_0=/api/v1/patients/**, _genkey_1=/api/v1/notifications/**, _genkey_2=/api/v1/doctors/**, _genkey_3=/api/v1/admin/**, _genkey_4=/question-templates/**, _genkey_5=/api/v1/appointments/**} to Path
+2026-05-05T19:59:23.926+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: appointment-service
+2026-05-05T19:59:23.926+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service applying {_genkey_0=/api/v1/dmr/**, _genkey_1=/api/categories/**} to Path
+2026-05-05T19:59:23.926+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service
+2026-05-05T19:59:23.926+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition insurance-service applying {_genkey_0=/api/v1/insurance/**} to Path
+2026-05-05T19:59:23.927+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: insurance-service
+2026-05-05T19:59:23.927+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition blog-service applying {_genkey_0=/api/v1/blogs/**, _genkey_1=/api/v1/comments/**, _genkey_2=/api/v1/reposts/**, _genkey_3=/api/reposts/**} to Path
+2026-05-05T19:59:23.927+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: blog-service
+2026-05-05T19:59:23.927+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition stock-service applying {_genkey_0=/api/drugs/**, _genkey_1=/api/stock/**, _genkey_2=/api/requests/**, _genkey_3=/api/request-items/**, _genkey_4=/api/products/**, _genkey_5=/api/stats/**, _genkey_6=/api/scan/**, _genkey_7=/api/deliveries/**, _genkey_8=/api/alerts/**, _genkey_9=/api/ai/**} to Path
+2026-05-05T19:59:23.928+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: stock-service
+2026-05-05T19:59:23.928+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service applying {_genkey_0=/api/rooms/**, _genkey_1=/api/beds/**, _genkey_2=/api/hospitals/**, _genkey_3=/api/departments/**, _genkey_4=/api/floors/**, _genkey_5=/api/notifications/**, _genkey_6=/api/tasks/**, _genkey_7=/api/staff/**, _genkey_8=/api/staff-load-config/**, _genkey_9=/api/hospital/smart-import/**, _genkey_10=/api/admin/**, _genkey_11=/api/dashboard/**, _genkey_12=/api/chat/**, _genkey_13=/api/explain-assignment/**, _genkey_14=/api/assignment-analysis/**} to Path
+2026-05-05T19:59:23.928+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service
+2026-05-05T19:59:23.928+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-uploads applying {_genkey_0=/uploads/**} to Path
+2026-05-05T19:59:23.928+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-uploads
+2026-05-05T19:59:23.928+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying {_genkey_0=/user-api/**} to Path
+2026-05-05T19:59:23.929+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:59:23.929+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service-alias
+2026-05-05T19:59:23.929+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying {_genkey_0=/dmr-api/**} to Path
+2026-05-05T19:59:23.929+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:59:23.929+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service-alias
+2026-05-05T19:59:23.929+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying {_genkey_0=/hospital-api/**} to Path
+2026-05-05T19:59:23.930+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying filter {_genkey_0=/hospital-api(?<segment>/?.*), _genkey_1=/api$\{segment}} to RewritePath
+2026-05-05T19:59:23.930+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service-alias
+2026-05-05T19:59:23.930+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition conversation-service applying {_genkey_0=/conversation/**} to Path
+2026-05-05T19:59:23.930+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: conversation-service
+2026-05-05T19:59:23.930+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-voice-service applying {_genkey_0=/hospital/voice/**} to Path
+2026-05-05T19:59:23.930+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-voice-service
+2026-05-05T19:59:23.930+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying {_genkey_0=/openfda/**} to Path
+2026-05-05T19:59:23.930+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying filter {_genkey_0=/openfda(?<segment>/?.*), _genkey_1=$\{segment}} to RewritePath
+2026-05-05T19:59:23.932+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: openfda
+2026-05-05T19:59:23.932+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.filter.GatewayMetricsFilter      : New routes count: 14
+2026-05-05T19:59:28.942+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Disable delta property : false
+2026-05-05T19:59:28.942+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Single vip registry refresh property : null
+2026-05-05T19:59:28.942+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Force full registry fetch : false
+2026-05-05T19:59:28.942+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application is null : false
+2026-05-05T19:59:28.942+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Registered Applications size is zero : true
+2026-05-05T19:59:28.942+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Application version is -1: false
+2026-05-05T19:59:28.942+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : Getting all instance registry info from the eureka server
+2026-05-05T19:59:28.960+01:00  INFO 35996 --- [gateway-service] [reshExecutor-%d] com.netflix.discovery.DiscoveryClient    : The response status is 200
+2026-05-05T19:59:28.960+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service applying {_genkey_0=/api/v1/users/**, _genkey_1=/api/v1/auth/**, _genkey_2=/api/v1/internal/**} to Path
+2026-05-05T19:59:28.962+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service
+2026-05-05T19:59:28.962+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition appointment-service applying {_genkey_0=/api/v1/patients/**, _genkey_1=/api/v1/notifications/**, _genkey_2=/api/v1/doctors/**, _genkey_3=/api/v1/admin/**, _genkey_4=/question-templates/**, _genkey_5=/api/v1/appointments/**} to Path
+2026-05-05T19:59:28.962+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: appointment-service
+2026-05-05T19:59:28.962+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service applying {_genkey_0=/api/v1/dmr/**, _genkey_1=/api/categories/**} to Path
+2026-05-05T19:59:28.963+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service
+2026-05-05T19:59:28.963+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition insurance-service applying {_genkey_0=/api/v1/insurance/**} to Path
+2026-05-05T19:59:28.963+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: insurance-service
+2026-05-05T19:59:28.963+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition blog-service applying {_genkey_0=/api/v1/blogs/**, _genkey_1=/api/v1/comments/**, _genkey_2=/api/v1/reposts/**, _genkey_3=/api/reposts/**} to Path
+2026-05-05T19:59:28.963+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: blog-service
+2026-05-05T19:59:28.963+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition stock-service applying {_genkey_0=/api/drugs/**, _genkey_1=/api/stock/**, _genkey_2=/api/requests/**, _genkey_3=/api/request-items/**, _genkey_4=/api/products/**, _genkey_5=/api/stats/**, _genkey_6=/api/scan/**, _genkey_7=/api/deliveries/**, _genkey_8=/api/alerts/**, _genkey_9=/api/ai/**} to Path
+2026-05-05T19:59:28.963+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: stock-service
+2026-05-05T19:59:28.963+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service applying {_genkey_0=/api/rooms/**, _genkey_1=/api/beds/**, _genkey_2=/api/hospitals/**, _genkey_3=/api/departments/**, _genkey_4=/api/floors/**, _genkey_5=/api/notifications/**, _genkey_6=/api/tasks/**, _genkey_7=/api/staff/**, _genkey_8=/api/staff-load-config/**, _genkey_9=/api/hospital/smart-import/**, _genkey_10=/api/admin/**, _genkey_11=/api/dashboard/**, _genkey_12=/api/chat/**, _genkey_13=/api/explain-assignment/**, _genkey_14=/api/assignment-analysis/**} to Path
+2026-05-05T19:59:28.964+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service
+2026-05-05T19:59:28.964+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-uploads applying {_genkey_0=/uploads/**} to Path
+2026-05-05T19:59:28.964+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-uploads
+2026-05-05T19:59:28.964+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying {_genkey_0=/user-api/**} to Path
+2026-05-05T19:59:28.964+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition user-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:59:28.964+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: user-service-alias
+2026-05-05T19:59:28.964+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying {_genkey_0=/dmr-api/**} to Path
+2026-05-05T19:59:28.965+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition dmr-service-alias applying filter {_genkey_0=1} to StripPrefix
+2026-05-05T19:59:28.965+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: dmr-service-alias
+2026-05-05T19:59:28.965+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying {_genkey_0=/hospital-api/**} to Path
+2026-05-05T19:59:28.965+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-service-alias applying filter {_genkey_0=/hospital-api(?<segment>/?.*), _genkey_1=/api$\{segment}} to RewritePath
+2026-05-05T19:59:28.966+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-service-alias
+2026-05-05T19:59:28.966+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition conversation-service applying {_genkey_0=/conversation/**} to Path
+2026-05-05T19:59:28.966+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: conversation-service
+2026-05-05T19:59:28.966+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition hospital-voice-service applying {_genkey_0=/hospital/voice/**} to Path
+2026-05-05T19:59:28.966+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: hospital-voice-service
+2026-05-05T19:59:28.966+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying {_genkey_0=/openfda/**} to Path
+2026-05-05T19:59:28.966+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition openfda applying filter {_genkey_0=/openfda(?<segment>/?.*), _genkey_1=$\{segment}} to RewritePath
+2026-05-05T19:59:28.967+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.r.RouteDefinitionRouteLocator    : RouteDefinition matched: openfda
+2026-05-05T19:59:28.967+01:00 DEBUG 35996 --- [gateway-service] [reshExecutor-%d] o.s.c.g.filter.GatewayMetricsFilter      : New routes count: 14
+[INFO] ------------------------------------------------------------------------
+[INFO] BUILD FAILURE
+[INFO] ------------------------------------------------------------------------
+[INFO] Total time:  59.915 s
+[INFO] Finished at: 2026-05-05T19:59:33+01:00
+[INFO] ------------------------------------------------------------------------
+[ERROR] Failed to execute goal org.springframework.boot:spring-boot-maven-plugin:3.3.5:run (default-cli) on project gateway-service: Process terminated with exit code: 1 -> [Help 1]
+[ERROR] 
+[ERROR] To see the full stack trace of the errors, re-run Maven with the -e switch.
+[ERROR] Re-run Maven using the -X switch to enable full debug logging.
+[ERROR] 
+[ERROR] For more information about the errors and possible solutions, please read the following articles:
+[ERROR] [Help 1] http://cwiki.apache.org/confluence/display/MAVEN/MojoExecutionException

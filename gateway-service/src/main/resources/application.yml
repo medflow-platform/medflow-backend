@@ -1,0 +1,122 @@
+server:
+  port: 8088
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    loadbalancer:
+      cache:
+        enabled: true
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+      httpclient:
+        wiretap: true
+      forwarded:
+        enabled: false
+      globalcors:
+        add-to-simple-url-handler-mapping: true
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins:
+              - http://localhost:4200
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - PATCH
+              - DELETE
+              - OPTIONS
+            allowedHeaders:
+              - "*"
+            allowCredentials: true
+      routes:
+        - id: user-service
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/api/v1/users/**,/api/v1/auth/**,/api/v1/internal/**
+        - id: appointment-service
+          uri: lb://APPOINTMENT-SERVICE
+          predicates:
+            - Path=/api/v1/patients/**,/api/v1/notifications/**,/api/v1/doctors/**,/api/v1/admin/**,/question-templates/**,/api/v1/appointments/**
+        - id: dmr-service
+          uri: lb://DMR-SERVICE
+          predicates:
+            - Path=/api/v1/dmr/**,/api/categories/**
+        - id: insurance-service
+          uri: lb://INSURANCE-SERVICE
+          predicates:
+            - Path=/api/v1/insurance/**
+        - id: blog-service
+          uri: lb://BLOG-SERVICE
+          predicates:
+            - Path=/api/v1/blogs/**,/api/v1/comments/**,/api/v1/reposts/**,/api/reposts/**
+        - id: stock-service
+          uri: lb://STOCK-SERVICE
+          predicates:
+            - Path=/api/drugs/**,/api/stock/**,/api/requests/**,/api/request-items/**,/api/products/**,/api/stats/**,/api/scan/**,/api/deliveries/**,/api/alerts/**,/api/ai/**
+        - id: hospital-service
+          uri: lb://HOSPITAL-SERVICE
+          predicates:
+            - Path=/api/rooms/**,/api/beds/**,/api/hospitals/**,/api/departments/**,/api/floors/**,/api/notifications/**,/api/tasks/**,/api/staff/**,/api/staff-load-config/**,/api/hospital/smart-import/**,/api/admin/**,/api/dashboard/**,/api/chat/**,/api/explain-assignment/**,/api/assignment-analysis/**
+        - id: user-uploads
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/uploads/**
+        - id: user-service-alias
+          uri: lb://USER-SERVICE
+          predicates:
+            - Path=/user-api/**
+          filters:
+            - StripPrefix=1
+        - id: dmr-service-alias
+          uri: lb://DMR-SERVICE
+          predicates:
+            - Path=/dmr-api/**
+          filters:
+            - StripPrefix=1
+        - id: hospital-service-alias
+          uri: lb://HOSPITAL-SERVICE
+          predicates:
+            - Path=/hospital-api/**
+          filters:
+            - RewritePath=/hospital-api(?<segment>/?.*), /api$\{segment}
+        - id: conversation-service
+          uri: http://localhost:8000
+          predicates:
+            - Path=/conversation/**
+        - id: hospital-voice-service
+          uri: http://localhost:8006
+          predicates:
+            - Path=/hospital/voice/**
+        - id: openfda
+          uri: https://api.fda.gov
+          predicates:
+            - Path=/openfda/**
+          filters:
+            - RewritePath=/openfda(?<segment>/?.*), $\{segment}
+
+eureka:
+  client:
+    registry-fetch-interval-seconds: 5
+    service-url:
+      defaultZone: http://localhost:8761/eureka
+
+logging:
+  level:
+    org.springframework.cloud.gateway: TRACE
+    org.springframework.cloud.loadbalancer: DEBUG
+    org.springframework.web.server.adapter.HttpWebHandlerAdapter: TRACE
+    com.medflow.gateway: DEBUG
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+    gateway:
+      enabled: true

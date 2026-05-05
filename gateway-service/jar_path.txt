@@ -1,0 +1,2 @@
+HttpHeaders location: file:/C:/Users/awild/.m2/repository/org/springframework/spring-web/6.1.14/spring-web-6.1.14.jar
+Spring Framework version: 6.1.14
