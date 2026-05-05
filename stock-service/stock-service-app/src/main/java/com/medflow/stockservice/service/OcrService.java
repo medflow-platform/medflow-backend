@@ -37,7 +37,7 @@ public class OcrService {
 
             // 🔥 Tesseract
             Tesseract tesseract = new Tesseract();
-            tesseract.setDatapath("D:\\Tesseract\\tessdata"); // ⚠️ adapte
+            tesseract.setDatapath("C:\\Users\\Administrator\\Downloads\\Tesseract\\Tesseract"); // ⚠️ adapte
             tesseract.setLanguage("eng");
             tesseract.setPageSegMode(6);
 
