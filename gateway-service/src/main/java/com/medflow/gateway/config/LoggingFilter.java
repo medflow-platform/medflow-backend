@@ -16,7 +16,7 @@ import java.util.Set;
 
 import static org.springframework.cloud.gateway.support.ServerWebExchangeUtils.GATEWAY_ROUTE_ATTR;
 
-@Component
+//@Component
 public class LoggingFilter implements GlobalFilter, Ordered {
 
     private static final Logger log = LoggerFactory.getLogger(LoggingFilter.class);
@@ -26,18 +26,18 @@ public class LoggingFilter implements GlobalFilter, Ordered {
         Set<URI> uris = exchange.getAttributeOrDefault(org.springframework.cloud.gateway.support.ServerWebExchangeUtils.GATEWAY_ORIGINAL_REQUEST_URL_ATTR, Collections.emptySet());
         URI originalUri = uris.isEmpty() ? exchange.getRequest().getURI() : uris.iterator().next();
         
-        log.info("=================================================");
-        log.info("Incoming Request: {} {}", exchange.getRequest().getMethod(), originalUri);
-        log.info("Headers: {}", exchange.getRequest().getHeaders());
+        // log.info("=================================================");
+        // log.info("Incoming Request: {} {}", exchange.getRequest().getMethod(), originalUri);
+        // log.info("Headers: {}", exchange.getRequest().getHeaders());
 
         
         return chain.filter(exchange).then(Mono.fromRunnable(() -> {
             Route route = exchange.getAttribute(GATEWAY_ROUTE_ATTR);
             URI routeUri = (route != null) ? route.getUri() : null;
             
-            log.info("Response Status: {}", exchange.getResponse().getStatusCode());
-            log.info("Routed to: {}", routeUri);
-            log.info("=================================================");
+            // log.info("Response Status: {}", exchange.getResponse().getStatusCode());
+            // log.info("Routed to: {}", routeUri);
+            // log.info("=================================================");
         }));
     }
 

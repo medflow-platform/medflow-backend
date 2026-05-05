@@ -103,12 +103,12 @@ eureka:
     service-url:
       defaultZone: http://localhost:8761/eureka
 
-logging:
-  level:
-    org.springframework.cloud.gateway: TRACE
-    org.springframework.cloud.loadbalancer: DEBUG
-    org.springframework.web.server.adapter.HttpWebHandlerAdapter: TRACE
-    com.medflow.gateway: DEBUG
+# logging:
+#   level:
+#     org.springframework.cloud.gateway: TRACE
+#     org.springframework.cloud.loadbalancer: DEBUG
+#     org.springframework.web.server.adapter.HttpWebHandlerAdapter: TRACE
+#     com.medflow.gateway: DEBUG
 
 management:
   endpoints:
