@@ -1,5 +1,6 @@
 package com.medflow.userservice.dto;
 
+import com.fasterxml.jackson.annotation.JsonAlias;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Past;
@@ -17,13 +18,16 @@ import java.time.LocalDate;
 @ToString(callSuper = true)
 public class PatientRequest extends BaseUserRequest {
     @NotBlank(message = "First name is required", groups = {OnCreate.class, OnUpdate.class})
+    @JsonAlias({"firstname", "first_name"})
     private String firstName;
 
     @NotBlank(message = "Last name is required", groups = {OnCreate.class, OnUpdate.class})
+    @JsonAlias({"lastname", "last_name"})
     private String lastName;
 
     @NotNull(message = "Date of birth is required", groups = {OnCreate.class, OnUpdate.class})
     @Past(message = "Date of birth must be in the past", groups = {OnCreate.class, OnUpdate.class})
+    @JsonAlias({"birthDate", "birthdate", "birth_date", "date_of_birth"})
     private LocalDate dateOfBirth;
 
     @NotBlank(message = "Gender is required", groups = {OnCreate.class, OnUpdate.class})
