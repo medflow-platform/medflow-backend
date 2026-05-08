@@ -22,7 +22,7 @@ public class DoctorRequest extends BaseUserRequest {
     private String lastName;
 
     @NotBlank(message = "Specialization is required", groups = { OnCreate.class, OnUpdate.class })
-    @JsonAlias({ "specialisation", "specialization_name" })
+    @JsonAlias({ "specialisation", "specialization_name","specialty" })
     private String specialization;
 
     @NotBlank(message = "License number is required", groups = { OnCreate.class, OnUpdate.class })

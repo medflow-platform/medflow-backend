@@ -17,30 +17,30 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @ToString(callSuper = true)
 public class PatientRequest extends BaseUserRequest {
-    @NotBlank(message = "First name is required", groups = {OnCreate.class, OnUpdate.class})
-    @JsonAlias({"firstname", "first_name"})
+    @NotBlank(message = "First name is required", groups = { OnCreate.class, OnUpdate.class })
+    @JsonAlias({ "firstname", "first_name" })
     private String firstName;
 
-    @NotBlank(message = "Last name is required", groups = {OnCreate.class, OnUpdate.class})
-    @JsonAlias({"lastname", "last_name"})
+    @NotBlank(message = "Last name is required", groups = { OnCreate.class, OnUpdate.class })
+    @JsonAlias({ "lastname", "last_name" })
     private String lastName;
 
-    @NotNull(message = "Date of birth is required", groups = {OnCreate.class, OnUpdate.class})
-    @Past(message = "Date of birth must be in the past", groups = {OnCreate.class, OnUpdate.class})
-    @JsonAlias({"birthDate", "birthdate", "birth_date", "date_of_birth"})
+    @NotNull(message = "Date of birth is required", groups = { OnCreate.class, OnUpdate.class })
+    @Past(message = "Date of birth must be in the past", groups = { OnCreate.class, OnUpdate.class })
+    @JsonAlias({ "birthDate", "birthdate", "birth_date", "date_of_birth" })
     private LocalDate dateOfBirth;
 
-    @NotBlank(message = "Gender is required", groups = {OnCreate.class, OnUpdate.class})
+    @NotBlank(message = "Gender is required", groups = { OnCreate.class, OnUpdate.class })
     private String gender;
 
-    @NotBlank(message = "Blood type is required", groups = {OnCreate.class, OnUpdate.class})
+    @NotBlank(message = "Blood type is required", groups = { OnCreate.class, OnUpdate.class })
     private String bloodType;
     private String allergies;
     private String chronicDiseases;
-    @Min(value = 50, message = "Height must be at least 50", groups = {OnCreate.class, OnUpdate.class})
+    @Min(value = 50, message = "Height must be at least 50", groups = { OnCreate.class, OnUpdate.class })
     private Double height;
-    
-    @DecimalMin(value = "2.5", message = "Weight must be at least 2.5", groups = {OnCreate.class, OnUpdate.class})
+
+    @DecimalMin(value = "2.5", message = "Weight must be at least 2.5", groups = { OnCreate.class, OnUpdate.class })
     private Double weight;
     private String emergencyContactName;
     private String emergencyContactPhone;
