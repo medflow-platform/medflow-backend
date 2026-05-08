@@ -13,38 +13,38 @@ import lombok.experimental.SuperBuilder;
 @NoArgsConstructor
 @ToString(callSuper = true)
 public class DoctorRequest extends BaseUserRequest {
-    @NotBlank(message = "First name is required", groups = {OnCreate.class, OnUpdate.class})
-    @JsonAlias({"firstname", "first_name"})
+    @NotBlank(message = "First name is required", groups = { OnCreate.class, OnUpdate.class })
+    @JsonAlias({ "firstname", "first_name" })
     private String firstName;
 
-    @NotBlank(message = "Last name is required", groups = {OnCreate.class, OnUpdate.class})
-    @JsonAlias({"lastname", "last_name"})
+    @NotBlank(message = "Last name is required", groups = { OnCreate.class, OnUpdate.class })
+    @JsonAlias({ "lastname", "last_name" })
     private String lastName;
 
-    @NotBlank(message = "Specialization is required", groups = {OnCreate.class, OnUpdate.class})
-    @JsonAlias({"specialisation", "specialization_name"})
+    @NotBlank(message = "Specialization is required", groups = { OnCreate.class, OnUpdate.class })
+    @JsonAlias({ "specialisation", "specialization_name" })
     private String specialization;
 
-    @NotBlank(message = "License number is required", groups = {OnCreate.class, OnUpdate.class})
-    @JsonAlias({"license_number", "licenceNumber", "licence_number"})
+    @NotBlank(message = "License number is required", groups = { OnCreate.class, OnUpdate.class })
+    @JsonAlias({ "license_number", "licenceNumber", "licence_number" })
     private String licenseNumber;
 
-    @Min(value = 0, message = "Years of experience cannot be negative", groups = {OnCreate.class, OnUpdate.class})
-    @JsonAlias({"years_of_experience", "experienceYears", "experience_years"})
+    @Min(value = 0, message = "Years of experience cannot be negative", groups = { OnCreate.class, OnUpdate.class })
+    @JsonAlias({ "years_of_experience", "experienceYears", "experience_years" })
     private Integer yearsOfExperience;
 
-    @JsonAlias({"consultation_fee"})
+    @JsonAlias({ "consultation_fee" })
     private Double consultationFee;
 
-    @JsonAlias({"bio"})
+    @JsonAlias({ "bio" })
     private String biography;
 
-    @JsonAlias({"clinic_address"})
+    @JsonAlias({ "clinic_address" })
     private String clinicAddress;
 
-    @JsonAlias({"hospital_id"})
+    @JsonAlias({ "hospital_id" })
     private Long hospitalId;
 
-    @JsonAlias({"availability_schedule"})
+    @JsonAlias({ "availability_schedule" })
     private String availabilitySchedule;
 }
