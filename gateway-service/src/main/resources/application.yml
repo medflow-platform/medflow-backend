@@ -23,29 +23,30 @@ spring:
       globalcors:
         add-to-simple-url-handler-mapping: true
 
-        corsConfigurations:
-          '[/**]':
-            allowedOriginPatterns:
+        cors-configurations:
+          "[/**]":
+            allowed-origin-patterns:
               - "*"
 
-            allowedMethods:
+            allowed-methods:
               - GET
               - POST
               - PUT
               - PATCH
               - DELETE
               - OPTIONS
+              - HEAD
 
-            allowedHeaders:
+            allowed-headers:
               - "*"
 
-            exposedHeaders:
+            exposed-headers:
               - "*"
 
-            allowCredentials: true
+            allow-credentials: true
+
 
       routes:
-
         - id: user-service
           uri: lb://USER-SERVICE
           predicates:
