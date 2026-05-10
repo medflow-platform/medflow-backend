@@ -1,0 +1,99 @@
+{
+  "properties": [
+    {
+      "name": "notification.service.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables notification forwarding from appointment service."
+    },
+    {
+      "name": "notification.service.base-url",
+      "type": "java.lang.String",
+      "description": "Base URL for the internal notification endpoint."
+    },
+    {
+      "name": "notification.service.endpoint",
+      "type": "java.lang.String",
+      "description": "Relative endpoint path used by notification integration."
+    },
+    {
+      "name": "user.service.base-url",
+      "type": "java.lang.String",
+      "description": "Base URL of the user service for data lookups."
+    },
+    {
+      "name": "appointment.reminder.enabled",
+      "type": "java.lang.Boolean",
+      "description": "Enables scheduled appointment reminder emails."
+    },
+    {
+      "name": "appointment.reminder.lead-hours",
+      "type": "java.lang.Integer",
+      "description": "How many hours before appointment time reminders should be sent."
+    },
+    {
+      "name": "appointment.reminder.window-minutes",
+      "type": "java.lang.Integer",
+      "description": "Time window in minutes processed by each reminder run."
+    },
+    {
+      "name": "appointment.reminder.cron",
+      "type": "java.lang.String",
+      "description": "Cron expression used to trigger reminder job."
+    },
+    {
+      "name": "telemed.provider",
+      "type": "java.lang.String",
+      "description": "Telemedicine provider key used for meeting link generation."
+    },
+    {
+      "name": "telemed.base-url",
+      "type": "java.lang.String",
+      "description": "Default base URL for telemedicine links."
+    },
+    {
+      "name": "zoom.oauth-url",
+      "type": "java.lang.String",
+      "description": "OAuth token endpoint for Zoom API authentication."
+    },
+    {
+      "name": "zoom.api-base-url",
+      "type": "java.lang.String",
+      "description": "Base URL for Zoom REST API."
+    },
+    {
+      "name": "zoom.account-id",
+      "type": "java.lang.String",
+      "description": "Zoom account identifier used for server-to-server OAuth."
+    },
+    {
+      "name": "zoom.client-id",
+      "type": "java.lang.String",
+      "description": "Zoom OAuth client id."
+    },
+    {
+      "name": "zoom.client-secret",
+      "type": "java.lang.String",
+      "description": "Zoom OAuth client secret."
+    },
+    {
+      "name": "zoom.user-id",
+      "type": "java.lang.String",
+      "description": "Zoom user id used as meeting host when doctor host mode is off."
+    },
+    {
+      "name": "zoom.use-doctor-host",
+      "type": "java.lang.Boolean",
+      "description": "Whether to host meetings as each doctor instead of a shared host."
+    },
+    {
+      "name": "zoom.meeting.duration-minutes",
+      "type": "java.lang.Integer",
+      "description": "Default Zoom meeting duration in minutes."
+    },
+    {
+      "name": "zoom.meeting.timezone",
+      "type": "java.lang.String",
+      "description": "Timezone applied when creating Zoom meetings."
+    }
+  ]
+}
