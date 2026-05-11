@@ -62,26 +62,6 @@ spring:
           predicates:
             - Path=/api/v1/dmr/**,/api/categories/**
 
-        - id: insurance-service
-          uri: lb://INSURANCE-SERVICE
-          predicates:
-            - Path=/api/v1/insurance/**
-
-        - id: blog-service
-          uri: lb://BLOG-SERVICE
-          predicates:
-            - Path=/api/v1/blogs/**,/api/v1/comments/**,/api/v1/reposts/**,/api/reposts/**
-
-        - id: stock-service
-          uri: lb://STOCK-SERVICE
-          predicates:
-            - Path=/api/drugs/**,/api/stock/**,/api/requests/**,/api/request-items/**,/api/products/**,/api/stats/**,/api/scan/**,/api/deliveries/**,/api/alerts/**,/api/ai/**
-
-        - id: hospital-service
-          uri: lb://HOSPITAL-SERVICE
-          predicates:
-            - Path=/api/rooms/**,/api/beds/**,/api/hospitals/**,/api/departments/**,/api/floors/**,/api/notifications/**,/api/tasks/**,/api/staff/**,/api/staff-load-config/**,/api/hospital/smart-import/**,/api/admin/**,/api/dashboard/**,/api/chat/**,/api/explain-assignment/**,/api/assignment-analysis/**
-
         - id: user-uploads
           uri: lb://USER-SERVICE
           predicates:
